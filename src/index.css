@@ -1,0 +1,298 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Shrikhand";
+  src: url("../node_modules/@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo Variable";
+  src: url("../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("../node_modules/@fontsource/martian-mono/files/martian-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("../node_modules/@fontsource/martian-mono/files/martian-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@theme {
+  --font-display: "Shrikhand", Georgia, serif;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-receipt: "Martian Mono", ui-monospace, monospace;
+
+  --color-ink: #14171b;
+  --color-slip: #f3f4ee;
+  --color-fade: #6b716f;
+  --color-marker: #ffe03d;
+  --color-cash: #1d7a50;
+  --color-mint: #8ff0b0;
+  --color-pen: #d92b2b;
+  --color-taxi: #f0b21a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #14171b;
+  color: #f3f4ee;
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+/* layered, so colour and size classes on a button always win over these defaults */
+@layer base {
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:disabled {
+    cursor: default;
+  }
+}
+:focus-visible {
+  outline: 3px solid var(--color-marker);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--color-marker);
+  color: var(--color-ink);
+}
+
+/* text that has to read over a moving city */
+.over {
+  text-shadow:
+    0 1px 0 rgb(20 23 27 / 0.75),
+    0 0 12px rgb(20 23 27 / 0.55);
+}
+.stamp {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 6px #14171b;
+}
+.stamp-sm {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px #14171b;
+}
+
+/* till receipt with a torn lower edge */
+.slip {
+  --z: 6px;
+  background: var(--color-slip);
+  color: var(--color-ink);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%;
+}
+.slip-both {
+  --z: 7px;
+  background: var(--color-slip);
+  color: var(--color-ink);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--z)) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--z)) 51% repeat-x;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--z)) 51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--z)) 51% repeat-x;
+}
+
+/* highlighter pen */
+.hl {
+  background: linear-gradient(94deg, #ffe03d00 0.6%, #ffe03d 2.4%, #ffe03dcc 40%, #ffe03d 96%, #ffe03d00 99.2%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.dash {
+  border-top: 2px dashed rgb(20 23 27 / 0.28);
+}
+
+.panel {
+  background: #1b1f24;
+  color: var(--color-slip);
+}
+.go {
+  background: var(--color-marker);
+  color: var(--color-ink);
+  font-weight: 750;
+  border-radius: 8px;
+  transition:
+    transform 0.12s,
+    background 0.12s;
+}
+.go:hover:not(:disabled) {
+  background: #fff08a;
+}
+.go:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.go:disabled {
+  background: #c9ccc2;
+  color: #6b716f;
+}
+
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(120 126 124 / 0.6) transparent;
+  touch-action: pan-y;
+}
+
+/* the last rupee */
+.note {
+  --g: #1d7a50;
+  position: relative;
+  background:
+    repeating-radial-gradient(circle at 22% 50%, rgb(29 122 80 / 0.2) 0 1px, transparent 1px 5px),
+    repeating-radial-gradient(circle at 88% 50%, rgb(29 122 80 / 0.16) 0 1px, transparent 1px 6px),
+    linear-gradient(97deg, #dfe8c9, #cddcb6 46%, #e3ebcf 47%, #d2e0bc 78%, #dde7c8);
+  color: #0f4a30;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 5px #dfe8c9,
+    inset 0 0 0 7px rgb(29 122 80 / 0.85),
+    inset 0 0 0 9px #dfe8c9,
+    inset 0 0 0 10px rgb(29 122 80 / 0.5),
+    0 14px 30px rgb(0 0 0 / 0.45);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    filter 0.2s;
+}
+.note:not(:disabled):hover {
+  transform: rotate(-1.2deg) translateY(-4px);
+  filter: brightness(1.05);
+}
+.note:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(22px);
+    opacity: 0;
+  }
+}
+@keyframes print {
+  from {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+@keyframes punch {
+  0% {
+    transform: scale(1.7) rotate(-3deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(0.96);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes area {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  78% {
+    opacity: 1;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.a-slide {
+  animation: slide-in 0.28s ease-out both;
+}
+.a-rise {
+  animation: rise 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.a-print {
+  animation: print 0.22s ease-out both;
+}
+.a-punch {
+  animation: punch 0.34s ease-out both;
+}
+.a-area {
+  animation: area 3.4s ease both;
+}
+.a-blink {
+  animation: blink 0.5s steps(2) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .a-slide,
+  .a-rise,
+  .a-print,
+  .a-punch {
+    animation-duration: 0.01s;
+  }
+}
+
+.bars::before,
+.bars::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7vh;
+  background: #0b0c0f;
+  pointer-events: none;
+}
+.bars::before {
+  top: 0;
+}
+.bars::after {
+  bottom: 0;
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 9px rgb(255 224 61 / 0);
+  }
+}
+.a-pulse {
+  box-shadow: 0 0 0 0 rgb(255 224 61 / 0.75);
+  animation: pulse 1.2s ease-out infinite;
+}
+.rush {
+  background: radial-gradient(ellipse at center, transparent 42%, rgb(120 205 255 / 0.32) 100%);
+}
+
+@keyframes sub {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.a-sub { animation: sub 0.22s ease-out; }
+@keyframes saved {
+  0% { opacity: 0; }
+  12%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.a-saved { animation: saved 2.4s ease-out both; }
