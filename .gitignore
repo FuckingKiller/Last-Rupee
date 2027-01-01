@@ -1,0 +1,6 @@
+node_modules/
+.playtest/
+.vercel/
+dist/
+portable/
+.DS_Store

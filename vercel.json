@@ -1,0 +1,6 @@
+{
+  "framework": "vite",
+  "installCommand": "npm ci --prefix mumbai-overdrive --include=dev",
+  "buildCommand": "npm --prefix mumbai-overdrive run build",
+  "outputDirectory": "mumbai-overdrive/dist"
+}

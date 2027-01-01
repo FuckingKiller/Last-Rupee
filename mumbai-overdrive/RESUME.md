@@ -1,9 +1,13 @@
-# Mumbai Overdrive development
+# Continue Mumbai Overdrive
 
-Start in the mumbai-overdrive folder of FuckingKiller/Last-Rupee. Check the latest branch head before editing. The original game remains recoverable at commit 0df4912824c341195ba05109b23f6e753248debf.
+Start from the newest verified commit in FuckingKiller/Last-Rupee. Read the history on main and mumbai-overdrive. When one branch is ahead, inspect the changes before choosing the base. Work in mumbai-overdrive/. Keep legacy/last-rupee separate. Its source is identical to commit 0df4912824c341195ba05109b23f6e753248debf.
 
-Read package.json and qa, then run npm ci and npm test from this folder. Source is in src/drive and src/game. Models, dialogue and music are versioned under src/assets. No private keys are needed. Each accepted milestone is committed together with its latest checks. Never regenerate the model pack or replace this folder with the previous application to resume.
+## Night Service · 0.3
 
-## Work in progress
+The 40-mission story lives in src/drive/night.js. Runtime, original touch pad, sparring, cutscenes and audio are in engine.js, Touch.tsx, fight.js, stage.js and voices.js. Models, animations, voices and the music are versioned under src/assets. Use the recorded lines as indexed in cast.json and device speech for other lines. Do not generate voice profiles. Story progress belongs to the browser, separate from development history and older save slots.
 
-The road surface was rebuilt around the connected Mumbai graph. Bridge walls now follow the merged surface and use the same line segments for drawing and impact response. Rebuild with python tools/surfaces.py after any graph edit. The baseline bot has covered the legacy campaign. Next is Night Service, a fresh Mumbai story, a full 3D fight mode, the original controls, new shots and speech completion checks. Keep the title panorama, branding and multiplayer.
+Read qa/ and run npm ci, npm run typecheck, npm test and npm run build. Regenerate merged road paving and exposed bridge barriers with python tools/surfaces.py after graph changes. Save source, assets and updated test results in each milestone commit. Check the GitHub branch head before deploying and compare the Vercel source SHA to it. Do not resume from a blank starter or regenerate the original model pack.
+
+## Further verification
+
+Test sustained WebGL gameplay and speech with real devices in portrait and landscape. Verify multi-device play across networks with and without relay restrictions. The automated tests cover scripted, local multiplayer clients. They cannot measure these conditions.
