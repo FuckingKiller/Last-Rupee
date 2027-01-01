@@ -172,7 +172,7 @@ export class Engine {
       : this.pin || (this.step ? P[this.step.p] : null)
   }
   get available() {
-    return story.filter((m) => !this.s.done.includes(m.id) && m.need.every((k) => this.s.done.includes(k)))
+    return story.filter((m) => !this.s.done.includes(m.id) && this.s.rep >= (m.respect || 0) && m.need.every((k) => this.s.done.includes(k)))
   }
   get near() {
     const n = closest(this.p)
@@ -360,7 +360,7 @@ export class Engine {
     this.routeD = this.path.length ? gap(this.p, this.path[0]) + lengthOf(this.path) : 0
   }
   say(who, text, after, caption = '', other) {
-    if (contacts.includes(who) && !this.s.met.includes(who)) this.s.met.push(who)
+    if ((contacts.includes(who) || who === 'sunita') && !this.s.met.includes(who)) this.s.met.push(who)
     this.dialog = { who, text, after, caption, other }
     this.show('dialog')
   }
@@ -394,6 +394,7 @@ export class Engine {
   }
   start(m, here = false) {
     if (this.task || this.heat || this.multi) return this.msg('Finish your active run first.')
+    if (this.s.rep < (m.respect || 0)) return this.msg('Earn '+m.respect+' respect to take this lead.')
     if (!here && gap(P[m.from], this.p) > 15) {
       this.selected = m
       this.navigate(P[m.from])

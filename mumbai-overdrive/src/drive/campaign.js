@@ -5,6 +5,7 @@ export const people = {
   bunty: ['Bunty', 25, 'Tea stall owner'],
   asha: ['Asha D’Souza', 32, 'Night dispatcher'],
   damle: ['Vikram Damle', 54, 'Sagar Transit'],
+  sunita: ['Sunita Sawant', 36, 'Stage manager and host'],
   meena: ['Meena Naik', 36, 'Relief driver'],
   dada: ['Dada Shinde', 52, 'Debt collector'],
   rohan: ['Rohan Khurana', 30, 'Khurana Group'],
@@ -124,6 +125,7 @@ export const venues = {
   bar: ['Blue Door', 7200, 1200],
   club: ['Saffron share', 14500, 2500],
   dock: ['Freight agency', 18000, 3250],
+  room: ['Monsoon Room · sound desk', 11200, 1900],
   cinema: ['Regal lease', 22000, 3800],
 }
 export const jobs = [

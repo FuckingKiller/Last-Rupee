@@ -241,6 +241,19 @@ function wardrobe(id, s) {
         { id: 'drops' },
       ],
     }
+  if (id === 'sunita') {
+    const host = v.outfit >= 2
+    return {
+      shape:'f3', tall:1.012, hair:host?'wavy':'bun', hairColor:host?'#421e26':'#191216',
+      iris:'#58301e', bangles:host?'#ffcd77':'#cd9948',
+      wear:host?[
+        {id:'gown',color:'#991b42',rough:0.35},{id:'stiletto',color:'#201620'},
+        {id:'hoops',color:'#e8ae59'},{id:'pearls',color:'#fce3a4'}
+      ]:[
+        {id:'sweater',color:'#316f79',rough:0.82,puff:1},
+        {id:'kurta',color:'#316f79',puff:15},{id:'harem',color:'#f8d9a2',puff:1},{id:'flats',color:'#643525'}]
+    }
+  }
   if (id === 'meena')
     return {
       shape: 'f4',

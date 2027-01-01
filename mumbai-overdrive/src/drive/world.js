@@ -203,6 +203,7 @@ const list = [
   ['cinema', 'Regal Cinema', 'Cinema', 18.925, 72.832, 'F'],
   ['khau', 'Khau Galli', 'Food street', 18.948, 72.825, 'B'],
   ['terminal', 'CSMT', 'Terminus', 18.9401, 72.8346, '₹'],
+  ['room', 'Monsoon Room', 'Cabaret · 21+', 18.9714, 72.8197, 'S'],
   ['beach2', 'Girgaon Chowpatty', 'Beach', 18.954, 72.8133, 'J'],
 ]
 export const places = Object.fromEntries(

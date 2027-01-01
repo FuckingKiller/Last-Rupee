@@ -7,6 +7,7 @@ const profiles: Record<string, [number, number, number]> = {
   veer: [1.059, 1.025, 0.99],
   bunty: [0.972, 1.055, 1.035],
   asha: [0.966, 0.975, 1.025],
+  sunita: [1.014, 1.059, 1.045],
   meena: [1.08, 1.05, 1.04],
   damle: [1.04, 1.07, 1.068],
   meher: [0.955, 0.987, 1.016],
@@ -175,7 +176,7 @@ export function costume(
       }
     }
   }
-  if (role === 'meher' || role === 'meena') {
+  if (role === 'meher' || role === 'meena' || role === 'sunita') {
     add(
       origin,
       new THREE.SphereGeometry(0.0037, 8, 6),

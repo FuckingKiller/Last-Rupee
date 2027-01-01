@@ -16,6 +16,7 @@ let bank,
 const wave = new Uint8Array(512)
 const roles = {
   veer: [0, 0.93, 0.98],
+  sunita: [11, 0.94, 0.98],
   asha: [1, 1.04, 1],
   meena: [2, 0.98, 0.9],
   meher: [3, 1.07, 0.94],
