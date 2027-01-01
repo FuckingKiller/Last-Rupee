@@ -12,7 +12,7 @@ const images = 'src/assets/people/tex'
 const files = Object.fromEntries((await readdir(images)).map((n) => [n, resolve(images, n)]))
 await build({
   stdin: {
-    contents: `export * from './src/game/input';export * from './src/drive/scene';export * from './src/drive/engine';export * from './src/drive/world';export {opening as shots} from './src/drive/night'`,
+    contents: `export * from './src/game/input';export * from './src/drive/scene';export * from './src/drive/engine';export * from './src/drive/world';export {aftermath,opening as shots} from './src/drive/night'`,
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -35,7 +35,7 @@ await build({
     },
   ],
 })
-const { webGL, Engine, places: P, shots } = await import('../.playtest/render.mjs')
+const { webGL, Engine, places: P, shots,aftermath } = await import('../.playtest/render.mjs')
 const g = new Engine(),
   canvas = createCanvas(896, 504)
 g.begin()
@@ -87,3 +87,10 @@ await capture('portrait-spar',4)
 canvas.width=896
 canvas.height=504
 await capture('spar',3)
+g.clearRun()
+g.s.hour=6.45
+g.carAt(P.station,'rani',P.tea)
+g.conversation(aftermath({id:'end',final:true},g.s),()=>{})
+await capture('morning')
+g.next()
+await capture('morning-two')

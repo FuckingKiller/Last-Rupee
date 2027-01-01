@@ -2061,3 +2061,47 @@ details p + p {
  .film .speak{padding:9px 14px;max-height:47dvh}
  .hud.mobile .hints {left:44%;bottom:max(12px,env(safe-area-inset-bottom))}
 }
+
+/* Keep the credit and the six-option returning-player menu in separate rows. */
+@media(max-aspect-ratio:4/5){
+  .title .menu,.title .menu.long{top:auto;bottom:calc(max(4.3svh,env(safe-area-inset-bottom)) + 43px);left:7vw;transform:none;gap:3.3svh}
+  .title .menu.long{gap:2.7svh}
+  .title .menu .wordmark{font-size:min(21vw,11svh)}
+  .title .menu.long .wordmark{font-size:min(19vw,9.5svh)}
+  .title nav button,.title .long nav button{min-height:clamp(40px,5.8svh,56px);font-size:clamp(21px,3.05svh,29px)}
+  .title .keyart{background-position:81% top;background-size:auto 84%}
+  .title .shading{background:linear-gradient(0deg,#040b11 8%,#03111ad9 23%,#03111a66 54%,transparent 75%,#01131c80),linear-gradient(90deg,#07131e6b,transparent 78%)}
+  .title .base{bottom:max(4.3svh,env(safe-area-inset-bottom))}
+  .film .speak button{grid-column:auto}
+  .hud.mobile .hints{top:calc(max(156px,20dvh) + env(safe-area-inset-top));bottom:auto;max-width:82%;width:82%}
+  .hud.mobile .hints:has(.act){top:auto;bottom:calc(230px + env(safe-area-inset-bottom))}
+  .hud.mobile .hints>.tip{max-width:100%;margin-top:0}
+  .hud.mobile .guest{top:auto;bottom:calc(189px + env(safe-area-inset-bottom));right:auto;left:var(--left)}
+  .hud.mobile .objective{max-height:calc(max(156px,20dvh) - 16px);overflow:auto;pointer-events:auto;touch-action:pan-y}
+  .toast{top:32%}
+}
+@media(max-width:365px) and (orientation:portrait){
+  .hud.mobile .hints{top:calc(260px + env(safe-area-inset-top))}
+  .hud.mobile .hints:has(.act){bottom:calc(202px + env(safe-area-inset-bottom))}
+  .hud.mobile .hints .tip{display:none}
+  .hud.mobile .objective{max-height:94px}
+  .toast{top:43%}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .title .menu.long{gap:3.7vh}
+ .title .menu.long .wordmark{font-size:14vh}
+ .title .menu.long nav button{min-height:8.45vh;font-size:4.65vh}
+ .title .menu.long nav{gap:.24vh}
+ .title .base{bottom:max(2.6vh,env(safe-area-inset-bottom))}
+ .title .topline{top:max(3.1vh,env(safe-area-inset-top))}
+}
+@media (orientation:landscape) and (max-width:680px) {
+ .hud.mobile .quick{grid-template-columns:repeat(2,44px)}
+ .hud.mobile .objective{width:calc(100% - 265px)}
+ .hud.mobile .wallet{max-width:112px;padding:5px 7px;flex-wrap:wrap;gap:4px}
+ .hud.mobile .guest{display:none}
+ .hud.mobile .hints{left:45%;bottom:14px;max-width:24vw}
+}
+@media (orientation:landscape) and (max-height:365px) {
+ .hud .doorButton {right:207px;bottom:120px}
+}

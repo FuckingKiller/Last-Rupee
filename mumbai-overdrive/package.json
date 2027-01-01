@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tools/verify.mjs && node tools/geometry.mjs && node tools/drive.mjs && node tools/night-run.mjs && node tools/night-run.mjs 1 && node tools/rooms.mjs && node tools/render.mjs",
+    "test": "node tools/verify.mjs && node tools/geometry.mjs && node tools/impact.mjs && node tools/voices.mjs && node tools/drive.mjs && node tools/night-run.mjs && node tools/night-run.mjs 1 && node tools/rooms.mjs && node tools/render.mjs",
     "portable": "vite build --mode portable",
     "typecheck": "tsc --noEmit"
   },

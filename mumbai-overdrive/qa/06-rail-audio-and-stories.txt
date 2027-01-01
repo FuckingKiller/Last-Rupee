@@ -1,0 +1,179 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> mumbai-overdrive@0.3.0 test
+> node tools/verify.mjs && node tools/geometry.mjs && node tools/impact.mjs && node tools/voices.mjs && node tools/drive.mjs && node tools/night-run.mjs && node tools/night-run.mjs 1 && node tools/rooms.mjs && node tools/render.mjs
+
+1332 connected directed pairs
+Throttle distance 19.28559154946976
+Campaign 40 missions, 163278 metres in legs, 149293 rupees
+Outings { meher: 3, ananya: 3, gauri: 3, roxy: 3, tanya: 3, kiara: 3 } jobs 10 score 68020 level 12
+Race finish verified. Save slots verified.
+City geometry 1419999 unique vertices in 728 buffers. Heap 56 MB.
+Loaded and posed 28 character variants.
+516 108 km/h perimeter approaches across 258 rails, 75 bridge midpoints pass entry, exit and centre tests. Minimum hull gap to rail axis 0.340 m. 994390 local clearance checks and 2 glancing deflections passed the aim point laterally.
+Guard, damage, loss, retry from original ring and full health restore passed.
+Mocked audio events: 6 recording matches, 175 device-speech lines, 181 completed.
+Skip, stale event, engine error, no engine and mute checks passed.
+FFmpeg decoded every original recording to non-silent PCM.
+Drove rain at LV 2 · 818 m cumulative
+Drove axle at LV 11 · 2377 m cumulative
+Drove bluerun at LV 11 · 6920 m cumulative
+Drove circuit at LV 11 · 10172 m cumulative
+Drove switchback at LV 11 · 15880 m cumulative
+Drove tide at LV 11 · 19287 m cumulative
+121 legs · 270916 frames · 164839 m with steering, throttle and brake
+Escape circle, touch stick, running, jumping, enter and exit verified
+Taxi remained in the scene and regained its lane after impact
+1 Eight minutes early · 819 m · LV 2
+2 A sleeve full of rain · 4704 m · LV 2
+3 Three cold glasses · 8342 m · LV 3
+4 The woman on channel six · 13168 m · LV 3
+5 Ringside shelter · 16865 m · LV 4
+6 Six seconds of silence · 22773 m · LV 4
+7 The test weight · 24918 m · LV 4
+8 The shelter with no beds · 29893 m · LV 5
+9 A coat that changes colour · 34455 m · LV 5
+10 Guest list for a flood · 39249 m · LV 5
+11 No bottle on credit · 46636 m · LV 5
+12 A face behind the glass · 50925 m · LV 6
+13 Chase the blue paint · 58757 m · LV 6
+14 The other corner · 60098 m · LV 7
+15 The mayor of the dry lane · 64117 m · LV 7
+16 Below the tide mark · 70632 m · LV 7
+17 A launch without lights · 75089 m · LV 7
+18 Dozens in the dark · 84438 m · LV 7
+19 Second voice · 92551 m · LV 8
+20 Black-market brass · 100096 m · LV 8
+21 Platform zero · 103853 m · LV 8
+22 Unpaid extras · 111906 m · LV 8
+23 A debt in the family · 125752 m · LV 8
+24 The dispatcher’s confession · 134950 m · LV 9
+25 The siren rehearsal · 141939 m · LV 9
+26 Green room · 147449 m · LV 9
+27 The road test · 151505 m · LV 9
+28 One working pump · 160992 m · LV 10
+29 Beds for strangers · 168118 m · LV 10
+30 The torn route · 173933 m · LV 10
+31 The first convoy · 178030 m · LV 10
+32 A mouth under the seat · 182737 m · LV 10
+33 No reserved seats · 188331 m · LV 10
+34 No retakes · 194295 m · LV 11
+35 Night freight · 199483 m · LV 11
+36 Dry shoes · 202249 m · LV 11
+37 Hold the line · 210023 m · LV 11
+38 Eight minutes late · 213429 m · LV 11
+39 The red wheel · 219268 m · LV 11
+40 First bus out · 227552 m · LV 11
+Complete. Saved and reloaded 40 missions.
+{
+  choice: 0,
+  objectives: 135,
+  frames: 284988,
+  inspections: 8,
+  bouts: 8,
+  checks: 16,
+  escapes: 4,
+  lines: 167,
+  decisions: 8,
+  retries: 0,
+  score: 65333,
+  flags: [
+    'public',
+    'credit',
+    'decoy',
+    'guarantee',
+    'workers',
+    'nurses',
+    'manual',
+    'cooperative'
+  ]
+}
+1 Eight minutes early · 819 m · LV 2
+2 The woman on channel six · 4294 m · LV 2
+3 Six seconds of silence · 6616 m · LV 3
+4 Three cold glasses · 10648 m · LV 3
+5 The test weight · 12617 m · LV 4
+6 A sleeve full of rain · 16042 m · LV 4
+7 Ringside shelter · 18031 m · LV 4
+8 The shelter with no beds · 23863 m · LV 5
+9 The other corner · 25188 m · LV 5
+10 No bottle on credit · 32957 m · LV 5
+11 Guest list for a flood · 37885 m · LV 5
+12 A face behind the glass · 42058 m · LV 6
+13 A coat that changes colour · 49494 m · LV 6
+14 Chase the blue paint · 54512 m · LV 7
+15 The mayor of the dry lane · 59437 m · LV 7
+16 Below the tide mark · 71590 m · LV 7
+17 A launch without lights · 76075 m · LV 7
+18 Black-market brass · 84587 m · LV 7
+19 Platform zero · 88343 m · LV 8
+20 Second voice · 97333 m · LV 8
+21 Unpaid extras · 111898 m · LV 8
+22 Dozens in the dark · 121663 m · LV 8
+23 A debt in the family · 127507 m · LV 8
+24 The dispatcher’s confession · 136704 m · LV 9
+25 The road test · 140636 m · LV 9
+26 Green room · 146354 m · LV 9
+27 Beds for strangers · 154087 m · LV 9
+28 The siren rehearsal · 160814 m · LV 9
+29 One working pump · 167774 m · LV 10
+30 The torn route · 175194 m · LV 10
+31 The first convoy · 179292 m · LV 10
+32 A mouth under the seat · 185219 m · LV 10
+33 No reserved seats · 191456 m · LV 10
+34 Night freight · 196097 m · LV 11
+35 No retakes · 203005 m · LV 11
+36 Dry shoes · 209364 m · LV 11
+37 Hold the line · 217066 m · LV 11
+38 Eight minutes late · 220472 m · LV 11
+39 The red wheel · 225576 m · LV 11
+40 First bus out · 233860 m · LV 11
+Complete. Saved and reloaded 40 missions.
+{
+  choice: 1,
+  objectives: 135,
+  frames: 292433,
+  inspections: 8,
+  bouts: 8,
+  checks: 16,
+  escapes: 4,
+  lines: 167,
+  decisions: 8,
+  retries: 0,
+  score: 64819,
+  flags: [
+    'alias',     'sealed',
+    'deposit',   'survivors',
+    'generator', 'mechanics',
+    'override',  'openline'
+  ]
+}
+4 local clients synchronized • City nights
+4 local clients synchronized • Last local
+4 local clients synchronized • Coast Run
+renderer: 1.346s
+road [ 312, 9116 ] 12 ms
+line0 [ 354, 30232 ] 26 ms
+line1 [ 112, 23191 ] 25 ms
+line2 [ 289, 18506 ] 16 ms
+line3 [ 107, 23178 ] 25 ms
+line4 [ 129, 44914 ] 25 ms
+line5 [ 111, 23244 ] 25 ms
+line6 [ 282, 20199 ] 16 ms
+line7 [ 98, 21452 ] 26 ms
+line8 [ 226, 25185 ] 24 ms
+line9 [ 106, 23026 ] 25 ms
+line10 [ 131, 44848 ] 25 ms
+street [ 80, 20480 ] 18 ms
+foot [ 96, 31848 ] 22 ms
+talk [ 78, 38858 ] 30 ms
+portrait-meher [ 52, 26943 ] 21 ms
+portrait-spar [ 50, 35070 ] 21 ms
+spar [ 77, 39243 ] 25 ms
+morning [ 95, 46704 ] 28 ms
+morning-two [ 77, 32491 ] 26 ms
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> mumbai-overdrive@0.3.0 typecheck
+> tsc --noEmit
+

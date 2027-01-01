@@ -1,6 +1,6 @@
 import {enterBout,throwPunch,spar} from './fight'
 import {deckRails,constrainBody,safeExit} from './roadside'
-import {resolveLead} from './night'
+import {resolveLead,aftermath} from './night'
 import { Car, collideCars } from '../game/cars'
 import { input } from '../game/input'
 import { sound } from '../game/audio'
@@ -366,7 +366,7 @@ export class Engine {
       if(index===script.length)return after()
       const [who,text]=script[index++]
       this.say(who,text,speak,m.title)
-      Object.assign(this.dialog,{partner:m.who,remaining:script.length-index,sequence:index,count:script.length,chapter:m.chapter})
+      Object.assign(this.dialog,{set:m.set,partner:m.who,remaining:script.length-index,sequence:index,count:script.length,chapter:m.chapter})
     }
     speak()
   }
@@ -514,7 +514,9 @@ export class Engine {
     this.save()
     sound.win()
     this.result = { t, earned, pts }
-    this.show('result')
+    const scene=aftermath(t,s)
+    if(scene)this.conversation(scene,()=>this.show('result'))
+    else this.show('result')
   }
   clearRun() {
     this.task = null

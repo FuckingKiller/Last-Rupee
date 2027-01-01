@@ -101,6 +101,7 @@ for (const m of story.filter((a) => a.race || a.id === 'rain')) {
   g.start(m, true)
   while (g.dialog) g.next()
   for (const step of m.steps) driveTo(step.p)
+  while(g.dialog)g.next()
   assert.equal(g.panel, 'result')
   console.log('Drove', m.id, 'at LV', g.lvl, '·', Math.round(metres), 'm cumulative')
 }

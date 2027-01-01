@@ -230,7 +230,7 @@ export function model(id, s) {
     const color = { roxy: '#613651', kiara: '#e37843', tanya: '#285072' }[id] || '#279080'
     look.wear = [{ id: v.outfit === 3 ? 'gown' : 'midi', color }, { id: 'stiletto' }, { id: 'drops' }]
   }
-  if(!v.outfit&&!v.kit&&id==='meher')look.wear=[{id:'tuck',color:'#f5b35b'},{id:'jeansF',color:'#f5b35b',color2:'#104857'},{id:'ankle'}]
+  if(!v.outfit&&!v.kit&&id==='meher')look.wear=[{id:'jeansF',color:'#f5b35b',color2:'#104857'},{id:'ankle'}]
   if(!v.outfit&&!v.kit&&id==='gauri')look.wear=[{id:'sport',color:'#185659'},{id:'shorts',color:'#273e46'},{id:'sneak'}]
   if(!v.outfit&&!v.kit&&id==='ananya')look.wear=[{id:'midi',color:'#7a3f76'},{id:'flats'},{id:'drops'}]
   if(!v.outfit&&!v.kit&&id==='kiara'){look.hair='wavy';look.wear=[{id:'knee',color:'#14647c'},{id:'stiletto'},{id:'drops'}]}
@@ -474,10 +474,10 @@ export async function webGL(canvas, gl, game) {
       if (peer.onFoot)
         actor('peer' + i, i % 2 ? 'riderm' : 'manm', peer, 0, peer.h, 'move', peer.speed || 0, dt)
     if(talking&&g.dialog){
-      const q=exchange(g,cam,actor,dt)
+      const q=exchange(g,cam,actor,dt,set)
       fill.position.copy(cam.position);fill.position.y+=.35;fill.target.position.set(q.x,1.5,q.z)
       plate.visible=false
-      pool.sync([],sky.night)
+      pool.sync(g.dialog.set?[set.bus,set.auto]:[],sky.night)
     }
     const near = g.walkers.filter((w) => gap(w, p) < (cpu ? 25 : 55)).slice(0, talking ? 0 : cpu ? 2 : 6)
     near.forEach((w, i) =>

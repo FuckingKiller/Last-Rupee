@@ -8,7 +8,7 @@ await mkdir('.playtest', { recursive: true })
 await build({
   stdin: {
     contents:
-      "export * from './src/drive/engine';export * from './src/drive/campaign';export * from './src/drive/world';export * from './src/game/input';export * from './src/game/score'",
+      "export * from './src/drive/engine';export * from './src/drive/campaign';export * from './src/drive/world';export * from './src/game/input';export * from './src/game/score';export * from './src/drive/roadside';export * from './src/game/cars'",
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -67,6 +67,8 @@ for (let i = 0; i < 2; i++) {
   while (g.cruise && num++ < 2200) g.tick(0.033)
   assert(!g.cruise, 'first drive not progressing')
 }
+assert.equal(g.dialog?.set,'shelter')
+while(g.dialog)g.next()
 assert.equal(g.panel, 'result')
 assert.equal(g.s.cash, 851)
 assert.equal(g.s.rep, 5)
@@ -183,6 +185,7 @@ function simulate(m) {
       }
     }
   }
+  while(g.dialog)g.next()
   assert(!g.task, m.title)
   assert.equal(g.panel, 'result', m.id)
   g.show('play')

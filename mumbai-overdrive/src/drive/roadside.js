@@ -44,7 +44,7 @@ export function constrainBody(body, vehicle=true, solids=[], bars=deckRails(body
   let worst=0
   const push=(dx,dz,need,along)=>{
     const d=Math.hypot(dx,dz)
-    if(d>=need||d<1e-8)return false
+    if(d>=need-1e-6||d<1e-8)return false
     const nx=dx/d,nz=dz/d,pen=need-d
     body.x+=nx*pen;body.z+=nz*pen
     if(vehicle){
@@ -58,14 +58,21 @@ export function constrainBody(body, vehicle=true, solids=[], bars=deckRails(body
     }
     return true
   }
-  for(let pass=0;pass<3;pass++){
+  for(let pass=0;pass<8;pass++){
     let hit=false
     for(let j=vehicle?-2:0;j<=(vehicle?2:0);j++){
       const k=j*.5*extent
       const x=body.x+k*ax,z=body.z+k*az
-      if(bars)for(const s of bars){
-        const a=pointOnRail(s,x,z)
-        if(push(x-a.x,z-a.z,radius+.34,k)){hit=true;break}
+      if(bars){
+        // Adjacent segments can overlap at the merge. Prioritise the deepest
+        // penetration so a tiny contact cannot starve the rest of the joint.
+        let best=Infinity,px=0,pz=0
+        for(const s of bars){
+          const a=pointOnRail(s,x,z),dx=x-a.x,dz=z-a.z
+          const d2=dx*dx+dz*dz
+          if(d2<best){best=d2;px=dx;pz=dz}
+        }
+        if(push(px,pz,radius+.34,k))hit=true
       }
       for(const b of solids){
         const dx=x-b.x,dz=z-b.z

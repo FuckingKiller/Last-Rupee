@@ -291,3 +291,83 @@ export function ending(s){
  flag('credit')?'Kiara names every extra in the closing credits.':'The anonymous reel plays free outside the station.'
  ].join(' ')
 }
+
+// Scenes that play on location after the objective. The reward and the next
+// available leads are saved before rolling, so skipping cannot double-pay.
+export function aftermath(m,s){
+ const has=k=>s.flags.includes(k)
+ const scenes={
+  rain:['asha',[
+    ['asha','Ek minute. Count the yellow coats again.'],
+    ['veer','Twenty-two. The driver went back down the ramp.'],
+    ['asha','That driver is my sister. Meena, can you hear me?'],
+    ['veer','The radio’s here on the ground. There’s a name sewn into the strap. Rangrez.'],
+    ['asha','Find Meher in Bandra. I’ll keep calling.']
+  ]],
+  thread:['meher',[
+    ['meher','Give me your hand. Trace this row with your thumb.'],
+    ['veer','Three dots. A gap. Two more.'],
+    ['meher','My brother took this route to school. Number thirty-two. They closed it before you were born.'],
+    ['veer','Then why is there fresh rain in the fold?']
+  ]],
+  gate:['asha',[
+    ['asha','That empty room has been drawing a hundred and twenty meal coupons a night.'],
+    ['veer','Someone must be collecting them.'],
+    ['asha','A private coach. Blue stripe on the tyres. Get Roxy to check the paint.']
+  ]],
+  inkline:['meher',[
+    ['veer','You left the hem outside.'],
+    ['meher','So a headlight catches it in the dark. Try it.'],
+    ['veer','Meher Qureshi. You stitched your own name in there.'],
+    ['meher','Haan. If it saves someone, I want them to know where to come for another.']
+  ]],
+  keys:['damle',[
+    ['damle',has('decoy')?'Funny. I remember this bend going left.':'Count it. Your father never counted what I gave him.'],
+    ['veer','He drew it on the way to a hospital. His arrows go uphill. Yours come down.'],
+    ['damle','Look at the sea wall when the tide goes out. Then tell me who paid for that road.']
+  ]],
+  low:['asha',[
+    ['asha','I have a voice on channel six. She’s asking what I put in her tiffin.'],
+    ['veer','Is that some sort of code?'],
+    ['asha','No. We had a fight on Monday. I didn’t pack one.'],
+    ['veer','Asha. Tell her you’ll bring it to the docks.']
+  ]],
+  switch:['asha',[
+    ['asha','Listen. There’s a click every eight minutes.'],
+    ['veer','Same as the arrival slip.'],
+    ['asha','The gate closes when the pump starts. My badge tells it the yard is empty.'],
+    ['veer','So the people on that bus were never supposed to arrive.']
+  ]],
+  split:['meena',[
+    ['meena','Eleven lights. I sent out twenty-three.'],
+    ['veer','I didn’t tell anyone which turn we were taking.'],
+    ['meena','Say that again.'],
+    ['veer','I didn’t tell anyone.'],
+    ['meena','I just heard you twice. Switch off the radio.']
+  ]],
+  price:['damle',[
+    ['damle',has('manual')?'Keep your tape. Let’s see it turn a wheel.':'Use the override once. After that it’s a piece of brass.'],
+    ['veer','You know the road back to the depot?'],
+    ['damle','I walked it for fifteen years.'],
+    ['veer','Then walk it with the rest of us.']
+  ]],
+  sluice:['meena',[
+    ['veer','The wheel’s stuck. Meena, let go of the key.'],
+    ['meena','Look at the water. That paper cup. Which way is it going?'],
+    ['veer','Out. It’s going out.'],
+    ['meena','Bas. Now you can tell my sister I’m here.']
+  ]],
+  end:['meena',[
+    ['meena','Bandra station. Everybody out. Except you, meter saab.'],
+    ['veer','I owe you for the tea. Let me find a rupee.'],
+    ['meena',has('cooperative')?'Keep it. First vote of the cooperative. Tea is on the house.':'Keep it. Someone just paid for the next ten cups on air.'],
+    ['veer','How many people got home?'],
+    ['meena','Ask them yourself. There’s a queue round the corner.'],
+    ['veer','Control, this is Basanti. Ready for the next call.'],
+    ['meena','Give me the keys, Veer. Aaj main chalaungi. You sit in the back.']
+  ]]
+ }
+ const pair=scenes[m.id]
+ if(!pair)return
+ return {title:m.final?'Bandra Station · First light':m.title,who:pair[0],scene:pair[1],set:m.final?'morning':m.id==='rain'?'shelter':null}
+}

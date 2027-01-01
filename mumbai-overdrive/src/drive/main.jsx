@@ -71,7 +71,7 @@ import { clamp, wrapAngle, cash, mmss } from '../game/util'
 import { points, bestScore, startOf } from '../game/score'
 import { Convoy, modes, rescue, calls } from './convoy'
 import { drawMap } from './map'
-import {opening,ending} from './night'
+import {opening,ending,aftermath} from './night'
 import { amplitude, prepareVoice, voice, silence, speaking } from './voices'
 import { webGL } from './scene'
 import { guidePoint } from './scenery'
@@ -162,13 +162,14 @@ function init() {
   }
   input.attach(root)
   const clear = () => {
+    if(g.playingLine){silence();g.playingLine=null}
     input.reset()
     sound.suspend(true)
     if (g.playing && !g.multi) g.show('pause')
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clear()
-    else sound.suspend(false)
+    else {sound.suspend(false); g.playingLine=null}
   })
   window.addEventListener('pagehide', () => {
     if (g.playing && !g.multi && !g.heat) g.save()
@@ -1021,7 +1022,7 @@ function Hud() {
   const tip =
     g.introTip > 0 &&
     (g.touched
-      ? 'Steer left. Hold GO to drive. Swipe to look.'
+      ? 'Use the left stick to steer. Hold GO. Swipe to look.'
       : 'WASD to drive   ·   Follow the gold line   ·   V for cruise')
   return (
     <div className={'hud ' + (g.touched ? 'mobile' : '')}>
@@ -1606,6 +1607,7 @@ function Phone() {
                 <details key={k}>
                   <summary>{m.title}</summary>
                   <p>{m.closing}</p>
+                  {aftermath(m,s)&&<button className="secondary" onClick={()=>g.conversation(aftermath(m,s),()=>g.show("phone"))}>Replay conversation</button>}
                 </details>
               )
             })}
@@ -1943,7 +1945,7 @@ function Panels() {
     )
   if (a === 'dialog')
     return (
-      <div className="dialogue film">
+      <div className="dialogue film" onKeyDown={e=>{if(e.target.tagName==="BUTTON"&&e.key==="Enter")e.stopPropagation()}}>
         <div className="location">{d.caption}</div>
         <button className="skip" onClick={e=>{e.stopPropagation();g.skipScene()}}>Skip scene</button>
         <div className="speak" key={d.sequence}>

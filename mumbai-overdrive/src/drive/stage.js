@@ -14,7 +14,8 @@ export function nightSet(scene,label){
   rain.frustumCulled=false
   group.add(service,light,blue,rain)
   const o=new T.Object3D()
-  return {group,bus,auto,show(origin,h,time,position){
+  return {group,bus,auto,show(origin,h,time,position,dry=false){
+    rain.visible=!dry;service.visible=!dry
     const b=shift(origin,h,position,-3.8),cab=shift(origin,h,-1,2.7)
     bus.put(b.x,b.z,h);bus.lights=1
     auto.put(cab.x,cab.z,h-.19);auto.lights=1
@@ -70,16 +71,24 @@ export function direction(g,cam,set,actor,dt){
  return origin
 }
 // All mission scenes have a listener and a reverse angle on the speaker.
-export function exchange(g,cam,actor,dt){
+export function exchange(g,cam,actor,dt,set){
  const line=g.dialog, partner=line.partner||(line.who==='veer'?'bunty':line.who)
  const p=g.p,edge=road(p),h=dir(edge.e.a,edge.e.b)
- const center=shift(edge.pt,h,0,((p.x-edge.pt.x)*Math.cos(h)-(p.z-edge.pt.z)*Math.sin(h))>0?-1.7:1.7)
+ const center=edge.pt
  const a=shift(center,h,-.91),b=shift(center,h,.91)
  const v=line.who==='veer',seq=line.sequence||1
  const veer=castPair(actor,line.who,'veer',a,b,dt,'move',line.mood||'calm')
  const other=partner==='veer'?veer:castPair(actor,line.who,partner,b,a,dt,'hip',line.mood||'calm')
  const t=Math.min(1,(g.time-(line.at??=g.time))/5)
- if(seq===1&&cam.aspect>1.25&&partner!=='veer'){
+ if(line.set){
+    set.group.visible=true
+    set.show(center,h,g.time,line.set==='morning'&&seq===1?-4+4*t:0,line.set==='morning')
+    if(seq===1||seq===line.count){
+       setCamera(cam,shift(center,h,5.5+t*(seq===1?-2:1.3),1.04),2.06+t*.2,center,1.32,47)
+    }else{
+       setCamera(cam,shift(center,h,(v?1:-1)*(.5-t*.14),-.91),1.63,v?a:b,(v?veer:other).headAt().y-.11,41)
+    }
+ }else if(seq===1&&cam.aspect>1.25&&partner!=='veer'){
    setCamera(cam,shift(center,h,.08,-2.8+t*.26),1.65,center,1.39,40)
  }else{
    const eye=shift(center,h,(v?1:-1)*(.71-t*.22),-1.02)
