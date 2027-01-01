@@ -70,8 +70,8 @@ import { clamp, wrapAngle, cash, mmss } from '../game/util'
 import { points, bestScore, startOf } from '../game/score'
 import { Convoy, modes, rescue, calls } from './convoy'
 import { drawMap } from './map'
-import scenes from './cast.json'
-import { amplitude, prepareVoice, voice, silence } from './voices'
+import {opening,ending} from './night'
+import { amplitude, prepareVoice, voice, silence, speaking } from './voices'
 import { webGL } from './scene'
 import { guidePoint } from './scenery'
 import './style.css'
@@ -195,6 +195,7 @@ function init() {
     if (g.panel === 'title') return
     if (k === 'escape') {
       if (g.panel === 'intro') return finishFilm()
+      if(g.panel==='dialog')return g.skipScene()
       if (g.panel === 'test') return g.show('play')
       if (g.panel === 'lobby') return leave()
       if (g.panel === 'result') return g.show('play')
@@ -344,7 +345,7 @@ function toggleFull() {
     document.documentElement
       .requestFullscreen?.({ navigationUI: 'hide' })
       .then(() => {
-        if (g.touched) screen.orientation?.lock?.('landscape')?.catch(() => {})
+        // Leave orientation under player control.
       })
       .catch(() => {})
 }
@@ -459,7 +460,7 @@ function Preferences() {
           ['touch', 'Touch controls', ['auto', 'on', 'off']],
           ['look', 'Mouse look', [true, false]],
           ['music', 'Music', [true, false]],
-          ['voices', 'Recorded dialogue', [true, false]],
+          ['voices', 'Dialogue & device speech', [true, false]],
         ].map(([key, t, options]) => (
           <div key={key}>
             <strong>{t}</strong>
@@ -643,7 +644,7 @@ function Title() {
           {sheet === 'help' ? (
             <>
               <p className="lead">
-                Take Basanti across the Sea Link. After the first fare, pick a gold exclamation mark on the map
+                Find relief bus 27. Take Basanti across the Sea Link. Then pick a gold exclamation mark on the map
                 or explore Mumbai freely.
               </p>
               <Controls />
@@ -689,23 +690,24 @@ function finishFilm() {
 }
 function Intro() {
   const [index, set] = useState(-1)
-  const line = scenes.intro[index]
+  const line = opening[index]
   useEffect(() => {
     let cancel = false,
       handle
-    let start = performance.now()
+    let last = performance.now(), elapsed=0
     const next = (now) => {
       if (cancel || g.panel !== 'intro') return
-      const elapsed = now - start
+      if(!document.hidden)elapsed+=Math.min(150,now-last)
+      last=now
       if (!line && (!g.models || elapsed < 2250)) {
         handle = requestAnimationFrame(next)
         return
       }
       const duration = (line?.secs || 0) * 1000 + 560
       g.progress = Math.min(1, elapsed / duration)
-      if (!line || elapsed >= duration) {
-        if (index === scenes.intro.length - 1) return finishFilm()
-        g.shot = scenes.intro[index + 1]
+      if (!line || (elapsed >= duration && g.playingLine===line && !speaking(line))) {
+        if (index === opening.length - 1) return finishFilm()
+        g.shot = opening[index + 1]
         g.progress = 0
         set(index + 1)
       } else handle = requestAnimationFrame(next)
@@ -726,8 +728,8 @@ function Intro() {
         </div>
       ) : (
         <>
-          <div className="location" key={index < 8 ? 'hotel' : 'chawl'}>
-            {index < 8 ? 'Hotel Samudra  /  Colaba   ·   21:04' : 'Bandra  /  Three days later'}
+          <div className="location" key={index === 8 ? 'bus' : 'sea'}>
+            {index === 8 ? 'Worli   ·   Relief bus 27' : 'Bandra   /   Night Service   ·   02:06'}
           </div>
           <div key={index} className="caption">
             <b>{line.who === 'guard' ? 'Doorman' : name(line.who)}</b>
@@ -1072,8 +1074,8 @@ function Hud() {
     progress = (s.score - startOf(level)) / (startOf(level + 1) - startOf(level))
   const prompt =
     here && !g.step?.stunts
-      ? g.step?.test
-        ? 'Start ' + g.step.test
+      ? g.step?.walk&&!g.pin ? (g.inCar?'Step out':'Inspect') : g.step?.test
+        ? g.step.test==='Box'?'Enter fight':'Start ' + g.step.test
         : g.step?.buy
           ? 'Visit Rangrez'
           : g.step?.choices
@@ -1200,7 +1202,7 @@ function Hud() {
       {m && Date.now() < m.start && <div className="countdown">{Math.ceil((m.start - Date.now()) / 1000)}</div>}
       <div className="hints">
         {prompt && !m && !g.board ? (
-          <button className="act" onClick={() => g.interact()}>
+          <button className="act" onClick={() => g.step?.walk&&g.inCar&&!g.pin?g.vehicle():g.interact()}>
             {!g.touched && <kbd>E</kbd>}
             {prompt}
           </button>
@@ -1992,19 +1994,8 @@ function Venue() {
     </Sheet>
   )
 }
-function epilogue() {
-  const s = g.s,
-    f = s.flags
-  return [
-    f.includes('union')
-      ? 'All forty-two evictions are stayed. Meher pins the stamped petition to the shop door.'
-      : 'The depot reopens under the drivers’ names. The remaining claims are still in court.',
-    f.includes('shield') ? 'Kiara keeps her witness anonymous.' : 'Kiara testifies at the public hearing.',
-    f.includes('trade') ? 'The toll card vanishes with Shinde.' : 'The toll card ties Khurana to the trucks.',
-    f.includes('press') ? 'The Herald runs your photographs.' : 'Meher returns the original to her mother.',
-    f.includes('hearing') ? 'Shinde takes the stand.' : 'Shinde leaves town before the hearing.',
-    s.partner ? together[s.partner] : 'For once, Veer takes the long way home alone, by choice.',
-  ].join(' ')
+function epilogue(){
+  return ending(g.s)+' '+(g.s.partner?together[g.s.partner]:'Veer takes the empty seat beside his driver for once.')
 }
 function Panels() {
   const a = g.panel,
@@ -2022,14 +2013,17 @@ function Panels() {
     )
   if (a === 'dialog')
     return (
-      <div className="dialogue film">
-        <div className="speak">
+      <div className="dialogue film" onClick={()=>g.next()}>
+        <div className="location">{d.caption}</div>
+        <button className="skip" onClick={e=>{e.stopPropagation();g.skipScene()}}>Skip scene</button>
+        <div className="speak" key={d.sequence}>
           <div>
-            <small>{d.caption}</small>
+            <small>{d.sequence?d.sequence+" / "+d.count:""}</small>
             <h3>{name(d.who)}</h3>
             <p>{d.text}</p>
           </div>
-          <button onClick={() => g.next()}>
+          <button className="replayVoice" onClick={e=>{e.stopPropagation();voice(d,settings)}}>Replay</button>
+          <button onClick={(e)=>{e.stopPropagation();g.next()}}>
             {d.remaining ? 'Next' : 'Continue'} <kbd>E</kbd>
           </button>
         </div>

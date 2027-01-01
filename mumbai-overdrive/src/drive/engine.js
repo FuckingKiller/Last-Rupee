@@ -1,5 +1,5 @@
 import {deckRails,constrainBody,safeExit} from './roadside'
-import cast from './cast.json'
+import {resolveLead} from './night'
 import { Car, collideCars } from '../game/cars'
 import { input } from '../game/input'
 import { sound } from '../game/audio'
@@ -22,7 +22,7 @@ import {
   race,
 } from './world'
 import { story, people, contacts, venues, date, gig, nameOf } from './campaign'
-const saveKey = 'mumbai-overdrive-1-'
+const saveKey = 'mumbai-overdrive-night-service-'
 export function load(slot = 'auto') {
   try {
     return JSON.parse(localStorage.getItem(saveKey + slot))
@@ -62,7 +62,7 @@ export function fresh() {
     score: 0,
     rep: 0,
     day: 1,
-    hour: 17.65,
+    hour: 2.1,
     done: [],
     met: [],
     flags: [],
@@ -226,7 +226,7 @@ export class Engine {
     if (old?.checkpoint?.s) old.checkpoint.s.met ??= [...this.s.met]
     this.search = null
     if (!old && !free) {
-      this.carAt(P.sea, 'rani', P.span)
+      this.carAt(P[story[0].from], 'rani', P[story[0].steps[0].p])
       this.introTip = 48
       this.start(story[0], true)
       return
@@ -358,57 +358,19 @@ export class Engine {
     this.show('dialog')
   }
   conversation(m, after) {
-    const lines = [...(cast[m.date ? m.who + m.date : m.id] || [])]
-    const extra = {
-      stitch: [
-        [
-          'veer',
-          'That video is how you know me. This is how I know you. M. Qureshi, on the last fare Baba ever drove.',
-        ],
-        [
-          'meher',
-          'Mum paid that fare. She told me he would come for the coat before anyone noticed. He never did.',
-        ],
-      ],
-      carbon: [
-        ['veer', 'The records office sent me to the family of number seventeen.'],
-        ['gauri', 'Give me a second. I need to put these gloves down before I hear another lie.'],
-      ],
-      witness: [['veer', 'A man on your payroll bought a photo of my father. I need the negative.']],
-      gear: [['veer', 'Look under the meter before you throw me out. You put those initials there.']],
-      velvet: [
-        ['veer', 'I have forty-two names on a sheet of carbon paper. Does your brother collect signatures?'],
-      ],
-      notice: [
-        ['meher', 'I took down the sign this morning. I thought it would make leaving easier.'],
-        ['veer', 'And?'],
-        ['meher', 'I put it back. Get in.'],
-      ],
-      make: [
-        [
-          'ananya',
-          'I booked a stage in my own name. I want the people who heard your father to see who kept his tape safe.',
-        ],
-      ],
-      homecoming: [
-        ['veer', 'I used to think the worst thing he’d done was leave. Now I know what staying cost him.'],
-      ],
-      under: [
-        [
-          'veer',
-          'He repaired this seat three times. All those years I thought he hated spending money. It has a false bottom.',
-        ],
-      ],
+    const script=m.scene?[...m.scene,...(m.exchange||[])]:[[m.who,m.pitch]]
+    let index=0
+    const speak=()=>{
+      if(index===script.length)return after()
+      const [who,text]=script[index++]
+      this.say(who,text,speak,m.title)
+      Object.assign(this.dialog,{partner:m.who,remaining:script.length-index,sequence:index,count:script.length,chapter:m.chapter})
     }
-    for (const [who, text] of extra[m.id] || []) lines.push({ who, text })
-    lines.push({ who: m.who, text: m.pitch })
-    const sayNext = () => {
-      const line = lines.shift()
-      if (!line) return after()
-      this.say(line.who, line.text, sayNext, m.title)
-      Object.assign(this.dialog, line, { remaining: lines.length })
-    }
-    sayNext()
+    speak()
+  }
+  skipScene(){
+    if(this.panel!=='dialog')return
+    for(let n=0;n<20&&this.dialog;n++)this.next()
   }
   next() {
     const d = this.dialog
@@ -425,7 +387,7 @@ export class Engine {
     }
     if (this.s.done.includes(m.id)) return
     this.selected = null
-    this.task = m
+    this.task = resolveLead(m,this.s)
     this.pin = null
     this.index = 0
     this.guest = null
@@ -445,7 +407,7 @@ export class Engine {
       this.startStep()
       this.save()
     }
-    if (m.id === 'meter' || this.retrying) {
+    if (m.id === 'rain' || this.retrying) {
       this.retrying = false
       next()
     } else this.conversation(m, next)
@@ -545,6 +507,7 @@ export class Engine {
     this.clearRun()
     if (t.date || t.id === 'visit') this.companion = this.guest = t.who
     this.pass(0.55)
+    if(t.final)this.s.hour=6.45
     this.save()
     sound.win()
     this.result = { t, earned, pts }
@@ -606,7 +569,8 @@ export class Engine {
       const st = this.step
       if (st.stunts) return this.msg('Drive, drift, clip cones and pass traffic.')
       if (st.heat && this.heat) return this.msg('Break away from the police, then come back.')
-      if (this.task.auto && (!this.inCar || this.car.id !== 'rani'))
+      if(st.walk&&this.inCar)return this.msg('Stop and get out to inspect the marker.')
+      if (this.task.auto && ((!this.inCar&&!st.walk) || this.car.id !== 'rani'))
         return this.msg('Get back in Basanti first.')
       if (st.buy && !this.s.closet.includes(st.buy)) return this.show('shop')
       if (st.choices) return this.show('decision')
@@ -871,7 +835,7 @@ export class Engine {
           this.task &&
           !this.step.stunts &&
           (this.step.race ||
-            (!this.step.heat && !this.step.choices && !this.step.test && !this.step.buy && this.inCar))
+            (!this.step.walk && !this.step.heat && !this.step.choices && !this.step.test && !this.step.buy && this.inCar))
         ) {
           this.advance()
           return

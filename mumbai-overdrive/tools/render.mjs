@@ -12,7 +12,7 @@ const images = 'src/assets/people/tex'
 const files = Object.fromEntries((await readdir(images)).map((n) => [n, resolve(images, n)]))
 await build({
   stdin: {
-    contents: `export * from './src/game/input';export * from './src/drive/scene';export * from './src/drive/engine';export * from './src/drive/world';export { default as scenes } from './src/drive/cast.json'`,
+    contents: `export * from './src/game/input';export * from './src/drive/scene';export * from './src/drive/engine';export * from './src/drive/world';export {opening as shots} from './src/drive/night'`,
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -35,7 +35,7 @@ await build({
     },
   ],
 })
-const { webGL, Engine, places: P, scenes } = await import('../.playtest/render.mjs')
+const { webGL, Engine, places: P, shots } = await import('../.playtest/render.mjs')
 const g = new Engine(),
   canvas = createCanvas(896, 504)
 g.begin()
@@ -60,8 +60,8 @@ async function capture(name, n = 5) {
 }
 await capture('road')
 g.show('intro')
-for (const idx of [0, 2, 3, 4, 5, 7, 9, 10]) {
-  g.shot = scenes.intro[idx]
+for (const idx of [0,1,2,3,4,5,6,7,8,9,10]) {
+  g.shot = shots[idx]
   g.progress = 0.3
   g.amp = 0.4
   await capture('line' + idx, 2)

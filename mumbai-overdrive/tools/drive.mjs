@@ -93,10 +93,10 @@ function driveTo(id) {
   assert(g.panel !== 'fail' && gap(g.p, goal) < 21, 'Missed ' + id + ' at ' + gap(g.p, goal))
   legs++
 }
-for (const m of story.filter((a) => a.race || a.id === 'meter')) {
+for (const m of story.filter((a) => a.race || a.id === 'rain')) {
   g.begin(null, true)
   g.s.score = m.race ? 55000 : 0
-  if (m.id !== 'gear' && m.id !== 'meter') g.s.gear = ['nitro', 'engine', 'tires']
+  if (m.id !== 'axle' && m.id !== 'rain') g.s.gear = ['nitro', 'engine', 'tires']
   g.carAt(P[m.from], 'rani', P[m.steps[0].p])
   g.start(m, true)
   while (g.dialog) g.next()
@@ -104,7 +104,7 @@ for (const m of story.filter((a) => a.race || a.id === 'meter')) {
   assert.equal(g.panel, 'result')
   console.log('Drove', m.id, 'at LV', g.lvl, '·', Math.round(metres), 'm cumulative')
 }
-for (const m of story.filter((a) => !a.race && a.id !== 'meter')) {
+for (const m of story.filter((a) => !a.race && a.id !== 'rain')) {
   let from = m.from
   for (const step of m.steps) {
     if (step.p !== from) {

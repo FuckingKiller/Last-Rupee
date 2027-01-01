@@ -1,6 +1,6 @@
 import {surfaces} from './roadside'
 import { software } from './raster'
-import { setForHotel, direction } from './stage'
+import { nightSet, direction, exchange } from './stage'
 import { streetscape } from './streetscape'
 import * as T from 'three'
 import { Geo, rgb, S } from '../game/geo'
@@ -218,6 +218,9 @@ export function buildMumbai(scene) {
 }
 export function model(id, s) {
   const v = s.styles[id] || {}
+  if(id==='asha')return {shape:'f2',tall:1.02,hair:'bob',hairColor:'#211913',iris:'#4f3629',wear:[{id:'office',color:'#426c7d',color2:'#f3bf46'},{id:'flats',color:'#1d2431'},{id:'drops'}]}
+  if(id==='meena')return {shape:'f4',tall:.99,hair:'braid',hairColor:'#28191a',iris:'#593930',bangles:'#ceae7b',wear:[{id:'jeansF',color:'#e6a72d',color2:'#233440'},{id:'sneak'}]}
+  if(id==='damle')return {shape:'koli',tall:1.04,hair:'swept',hairColor:'#808285',iris:'#251411',wear:[{id:'suitM',color:'#354753',color2:'#a5783f'},{id:'derby',color:'#35231b'}]}
   if (id === 'veer')
     return veerLook(s.outfit, s.gear.includes('fade') ? 'fade' : 'messy', s.gear.includes('ink'))
   const look = ['ananya', 'meher', 'gauri'].includes(id)
@@ -227,6 +230,10 @@ export function model(id, s) {
     const color = { roxy: '#613651', kiara: '#e37843', tanya: '#285072' }[id] || '#279080'
     look.wear = [{ id: v.outfit === 3 ? 'gown' : 'midi', color }, { id: 'stiletto' }, { id: 'drops' }]
   }
+  if(!v.outfit&&!v.kit&&id==='meher')look.wear=[{id:'tuck',color:'#f5b35b'},{id:'jeansF',color:'#f5b35b',color2:'#104857'},{id:'ankle'}]
+  if(!v.outfit&&!v.kit&&id==='gauri')look.wear=[{id:'sport',color:'#185659'},{id:'shorts',color:'#273e46'},{id:'sneak'}]
+  if(!v.outfit&&!v.kit&&id==='ananya')look.wear=[{id:'midi',color:'#7a3f76'},{id:'flats'},{id:'drops'}]
+  if(!v.outfit&&!v.kit&&id==='kiara'){look.hair='wavy';look.wear=[{id:'knee',color:'#14647c'},{id:'stiletto'},{id:'drops'}]}
   if (v.kit === 'sports') look.wear = [{ id: 'sport', color: '#1d6268' }, { id: 'shorts' }, { id: 'sneak' }]
   if (v.kit === 'swim')
     look.wear = [{ id: 'halter', color: '#cf4d52' }, { id: 'shorts', color: '#344766' }, { id: 'flats' }]
@@ -270,10 +277,10 @@ export async function webGL(canvas, gl, game) {
   scene.add(city)
   const props = buildMumbai(city),
     stream = streetscape(city, label, cpu)
-  const hotel = setForHotel(scene, label)
+  const set = nightSet(scene,label)
   const fill = new T.DirectionalLight('#ffe7ca', 0)
   scene.add(fill, fill.target)
-  hotel.set.visible = false
+  set.group.visible = false
   const pool = new CarPool(shadows)
   city.add(pool.group)
   let loaded = false
@@ -320,8 +327,7 @@ export async function webGL(canvas, gl, game) {
   marker.add(outline)
   marker.scale.set(0.86, 1.36, 0.86)
   city.add(lanes, cones, marker)
-  const tapri = all.find((a) => a.id === 'tea')
-  const parked = new Car('rani', '#ffb116').put(tapri.x - 1.86, tapri.z - 0.42, 1.15)
+  let previousShotLocation=null
   const plate = label('BASANTI', '#ecab21', '#241912', 0.53)
   city.add(plate)
   const o = new T.Object3D(),
@@ -355,44 +361,30 @@ export async function webGL(canvas, gl, game) {
   function render(g, dt) {
     const intro = g.panel === 'intro',
       talking = g.panel === 'dialog'
-    const morning = intro && g.shot?.i > 7
-    city.visible = !intro || morning
-    hotel.set.visible = intro && !morning
-    fill.intensity = intro ? 1.32 : talking ? 1.06 : 0
-    if (intro) {
-      if (!g.shot) return
+    city.visible=true
+    set.group.visible=intro
+    fill.intensity=intro?2.35:talking?1.9:0
+    if(intro){
+      if(!g.shot)return
       characters.clear()
-      cam.aspect = canvas.width / canvas.height
-      const x = morning ? tapri.x : 0,
-        z = morning ? tapri.z : 0
-      renderer.setViewport(0, 0, canvas.width, canvas.height)
-      sky.update(morning ? 7 : 20, x, z, true, 1)
-      scene.userData.sun = morning ? 0.62 : 0
-      scene.userData.shadows = null
-      if (morning) {
-        stream(tapri)
-        props.refresh(x, z, cpu ? 0.28 : 0.55)
-        pool.sync([parked], 0)
-        lanes.visible = plate.visible = cones.visible = ring.visible = rim.visible = marker.visible = false
-        tick = 0
+      cam.aspect=canvas.width/canvas.height
+      renderer.setViewport(0,0,canvas.width,canvas.height)
+      const origin=direction(g,cam,set,actor,dt)
+      sky.update(2.1,origin.x,origin.z,true,1.28)
+      scene.userData.sun=0;scene.userData.night=.58
+      if(previousShotLocation!==origin){
+        stream(origin);props.refresh(origin.x,origin.z,cpu?.28:.56)
+        previousShotLocation=origin
       }
-      scene.userData.night = 0.12
-      direction(g, cam, hotel, actor, dt)
-      cam.position.x += x
-      cam.position.z += z
-      fill.position.copy(cam.position)
-      fill.position.y += 0.31
-      fill.target.position.set(x, 1.5, z)
-      for (const [key, a] of cast) {
-        a.body.root.visible = characters.has(key)
-        if (morning && characters.has(key)) {
-          a.body.root.position.x += x
-          a.body.root.position.z += z
-        }
-      }
-      if (cpu && morning) scene.userData.shadows = groundShadows(tapri, [parked], cast)
-      return renderer.render(scene, cam)
+      pool.sync([set.auto,set.bus],1)
+      lanes.visible=plate.visible=cones.visible=ring.visible=rim.visible=marker.visible=false
+      fill.position.copy(cam.position);fill.position.y+=.35;fill.target.position.set(origin.x,1.5,origin.z)
+      for(const [key,a] of cast)a.body.root.visible=characters.has(key)
+      if(cpu)scene.userData.shadows=groundShadows(origin,[set.auto,set.bus],cast,false)
+      tick=0
+      return renderer.render(scene,cam)
     }
+    previousShotLocation=null
     const c = g.car,
       p = g.p,
       cr = camera(g)
@@ -456,25 +448,11 @@ export async function webGL(canvas, gl, game) {
     for (const [i, peer] of g.peers.entries())
       if (peer.onFoot)
         actor('peer' + i, i % 2 ? 'riderm' : 'manm', peer, 0, peer.h, 'move', peer.speed || 0, dt)
-    if (talking && g.dialog) {
-      const line = g.dialog
-      const q = shift(p, p.h, 1, -3.15),
-        eye = shift(p, p.h, -0.16, -2.07)
-      const man = actor('talk', line.who, q, 0, dir(q, eye) + 0.135, 'talk', 0, dt)
-      cam.position.set(eye.x, 1.57, eye.z)
-      if (man) {
-        man.gaze = cam.position
-        man.mood = line.mood || 'calm'
-      }
-      const faceY = man?.headAt().y || 1.58
-      cam.lookAt(q.x, faceY - 0.14, q.z)
-      cam.fov = 34 + Math.max(0, 1 - cam.aspect) * 20
-      cam.updateProjectionMatrix()
-      fill.position.copy(cam.position)
-      fill.position.y += 0.31
-      fill.target.position.set(q.x, 1.5, q.z)
-      const me = cast.get('me')
-      if (me) me.body.root.visible = false
+    if(talking&&g.dialog){
+      const q=exchange(g,cam,actor,dt)
+      fill.position.copy(cam.position);fill.position.y+=.35;fill.target.position.set(q.x,1.5,q.z)
+      plate.visible=false
+      pool.sync([c],sky.night)
     }
     const near = g.walkers.filter((w) => gap(w, p) < (cpu ? 25 : 55)).slice(0, talking ? 0 : cpu ? 2 : 6)
     near.forEach((w, i) =>

@@ -158,7 +158,9 @@ function simulate(m) {
       g.tick(0.033)
       continue
     }
+    if(s.walk && g.inCar)g.vehicle()
     g.interact()
+    if(s.walk&&!g.inCar)g.vehicle()
     if (g.panel === 'shop') {
       assert.equal(s.buy, 'clean')
       g.s.closet.push('clean')
@@ -180,8 +182,8 @@ function simulate(m) {
 while (g.available.length) {
   const m = g.available[0]
   simulate(m)
-  if (m.id === 'gear') assert(!g.s.gear.includes('nitro'))
-  if (m.id === 'nitro') assert(g.canBoost)
+  if (m.id === 'axle') assert(!g.s.gear.includes('nitro'))
+  if (m.id === 'pressure') assert(g.canBoost)
 }
 assert.equal(g.s.done.length, story.length)
 console.log('Campaign', g.s.done.length, 'missions,', mileage.toFixed(0), 'metres in legs,', g.s.cash, 'rupees')

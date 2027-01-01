@@ -1,0 +1,14 @@
+1332 connected directed pairs
+Throttle distance 19.28559154946976
+Campaign 40 missions, 163310 metres in legs, 149293 rupees
+Outings { meher: 3, ananya: 3, gauri: 3, roxy: 3, tanya: 3, kiara: 3 } jobs 10 score 68020 level 12
+Race finish verified. Save slots verified.
+Drove rain at LV 2 · 818 m cumulative
+Drove axle at LV 11 · 2377 m cumulative
+Drove bluerun at LV 11 · 6919 m cumulative
+Drove circuit at LV 11 · 10172 m cumulative
+Drove switchback at LV 11 · 15885 m cumulative
+Drove tide at LV 11 · 19290 m cumulative
+121 legs · 271019 frames · 164838 m with steering, throttle and brake
+Escape circle, touch stick, running, jumping, enter and exit verified
+Taxi remained in the scene and regained its lane after impact
