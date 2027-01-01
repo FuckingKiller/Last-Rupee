@@ -1,0 +1,31 @@
+1332 connected directed pairs
+Throttle distance 19.28559154946976
+Campaign 24 missions, 70140 metres in legs, 88108 rupees
+Outings { meher: 3, ananya: 3, gauri: 3, roxy: 3, tanya: 3, kiara: 3 } jobs 10 score 47160 level 10
+Race finish verified. Save slots verified.
+City geometry 1384986 unique vertices in 716 buffers. Heap 62 MB.
+Loaded and posed 28 character variants.
+Drove meter at LV 2 · 818 m cumulative
+Drove gear at LV 11 · 2323 m cumulative
+Drove pink at LV 11 · 4205 m cumulative
+Drove red at LV 11 · 7441 m cumulative
+Drove run at LV 11 · 11669 m cumulative
+72 legs · 115715 frames · 69114 m with steering, throttle and brake
+Escape circle, touch stick, running, jumping, enter and exit verified
+Taxi remained in the scene and regained its lane after impact
+4 local clients synchronized • City nights
+4 local clients synchronized • Last local
+4 local clients synchronized • Coast Run
+renderer: 687.433ms
+road [ 352, 9307 ] 15 ms
+line0 [ 20, 30636 ] 23 ms
+line2 [ 27, 38514 ] 24 ms
+line3 [ 24, 15803 ] 15 ms
+line4 [ 27, 35512 ] 21 ms
+line5 [ 25, 19113 ] 16 ms
+line7 [ 25, 18619 ] 15 ms
+line9 [ 61, 26600 ] 31 ms
+line10 [ 60, 21797 ] 26 ms
+street [ 77, 20745 ] 22 ms
+foot [ 96, 31958 ] 23 ms
+talk [ 62, 28512 ] 27 ms

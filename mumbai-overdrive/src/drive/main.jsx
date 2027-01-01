@@ -1,0 +1,2210 @@
+import React, { useState, useRef, useEffect } from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  Play,
+  Users,
+  Settings,
+  Gamepad2,
+  Volume2,
+  VolumeX,
+  Maximize,
+  Minimize,
+  Save,
+  Pause,
+  Map,
+  MapPin,
+  Smartphone,
+  Flag,
+  Radio,
+  CarFront,
+  Clock,
+  ScanLine,
+  BookOpen,
+  Check,
+  Lock,
+  X,
+  Home,
+  BriefcaseBusiness,
+  UserRound,
+  Star,
+  Compass,
+  ShoppingBag,
+  Camera,
+  Footprints,
+  MapPinned,
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUp,
+  ChevronsDown,
+  Navigation,
+  RotateCcw,
+  LogOut,
+  SlidersHorizontal,
+  Music2,
+  Plus,
+  Minus,
+  LocateFixed,
+  Disc3,
+  HelpCircle,
+  Heart,
+} from 'lucide-react'
+import { game as g, settings, settingsWrite, load, vehicleNames } from './engine'
+import {
+  people,
+  story,
+  contacts,
+  outings,
+  jobs,
+  gig,
+  date,
+  venues,
+  nameOf,
+  together,
+  memories,
+} from './campaign'
+import { race, places as P, all, district, meters, gap, dir, closest, nearest, shift } from './world'
+import { input } from '../game/input'
+import { sound } from '../game/audio'
+import { clamp, wrapAngle, cash, mmss } from '../game/util'
+import { points, bestScore, startOf } from '../game/score'
+import { Convoy, modes, rescue, calls } from './convoy'
+import { drawMap } from './map'
+import scenes from './cast.json'
+import { amplitude, prepareVoice, voice, silence } from './voices'
+import { webGL } from './scene'
+import { guidePoint } from './scenery'
+import './style.css'
+import mapData from '../assets/drive/map-data.zip?url'
+
+function Badge({ id }) {
+  const monogram = (people[id]?.[0] || id || 'V')
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+  return (
+    <span className={'monogram ' + id} aria-hidden="true">
+      {monogram}
+    </span>
+  )
+}
+const clock = (n) =>
+  String(Math.floor(n)).padStart(2, '0') + ':' + String(Math.floor((n % 1) * 60)).padStart(2, '0')
+const onTap = () => {
+  try {
+    sound.start()
+    sound.wake()
+    sound.tap()
+  } catch {}
+}
+const name = (id) => people[id]?.[0] ?? 'Dispatch'
+g.touch = matchMedia('(pointer:coarse)').matches
+settingsWrite()
+let lastKey = '',
+  mounted = false
+function init() {
+  if (mounted) return
+  mounted = true
+  const root = document.getElementById('world')
+  let canvas,
+    render = null,
+    loading = false,
+    quality = '',
+    cpu = false
+  const build = async () => {
+    loading = true
+    g.loadError = false
+    render?.dispose?.()
+    render = null
+    g.models = false
+    quality = settings.quality
+    canvas = document.createElement('canvas')
+    canvas.className = 'render'
+    root.replaceChildren(canvas)
+    canvas.addEventListener('pointerdown', (e) => {
+      if (g.playing && e.pointerType === 'touch') {
+        g.touch = true
+      }
+    })
+    const gl =
+      cpu || quality === 'CPU'
+        ? null
+        : canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' })
+    if (gl) {
+      try {
+        render = await webGL(canvas, gl, g)
+        g.view = 'WebGL 3D'
+        canvas.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault()
+          if (canvas === root.firstChild) {
+            cpu = true
+            build()
+          }
+        })
+      } catch (e) {
+        console.error(e)
+        cpu = true
+        return build()
+      }
+    } else {
+      try {
+        render = await webGL(canvas, null, g)
+        g.view = 'CPU 3D'
+      } catch (err) {
+        console.error(err)
+        g.loadError = true
+      }
+    }
+    loading = false
+    g.notify()
+  }
+  input.attach(root)
+  const clear = () => {
+    input.reset()
+    sound.suspend(true)
+    if (g.playing && !g.multi) g.show('pause')
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clear()
+    else sound.suspend(false)
+  })
+  window.addEventListener('pagehide', () => {
+    if (g.playing && !g.multi && !g.heat) g.save()
+    g.net?.close()
+  })
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.pointerType === 'touch') g.touch = true
+      else if (e.pointerType === 'mouse') g.touch = false
+      onTap()
+    },
+    { capture: true },
+  )
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return
+    if (e.repeat) return
+    const k = e.key.toLowerCase()
+    if (k === 'tab') e.preventDefault()
+    if (g.playing) {
+      if (k === 'v' && !g.multi) g.assist()
+      if (k === 'r' && g.multi) g.resetGate()
+      return
+    }
+    if (g.panel === 'title') return
+    if (k === 'escape') {
+      if (g.panel === 'intro') return finishFilm()
+      if (g.panel === 'test') return g.show('play')
+      if (g.panel === 'lobby') return leave()
+      if (g.panel === 'result') return g.show('play')
+      if (g.panel === 'podium') return leave()
+      g.back()
+      return
+    }
+    if (
+      ((k === 'q' || k === 'tab') && g.panel === 'phone') ||
+      (k === 'm' && g.panel === 'map') ||
+      (k === 'p' && g.panel === 'pause')
+    )
+      g.show('play')
+    if (g.panel === 'test' && g.twoHands && ['arrowleft', 'a', 'arrowright', 'd'].includes(k)) {
+      e.preventDefault()
+      g.strikeNow(k === 'a' || k === 'arrowleft' ? -1 : 1)
+      return
+    }
+    if (!['enter', 'e', ' '].includes(k)) return
+    if (['test', 'intro', 'dialog', 'result', 'fail'].includes(g.panel)) {
+      e.preventDefault()
+      if (g.panel === 'test') {
+        if (!g.twoHands) g.strikeNow()
+      } else if (g.panel === 'intro') finishFilm()
+      else if (g.panel === 'dialog') g.next()
+      else if (g.panel === 'result') g.show('play')
+      else if (g.panel === 'fail') g.quitRun(true)
+    }
+  })
+  let last = performance.now(),
+    uiT = 0
+  const frame = (now) => {
+    const dt = clamp((now - last) * 0.001, 0.001, 0.08)
+    last = now
+    requestAnimationFrame(frame)
+    if (document.hidden || g.loadError) return
+    const title = g.panel === 'title',
+      intro = g.panel === 'intro',
+      lobby = g.panel === 'lobby'
+    const live = !title && !intro && !lobby
+    if ((live || intro) && (!render || quality !== settings.quality) && !loading) build()
+    if (g.multi) g.net?.render(dt)
+    if (live && render) g.tick(dt)
+    if (intro && render) g.time += dt
+    g.amp = amplitude()
+    const spoken = g.panel === 'dialog' ? g.dialog : intro ? g.shot : null
+    if (spoken !== g.playingLine) {
+      g.playingLine = spoken
+      if (spoken) voice(spoken, settings)
+      else silence()
+    }
+    const track = g.heat || g.multi || g.task?.race ? 'chase' : 'night'
+    sound.play(track, g.panel === 'dialog' || intro ? 0.23 : g.playing ? 0.61 : 1, dt)
+    if (
+      (live || intro) &&
+      render &&
+      (intro || g.playing || ['test', 'dialog'].includes(g.panel) || lastKey !== g.panel)
+    ) {
+      const dpr =
+        settings.quality === 'Ultra'
+          ? Math.min(devicePixelRatio, 2.5)
+          : settings.quality === 'High'
+            ? Math.min(devicePixelRatio, 2)
+            : Math.min(devicePixelRatio, 1.55)
+      const scale = Math.min(
+        dpr,
+        Math.sqrt(
+          (g.view === 'CPU 3D'
+            ? g.touched
+              ? 500000
+              : 950000
+            : quality === 'Ultra'
+              ? 8200000
+              : quality === 'High'
+                ? 4400000
+                : quality === 'CPU'
+                  ? 1150000
+                  : 2750000) /
+            (innerWidth * innerHeight),
+        ),
+      )
+      const w = Math.ceil(innerWidth * scale),
+        h = Math.ceil(innerHeight * scale)
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w
+        canvas.height = h
+      }
+      try {
+        render(g, dt)
+      } catch (e) {
+        if (!cpu && g.view === 'WebGL 3D') {
+          console.warn(e)
+          cpu = true
+          build()
+        } else {
+          console.error(e)
+          g.loadError = true
+          g.notify()
+        }
+      }
+    }
+    lastKey = g.panel
+    if ((uiT -= dt) < 0 && !title) {
+      g.notify()
+      uiT = g.panel === 'test' ? 0.015 : 0.085
+    }
+  }
+  requestAnimationFrame(frame)
+}
+function leave() {
+  g.net?.close()
+  if (!g.multi && !g.net && !['intro', 'title', 'fail', 'result'].includes(g.panel) && !g.heat) g.save()
+  g.reset()
+  g.show('title')
+}
+const Logo = () => (
+  <div className="brand">
+    <svg viewBox="0 0 58 44" fill="currentColor" aria-hidden="true">
+      <path d="M9 2H21L11 42H0ZM23 2H30L27 14L41 2H56L31 23L43 42H28L19 27L15 42H13Z" fillRule="evenodd" />
+      <path d="M37 25L46 17L56 42H47Z" />
+    </svg>
+    <div>
+      KILLER ABHI<span>GAMING</span>
+    </div>
+  </div>
+)
+function Wordmark() {
+  return (
+    <h1 className="wordmark" aria-label="Mumbai Overdrive">
+      <span>MUMBAI</span>
+      <em>
+        Overdrive
+        <svg viewBox="0 0 500 45" preserveAspectRatio="none">
+          <path
+            d="M6 39 Q117 7 395 4 L485 6 470 8 498 10 492 11 443 13 458 15 Q240 14 23 40 L53 32 21 36Z"
+            fill="currentColor"
+          />
+          <path d="M20 41Q222 10 433 16Q153 24 20 41Z" fill="currentColor" />
+        </svg>
+      </em>
+    </h1>
+  )
+}
+function toggleFull() {
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
+  else
+    document.documentElement
+      .requestFullscreen?.({ navigationUI: 'hide' })
+      .then(() => {
+        if (g.touched) screen.orientation?.lock?.('landscape')?.catch(() => {})
+      })
+      .catch(() => {})
+}
+function Sheet({ title, kicker, back = () => g.show('play'), children, cls = '' }) {
+  return (
+    <div className={'veil ' + cls}>
+      <section className="sheet">
+        <header>
+          <div>
+            <small>{kicker || 'Mumbai Overdrive'}</small>
+            <h2>{title}</h2>
+          </div>
+          {back && (
+            <button className="round" aria-label="Close" onClick={back}>
+              <X />
+            </button>
+          )}
+        </header>
+        <div className="scroll">{children}</div>
+      </section>
+    </div>
+  )
+}
+function Row({ icon: Icon, face: id, label, detail, end, onClick, disabled, active }) {
+  return (
+    <button className={'row ' + (active ? 'lit' : '')} disabled={disabled} onClick={onClick}>
+      {id ? <Badge id={id} /> : Icon ? <Icon size={22} /> : null}
+      <div>
+        <strong>{label}</strong>
+        {detail && <p>{detail}</p>}
+      </div>
+      {end != null && <b>{end}</b>}
+    </button>
+  )
+}
+function Controls() {
+  const list = [
+    ['WASD / Arrows', 'Walk or drive. On touch, use the left stick and pedals.'],
+    [
+      'Mouse / Swipe',
+      'Look around. Click the street once to lock the mouse. C resets the view and changes zoom.',
+    ],
+    [
+      'E / Enter',
+      'Interact, speak or time a challenge. Use A or D for boxing and music. Tap the gold action on touch.',
+    ],
+    ['F', 'Enter or exit a stopped vehicle. Use your phone to call it back.'],
+    ['M', 'Open the city map. Tap a marker or select a destination to follow the gold route.'],
+    ['Q / Tab', 'Phone with missions, jobs, the crew and your log.'],
+    ['V', 'Cruise to a tracked stop outside races and chases. Steer to take over.'],
+    ['Shift / Space', 'Sprint or use installed nitro. Space jumps on foot and drifts while driving.'],
+    ['H / R', 'Horn and radio. During multiplayer R returns to the last gate.'],
+    ['Esc / P', 'Pause. Rest six hours at an owned home to save manually.'],
+  ]
+  return (
+    <div className="controls">
+      {g.panel === 'title' && (
+        <div className="practice">
+          <button
+            className="secondary"
+            onClick={() => {
+              g.replay = true
+              start()
+            }}
+          >
+            Watch opening
+          </button>
+          <button
+            className="secondary"
+            onClick={() => {
+              start(null, true)
+              g.practice = true
+              g.carAt(P.rang, 'rani', P.tea)
+              g.navigate(P.tea)
+            }}
+          >
+            Practice drive
+          </button>
+          <button
+            className="secondary"
+            onClick={() => {
+              start(null, true)
+              g.practice = true
+              g.wanted(1)
+              g.navigate(P.span)
+            }}
+          >
+            Practice escape
+          </button>
+        </div>
+      )}
+      {list.map(([key, v]) => (
+        <div key={key}>
+          <kbd>{key}</kbd>
+          <p>{v}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
+function Preferences() {
+  const update = (key, value) => {
+    settings[key] = value
+    settingsWrite()
+    g.notify()
+  }
+  return (
+    <>
+      <div className="prefs">
+        {[
+          ['quality', 'Graphics', ['Auto', 'CPU', 'High', 'Ultra']],
+          ['touch', 'Touch controls', ['auto', 'on', 'off']],
+          ['look', 'Mouse look', [true, false]],
+          ['music', 'Music', [true, false]],
+          ['voices', 'Recorded dialogue', [true, false]],
+        ].map(([key, t, options]) => (
+          <div key={key}>
+            <strong>{t}</strong>
+            <div className="seg">
+              {options.map((o) => (
+                <button
+                  key={String(o)}
+                  className={settings[key] === o ? 'active' : ''}
+                  onClick={() => update(key, o)}
+                >
+                  {o === true ? 'On' : o === false ? 'Off' : o}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        {['volume', 'sensitivity'].map((k) => (
+          <div key={k}>
+            <strong>{k === 'volume' ? 'Volume' : 'Look sensitivity'}</strong>
+            <input
+              aria-label={k}
+              type="range"
+              min={k === 'volume' ? 0 : 0.2}
+              max={k === 'volume' ? 1 : 2}
+              step=".02"
+              value={settings[k]}
+              onChange={(e) => update(k, +e.target.value)}
+            />
+          </div>
+        ))}
+      </div>
+      <p className="muted">
+        Auto selects WebGL or CPU 3D. Both draw the same models. High and Ultra increase resolution and shadows
+        on WebGL. {g.view && 'Current renderer · ' + g.view}
+      </p>
+      <details>
+        <summary>Credits & map data</summary>
+        <p>
+          Created by Abhishek Gupta · Killer Abhi Gaming. Built from Last Rupee with Three.js and MakeHuman
+          character assets. Motion from Mixamo and CMU. Original game score and production art made for Mumbai
+          Overdrive.
+        </p>
+        <p>
+          Compressed driving map using{' '}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank">
+            © OpenStreetMap contributors
+          </a>{' '}
+          via{' '}
+          <a href="https://urbanplan-seven.vercel.app/data/" target="_blank">
+            UrbanPlan
+          </a>{' '}
+          under ODbL. Land outline adapted from DataMeet via Urbanmorph, CC BY-SA 2.5 IN.{' '}
+          <a href={mapData} download="map-data.zip">
+            Map data and credits
+          </a>
+          .
+        </p>
+      </details>
+    </>
+  )
+}
+function start(slot, free = false) {
+  onTap()
+  if (g.touched && !document.fullscreenElement) toggleFull()
+  if (slot || free) g.begin(slot, free)
+  else {
+    g.shot = null
+    g.models = !!g.view && g.models
+    prepareVoice()
+    g.show('intro')
+  }
+}
+function Title() {
+  const [sheet, set] = useState(null),
+    [sel, select] = useState(0),
+    cont = load()
+  const [full, setF] = useState(!!document.fullscreenElement)
+  const choices = [
+    ...(cont ? [[Play, 'Continue', () => start('auto')]] : []),
+    [cont ? RotateCcw : Play, cont ? 'New story' : 'Story mode', () => (cont ? set('new') : start())],
+    [Users, 'Multiplayer', () => g.show('lobby')],
+    ...(cont || load('1') || load('2') || load('3') ? [[Save, 'Load game', () => set('load')]] : []),
+    [Gamepad2, 'How to play', () => set('help')],
+    [Settings, 'Settings', () => set('settings')],
+  ]
+  useEffect(() => {
+    const resize = () => setF(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', resize)
+    const handler = (e) => {
+      if (e.key === 'Escape') {
+        set(null)
+        return
+      }
+      if (sheet || e.repeat) return
+      if (['ArrowUp', 'ArrowDown', 'w', 's'].includes(e.key)) {
+        e.preventDefault()
+        select((sel + (['w', 'ArrowUp'].includes(e.key) ? -1 : 1) + choices.length) % choices.length)
+        onTap()
+      }
+      if (e.key === 'Enter' && !(document.activeElement instanceof HTMLButtonElement)) {
+        e.preventDefault()
+        choices[sel][2]()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => {
+      window.removeEventListener('keydown', handler)
+      document.removeEventListener('fullscreenchange', resize)
+    }
+  })
+  return (
+    <div className="title">
+      <div className="keyart" />
+      <div className="shading" />
+      <div className="specks">
+        {Array.from({ length: 18 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 117) % 97) + '%',
+              animationDelay: -i * 2.97 + 's',
+              animationDuration: 9 + (i % 7) + 's',
+            }}
+          />
+        ))}
+      </div>
+      <div className="topline">
+        <Logo />
+        <div className="linebuttons">
+          <button
+            aria-label={settings.music ? 'Mute music' : 'Play music'}
+            className="round"
+            onClick={() => {
+              settings.music = !settings.music
+              settingsWrite()
+              g.notify()
+            }}
+          >
+            {settings.music ? <Volume2 /> : <VolumeX />}
+          </button>
+          <button className="round" aria-label={full ? 'Exit fullscreen' : 'Fullscreen'} onClick={toggleFull}>
+            {full ? <Minimize /> : <Maximize />}
+          </button>
+        </div>
+      </div>
+      <div className={'menu ' + (choices.length > 4 ? 'long' : '')}>
+        <Wordmark />
+        <nav aria-label="Main menu" onMouseLeave={() => select(0)}>
+          {choices.map(([I, t, fn], i) => (
+            <button
+              key={t}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') select(i)
+              }}
+              onFocus={() => select(i)}
+              onClick={fn}
+              className={sel === i ? 'chosen' : ''}
+            >
+              <I fill={I === Play ? 'currentColor' : 'none'} strokeWidth={2.45} />
+              <span>{t}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+      <div className="base">
+        <div className="credit">
+          Created by <strong>Abhishek Gupta</strong>
+        </div>
+        {!g.touched && (
+          <div className="keys">
+            <kbd>W</kbd>
+            <kbd>S</kbd> Navigate <kbd className="enter">Enter</kbd> Select
+          </div>
+        )}
+      </div>
+      {sheet && (
+        <Sheet
+          title={{ help: 'How to play', settings: 'Settings', load: 'Load game', new: 'Start over?' }[sheet]}
+          back={() => set(null)}
+        >
+          {sheet === 'help' ? (
+            <>
+              <p className="lead">
+                Take Basanti across the Sea Link. After the first fare, pick a gold exclamation mark on the map
+                or explore Mumbai freely.
+              </p>
+              <Controls />
+            </>
+          ) : sheet === 'settings' ? (
+            <Preferences />
+          ) : sheet === 'new' ? (
+            <>
+              <p>Starting over replaces the autosave. Your three manual slots stay intact.</p>
+              <button className="primary" onClick={() => start()}>
+                Start a new story
+              </button>
+            </>
+          ) : (
+            ['auto', '1', '2', '3'].map((k) => {
+              const a = load(k)
+              return (
+                <Row
+                  key={k}
+                  icon={Save}
+                  label={k === 'auto' ? 'Autosave' : 'Slot ' + k}
+                  detail={a ? 'Day ' + a.s.day + ' · ' + a.label + ' · ' + points(a.s.score) + ' pts' : 'Empty'}
+                  disabled={!a}
+                  onClick={() => start(k)}
+                />
+              )
+            })
+          )}
+        </Sheet>
+      )}
+    </div>
+  )
+}
+function finishFilm() {
+  silence()
+  g.shot = null
+  if (g.replay) {
+    g.replay = false
+    g.show('title')
+    return
+  }
+  g.begin()
+}
+function Intro() {
+  const [index, set] = useState(-1)
+  const line = scenes.intro[index]
+  useEffect(() => {
+    let cancel = false,
+      handle
+    let start = performance.now()
+    const next = (now) => {
+      if (cancel || g.panel !== 'intro') return
+      const elapsed = now - start
+      if (!line && (!g.models || elapsed < 2250)) {
+        handle = requestAnimationFrame(next)
+        return
+      }
+      const duration = (line?.secs || 0) * 1000 + 560
+      g.progress = Math.min(1, elapsed / duration)
+      if (!line || elapsed >= duration) {
+        if (index === scenes.intro.length - 1) return finishFilm()
+        g.shot = scenes.intro[index + 1]
+        g.progress = 0
+        set(index + 1)
+      } else handle = requestAnimationFrame(next)
+    }
+    handle = requestAnimationFrame(next)
+    return () => {
+      cancel = true
+      cancelAnimationFrame(handle)
+    }
+  }, [index])
+  return (
+    <section className={'intro ' + (line ? 'film' : '')}>
+      {!line ? (
+        <div className="ident">
+          <Logo />
+          <div />
+          <small>AN ABHISHEK GUPTA GAME</small>
+        </div>
+      ) : (
+        <>
+          <div className="location" key={index < 8 ? 'hotel' : 'chawl'}>
+            {index < 8 ? 'Hotel Samudra  /  Colaba   ·   21:04' : 'Bandra  /  Three days later'}
+          </div>
+          <div key={index} className="caption">
+            <b>{line.who === 'guard' ? 'Doorman' : name(line.who)}</b>
+            <p>{line.text}</p>
+          </div>
+        </>
+      )}
+      <button className="skip" onClick={finishFilm}>
+        Skip intro <kbd>Enter</kbd>
+      </button>
+    </section>
+  )
+}
+function Lobby() {
+  const [mode, chooseMode] = useState('City nights')
+  const [nick, setN] = useState(''),
+    [code, setC] = useState(''),
+    [error, err] = useState(''),
+    net = g.net
+  function open(host) {
+    onTap()
+    if (!host && !/^[A-Z0-9]{6}$/.test(code)) {
+      err('Enter the six characters shown on the host’s screen.')
+      return
+    }
+    g.net = new Convoy(g, nick, host ? '' : code, mode)
+    g.notify()
+  }
+  return (
+    <div className="title">
+      <div className="keyart" />
+      <Sheet title={net?.mode || 'Play together'} kicker="Multiplayer    /    2–8 friends" back={leave}>
+        {!net ? (
+          <>
+            <div className="tabs">
+              {modes.map((m) => (
+                <button className={m === mode ? 'active' : ''} key={m} onClick={() => chooseMode(m)}>
+                  {m}
+                </button>
+              ))}
+            </div>
+            <p className="lead">
+              {
+                {
+                  'City nights':
+                    'Explore Mumbai together. Walk or drive, share meeting spots and send crew calls.',
+                  'Last local':
+                    'The train has stopped. Split up and reach eight stranded passengers in seven minutes. Your whole crew wins together.',
+                  'Coast Run':
+                    'Race from Bandra to Apollo Bunder through six gates. First across the line wins.',
+                }[mode]
+              }
+            </p>
+            <label>
+              Driver name
+              <input maxLength={16} value={nick} onChange={(e) => setN(e.target.value)} placeholder="Veer" />
+            </label>
+            <button className="primary" onClick={() => open(true)}>
+              Create room
+            </button>
+            <div className="join">
+              <input
+                aria-label="Room code"
+                value={code}
+                onChange={(e) =>
+                  setC(
+                    e.target.value
+                      .toUpperCase()
+                      .replace(/[^A-Z0-9]/g, '')
+                      .slice(0, 6),
+                  )
+                }
+                placeholder="Room code"
+              />
+              <button className="secondary" onClick={() => open(false)}>
+                Join room
+              </button>
+            </div>
+            <p className="muted">
+              {error ||
+                'Every driver needs a copy of the game or access to this site. Online rooms use WebRTC and PeerJS. Keep your host tab open.'}
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="roomcode">
+              <small>Room code</small>
+              <strong>{net.code}</strong>
+            </div>
+            <p className="muted">{net.status}</p>
+            {net.members.map((m, i) => (
+              <Row
+                key={m.id}
+                icon={CarFront}
+                label={m.name + (m.id === net.id ? '  ·  You' : '')}
+                end={i === 0 ? 'Host' : 'Ready'}
+                disabled
+              />
+            ))}
+            {net.host && (
+              <button className="primary" disabled={net.members.length < 2} onClick={() => net.launch()}>
+                {net.members.length < 2 ? 'Waiting for drivers' : 'Start ' + net.mode}
+              </button>
+            )}
+            <button
+              className="secondary"
+              onClick={() => {
+                net.close()
+                g.net = null
+                g.multi = null
+                g.notify()
+              }}
+            >
+              Leave room
+            </button>
+          </>
+        )}
+      </Sheet>
+    </div>
+  )
+}
+function Podium() {
+  if (g.multi?.roam)
+    return (
+      <Sheet
+        title={g.net.result}
+        kicker={'Last local   /   ' + g.net.stops.length + ' of 8 pickups'}
+        back={leave}
+      >
+        {g.net.members.map((m) => (
+          <Row key={m.id} label={m.name} end={(m.saved || 0) + ' picked up'} />
+        ))}
+        <button className="primary" onClick={leave}>
+          Leave room
+        </button>
+      </Sheet>
+    )
+  const roster = g.net.members.slice().sort((a, b) => (a.finish || Infinity) - (b.finish || Infinity))
+  return (
+    <Sheet title="Finish line" kicker="Coast Run" back={leave}>
+      {roster.map((m, i) => (
+        <Row
+          key={m.id}
+          label={i + 1 + '   ' + m.name}
+          end={m.finish ? (m.finish / 1000).toFixed(2) + ' s' : 'Racing'}
+        />
+      ))}
+      <button className="primary" onClick={leave}>
+        {g.net.host ? 'End room' : 'Leave race'}
+      </button>
+    </Sheet>
+  )
+}
+function App() {
+  const [, refresh] = useState(0)
+  useEffect(() => {
+    init()
+    const f = () => refresh((n) => n + 1)
+    g.listeners.add(f)
+    return () => g.listeners.delete(f)
+  }, [])
+  const a = g.panel
+  if (g.loadError)
+    return (
+      <div className="overlay">
+        <Sheet title="Couldn’t load the 3D city" kicker="Renderer" back={null}>
+          <p>The scene couldn’t finish loading. Close unused tabs to free memory, then try again.</p>
+          <button className="primary" onClick={() => location.reload()}>
+            Reload game
+          </button>
+        </Sheet>
+      </div>
+    )
+  if (a === 'title') return <Title />
+  if (a === 'intro') return <Intro />
+  if (a === 'lobby') return <Lobby />
+  return (
+    <>
+      <div className="overlay">
+        {!g.view ? (
+          <div className="loading">Loading 3D city…</div>
+        ) : a === 'play' ? (
+          <Hud />
+        ) : a === 'podium' ? (
+          <Podium />
+        ) : (
+          <Panels />
+        )}
+      </div>
+      {g.toasting > 0 && <div className="toast">{g.toast}</div>}
+    </>
+  )
+}
+createRoot(document.getElementById('root')).render(<App />)
+function Touch() {
+  const drag = useRef(null),
+    stick = useRef(null)
+  const hold = (k, v) => (e) => {
+    e.preventDefault()
+    if (v) e.currentTarget.setPointerCapture(e.pointerId)
+    input.touch[k] = ['x', 'gas', 'brake'].includes(k) ? Number(v) : !!v
+  }
+  const press = (k, v = 1) => ({
+    onPointerDown: hold(k, v),
+    onPointerUp: hold(k, 0),
+    onLostPointerCapture: hold(k, 0),
+    onPointerCancel: hold(k, 0),
+  })
+  const move = (e) => {
+    if (drag.current !== e.pointerId) return
+    const r = e.currentTarget.getBoundingClientRect(),
+      dx = ((e.clientX - r.left) / r.width) * 2 - 1,
+      dy = ((e.clientY - r.top) / r.height) * 2 - 1
+    const d = Math.max(1, Math.hypot(dx, dy))
+    const raw = dx / d
+    input.touch.x = g.inCar ? (Math.abs(raw) < 0.07 ? 0 : Math.sign(raw) * Math.pow(Math.abs(raw), 1.28)) : raw
+    input.touch.y = -dy / d
+    stick.current.style.transform = 'translate(' + (dx / d) * 72 + '%,' + (dy / d) * 72 + '%)'
+  }
+  const stop = () => {
+    drag.current = null
+    input.touch.x = input.touch.y = 0
+    if (stick.current) stick.current.style.transform = ''
+  }
+  return (
+    <>
+      <div className="touch steering">
+        <div
+          className="stick"
+          aria-label={g.inCar ? 'Drive joystick' : 'Walk joystick'}
+          onPointerDown={(e) => {
+            drag.current = e.pointerId
+            e.currentTarget.setPointerCapture(e.pointerId)
+            move(e)
+          }}
+          onPointerMove={move}
+          onPointerUp={stop}
+          onLostPointerCapture={stop}
+          onPointerCancel={stop}
+        >
+          <i ref={stick} />
+        </div>
+      </div>
+      <div className="touch pedals">
+        {g.inCar ? (
+          <>
+            <div className="smalls">
+              {g.canBoost && <button {...press('boost')}>NOS</button>}
+              <button {...press('hand')}>Drift</button>
+              {g.multi && !g.multi.roam ? (
+                <button onClick={() => g.resetGate()}>Reset</button>
+              ) : (
+                !g.task?.race && (
+                  <button aria-label="Step out" onClick={() => g.vehicle()}>
+                    <Footprints />
+                  </button>
+                )
+              )}
+            </div>
+            <button aria-label="Brake or reverse" {...press('brake')}>
+              <ChevronsDown />
+            </button>
+            <button className="gas" aria-label="Accelerate" {...press('gas')}>
+              <ChevronsUp />
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="smalls">
+              <button aria-label="Recenter camera" onClick={() => input.press('camera')}>
+                <Camera />
+              </button>
+              <button onClick={() => input.press('punch')}>Hit</button>
+              <button {...press('run')}>Run</button>
+            </div>
+            <button onClick={() => input.press('jump')}>Jump</button>
+            <button
+              className="gas"
+              aria-label="Return to vehicle"
+              onClick={() => (gap(g.p, g.car) > 5 ? g.call() : g.vehicle())}
+            >
+              {gap(g.p, g.car) > 5 ? 'Call' : <CarFront />}
+            </button>
+          </>
+        )}
+      </div>
+    </>
+  )
+}
+function turnCue(path, p) {
+  let d = 0,
+    last = p
+  for (let i = 0; i + 1 < path.length; i++) {
+    const n = path[i],
+      segment = gap(last, n)
+    d += segment
+    if (d > 65) break
+    if (segment < 1.6) continue
+    const turn = wrapAngle(dir(n, path[i + 1]) - dir(last, n))
+    if (Math.abs(turn) > 0.58 && d >= 3) {
+      const side = Math.abs(turn) > 2.56 ? 'U-turn' : turn > 0 ? 'Left' : 'Right'
+      return side + ' in ' + Math.max(5, Math.round(d / 5) * 5) + ' m'
+    }
+    last = n
+  }
+  return ''
+}
+function Hud() {
+  const mm = useRef(),
+    s = g.s,
+    t = g.task,
+    m = g.multi,
+    taskPoint = g.target
+  useEffect(() => {
+    if (mm.current) drawMap(mm.current, g)
+  })
+  const text = m
+    ? m.roam
+      ? m.mode === 'City nights'
+        ? taskPoint
+          ? 'Meet at ' + taskPoint.name
+          : 'M for meeting spots · F to walk'
+        : g.net.stops.length +
+          '/8 · ' +
+          mmss(Math.max(0, 420 - (Date.now() - m.start) / 1000)) +
+          ' · ' +
+          (taskPoint?.name || 'Waiting for dispatch')
+      : 'Gate ' + m.idx + ' of 6 · ' + taskPoint.name
+    : g.board
+      ? nameOf(g.guest) + ' is getting in…'
+      : g.pin
+        ? 'Go to ' + (g.pin.name || 'dropped pin')
+        : g.step?.stunts
+          ? 'Stunts   ' + g.stunt + ' / ' + g.stuntGoal
+          : g.step?.choices && !g.here
+            ? 'Reach ' + taskPoint.name + ' to decide what happens next.'
+            : g.step?.t || 'Open the phone to choose a lead or job.'
+  const street = g.road?.e?.name || district(g.p),
+    here = g.here && taskPoint
+  const theta = taskPoint ? wrapAngle(g.yaw - dir(g.p, guidePoint(g, 16))) : 0
+  const level = g.lvl,
+    progress = (s.score - startOf(level)) / (startOf(level + 1) - startOf(level))
+  const prompt =
+    here && !g.step?.stunts
+      ? g.step?.test
+        ? 'Start ' + g.step.test
+        : g.step?.buy
+          ? 'Visit Rangrez'
+          : g.step?.choices
+            ? 'Make a choice'
+            : g.pin
+              ? g.selected
+                ? 'Start ' + g.selected.title
+                : g.pin.id
+                  ? 'Visit ' + g.pin.name
+                  : 'Clear pin'
+              : 'Interact'
+      : !t && !taskPoint && g.near
+        ? 'Visit ' + g.near.name
+        : null
+  const tip =
+    g.introTip > 0 &&
+    (g.touched
+      ? 'Push stick up to drive, down to brake. Swipe to look.'
+      : 'WASD to drive   ·   Follow the gold line   ·   V for cruise')
+  return (
+    <div className={'hud ' + (g.touched ? 'mobile' : '')}>
+      <div className="objective">
+        <div>
+          <Flag size={18} fill="currentColor" />
+          <b>{m ? m.mode : t?.title || g.selected?.title || 'Free roam'}</b>
+          {g.timer > 0 && <em>{mmss(g.timer)}</em>}
+        </div>
+        <p>{text}</p>
+        {g.heat > 0 && (
+          <div className="heat">
+            {'★'.repeat(g.heat)}{' '}
+            {g.arrest
+              ? 'Escape in ' + Math.ceil(5 - g.arrest) + 's'
+              : g.cool
+                ? 'Stay clear · ' + Math.ceil((s.dates.kiara >= 3 ? 4 : 6) - g.cool) + 's'
+                : 'Leave the red search zone'}
+          </div>
+        )}
+      </div>
+      <div className="hudtop">
+        <div className="wallet">
+          {m ? (
+            <>
+              <strong>{Math.max(0, (Date.now() - m.start) / 1000).toFixed(1)} s</strong>
+              <span>{g.net.members.length} drivers</span>
+            </>
+          ) : (
+            <>
+              <strong>{cash(s.cash)}</strong>
+              <span>
+                {points(s.score)} pts · LV {level}
+              </span>
+              <div className="xp">
+                <i style={{ width: progress * 100 + '%' }} />
+              </div>
+            </>
+          )}
+        </div>
+        <div className="quick">
+          {m?.roam && (
+            <button className="phonebtn" onClick={() => g.show('map')}>
+              <Users size={19} /> Crew
+            </button>
+          )}
+          {!m && (
+            <button className="phonebtn" onClick={() => g.show('phone')}>
+              <Smartphone size={20} />
+              Phone {!g.touched && <kbd>Q</kbd>}
+            </button>
+          )}
+          <button className="round" aria-label="Pause" onClick={() => g.show('pause')}>
+            <Pause size={19} fill="currentColor" />
+          </button>
+        </div>
+      </div>
+      {taskPoint && !here && (
+        <div className="routepill">
+          <Navigation
+            size={21}
+            fill="currentColor"
+            style={{ transform: 'rotate(' + (theta - Math.PI * 0.25) + 'rad)' }}
+          />
+          {turnCue(g.path, g.p) || meters(g.routeD || gap(g.p, taskPoint))}
+        </div>
+      )}
+      <div className="corner">
+        <button aria-label="Open city map" className="mini" onClick={() => g.show('map')}>
+          <canvas width="334" height="334" ref={mm} />
+          <span>
+            <Map size={15} />
+            {!g.touched && ' M'}
+          </span>
+        </button>
+        <div className="roadname">
+          <small>
+            {district(g.p)} · {clock(s.hour)}
+          </small>
+          <strong>{street}</strong>
+        </div>
+      </div>
+      <div className="speed">
+        <div>
+          {g.inCar ? (
+            <>
+              <b>{String(Math.round(g.car.speed * 3.6)).padStart(2, '0')}</b> km/h
+            </>
+          ) : (
+            <Footprints />
+          )}
+        </div>
+        <small>{g.inCar ? vehicleNames[g.car.id] : 'On foot'}</small>
+        {g.canBoost && g.inCar && (
+          <div className="xp nos">
+            <i style={{ width: g.boost * 100 + '%' }} />
+          </div>
+        )}
+      </div>
+      {g.guest && (
+        <div className="guest">
+          <Badge id={g.guest} />
+          {nameOf(g.guest)}
+        </div>
+      )}
+      {m && Date.now() < m.start && <div className="countdown">{Math.ceil((m.start - Date.now()) / 1000)}</div>}
+      <div className="hints">
+        {prompt && !m && !g.board ? (
+          <button className="act" onClick={() => g.interact()}>
+            {!g.touched && <kbd>E</kbd>}
+            {prompt}
+          </button>
+        ) : !m && !g.heat && g.inCar && taskPoint && !t?.race && !g.step?.stunts && !g.board ? (
+          <button onClick={() => g.assist()} className={'cruise ' + (g.cruise ? 'on' : '')}>
+            <Compass size={17} />
+            {g.cruise ? 'Cancel cruise' : 'Cruise'}
+            {!g.touched && <kbd>V</kbd>}
+          </button>
+        ) : null}
+        {tip && !prompt && !g.cruise && <div className="tip">{tip}</div>}
+        {!g.touched && !tip && !prompt && !m && (
+          <div className="tip">
+            <kbd>F</kbd> {g.inCar ? 'Exit' : 'Drive'} <kbd>E</kbd> Interact <kbd>M</kbd> Map
+          </div>
+        )}
+      </div>
+      {g.touched && <Touch />}
+    </div>
+  )
+}
+function BigMap() {
+  const ref = useRef(),
+    drag = useRef(),
+    [zoom, z] = useState(0.52),
+    [center, pan] = useState({ x: g.p.x, z: g.p.z }),
+    [filter, search] = useState('')
+  const near = [...all].sort((a, b) => gap(a, g.p) - gap(b, g.p))
+  const pin = (p) => {
+    if (g.multi?.roam) {
+      if (g.multi.mode === 'City nights' && p) g.net.say(0, p.id ? p : closest(p))
+      if (g.multi.mode === 'Last local' && (!p || !rescue.includes(p.id) || g.net.stops.includes(p.id)))
+        return g.msg('Pick an open rescue stop.')
+      g.navigate(p && !p.id ? closest(p) : p)
+      return
+    }
+    if (g.multi) return g.show('play')
+    g.selected = null
+    g.navigate(p)
+  }
+  useEffect(() => {
+    const c = ref.current,
+      w = (c.clientWidth * 1.5) | 0,
+      h = (c.clientHeight * 1.5) | 0
+    if (c.width !== w || c.height !== h) {
+      c.width = w
+      c.height = h
+    }
+    drawMap(c, g, true, { center, scale: zoom * 1.5 })
+  })
+  const loc = (e) => {
+    const r = ref.current.getBoundingClientRect()
+    return {
+      x: center.x + (e.clientX - r.left - r.width / 2) / zoom,
+      z: center.z + (e.clientY - r.top - r.height / 2) / zoom,
+    }
+  }
+  const fit = () => Math.min(ref.current.clientWidth / 2530, ref.current.clientHeight / 5930)
+  const city = () => {
+    pan({ x: -55, z: -90 })
+    z(fit())
+  }
+  const mag = (d) => {
+    if (zoom * d <= fit()) return city()
+    z(clamp(zoom * d, fit(), 3.15))
+  }
+  return (
+    <div className="bigmap">
+      <div className="mapbox">
+        <canvas
+          ref={ref}
+          onWheel={(e) => mag(e.deltaY < 0 ? 1.22 : 0.82)}
+          onPointerDown={(e) => {
+            drag.current = { x: e.clientX, y: e.clientY, center }
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerMove={(e) => {
+            if (!drag.current) return
+            const d = drag.current
+            pan({ x: d.center.x + (d.x - e.clientX) / zoom, z: d.center.z + (d.y - e.clientY) / zoom })
+          }}
+          onPointerCancel={() => (drag.current = null)}
+          onPointerUp={(e) => {
+            const d = drag.current
+            drag.current = null
+            if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return
+            const p = loc(e),
+              a = closest(p),
+              n = nearest(p)
+            pin(gap(p, a) * zoom < 23 ? a : { x: n.x, z: n.z, name: 'Dropped pin' })
+          }}
+        />
+        <div className="mapCtrl">
+          <button className="round" aria-label="Fit whole city" onClick={city}>
+            Fit
+          </button>
+          <button className="round" aria-label="Zoom in" onClick={() => mag(1.5)}>
+            <Plus />
+          </button>
+          <button className="round" aria-label="Zoom out" onClick={() => mag(0.66)}>
+            <Minus />
+          </button>
+          <button
+            aria-label="Centre map"
+            className="round"
+            onClick={() => {
+              pan({ x: g.p.x, z: g.p.z })
+              z(0.6)
+            }}
+          >
+            <LocateFixed />
+          </button>
+        </div>
+        <div className="attrib">© OpenStreetMap contributors · UrbanPlan · DataMeet</div>
+      </div>
+      <section>
+        <header>
+          <h2>Mumbai</h2>
+          <button className="round" aria-label="Close map" onClick={() => g.show('play')}>
+            <X />
+          </button>
+        </header>
+        <p className="muted">
+          {g.multi?.roam
+            ? g.multi.mode === 'Last local'
+              ? 'Pick a stop. Your crew can split up.'
+              : 'Select a place to share GPS with everyone.'
+            : 'Drag to pan. Tap for GPS. ! Lead · H Home · ◆ Stop'}
+        </p>
+        {!g.multi && (
+          <input
+            value={filter}
+            placeholder="Search places or missions"
+            onChange={(e) => search(e.target.value)}
+          />
+        )}
+        <div className="scroll">
+          {g.multi?.roam && (
+            <>
+              {calls.slice(1).map((c, i) => (
+                <button
+                  key={c}
+                  className="crewCall"
+                  onClick={() => {
+                    g.net.say(i + 1)
+                    g.show('play')
+                  }}
+                >
+                  {c}
+                </button>
+              ))}
+              <p>{g.net.members.map((m) => m.name).join(' · ')}</p>
+            </>
+          )}
+          {g.pin && !g.multi && <Row icon={X} label="Clear waypoint" onClick={() => pin(null)} />}
+          {g.task && (
+            <Row icon={Flag} label={g.task.title} detail={g.step.t} onClick={() => pin(null)} active />
+          )}
+          {!g.task &&
+            !g.multi &&
+            g.available
+              .filter((m) => m.title.toLowerCase().includes(filter.toLowerCase()))
+              .map((m) => <MissionRow key={m.id} m={m} />)}
+          {near
+            .filter(
+              (a) => g.multi?.mode !== 'Last local' || (rescue.includes(a.id) && !g.net.stops.includes(a.id)),
+            )
+            .filter((a) => (a.name + ' ' + a.kind).toLowerCase().includes(filter.toLowerCase()))
+            .map((a) => (
+              <Row
+                key={a.id}
+                icon={a.kind === 'Home' ? Home : MapPin}
+                label={a.name}
+                end={meters(gap(g.p, a))}
+                detail={a.kind + ' · ' + district(a)}
+                onClick={() => pin(a)}
+              />
+            ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+function MissionRow({ m }) {
+  const at = gap(P[m.from], g.p) < 15
+  return (
+    <Row
+      face={g.s.met.includes(m.who) ? m.who : null}
+      icon={Flag}
+      label={m.title}
+      detail={P[m.from].name + ' · ' + (m.date ? 'Outing' : cash(g.payout(m))) + (m.auto ? ' · Basanti' : '')}
+      end={at ? 'Start' : meters(gap(P[m.from], g.p))}
+      active={at}
+      onClick={() => g.start(m)}
+    />
+  )
+}
+function makeJob(id) {
+  return gig(
+    id,
+    Math.min(5, Math.floor(g.lvl / 2)),
+    ['tea', 'beach', 'club', 'home', 'radio', 'mall', 'jetty', 'gym'][g.s.gigs % 8],
+  )
+}
+function Crew({ id }) {
+  const s = g.s,
+    who = people[id],
+    n = s.dates[id] || 0,
+    rep = s.rep,
+    xp = s.xp[id] || 0
+  const stage = outings[id][n],
+    enough = who[4] <= rep,
+    look = s.styles[id] || {}
+  const perks = {
+    gauri: 'Wider challenge timing window',
+    roxy: 'Quicker nitro recharge',
+    meher: '200 extra points on story missions',
+    kiara: 'Two seconds faster police escape',
+    tanya: '12% more pay on jobs',
+    ananya: 'Lower Reel Shoot target',
+  }
+  const unlock = ['A first invitation', 'Joined the crew', 'Trusted friend', 'Close friend'][n]
+  return (
+    <>
+      <div className="profile">
+        <Badge id={id} />
+        <div>
+          <small>
+            {who[2]} / {who[1]}
+          </small>
+          <h3>{name(id)}</h3>
+          <p>
+            {s.partner === id ? 'Partner' : unlock} · Trust {xp}
+          </p>
+          <div className="xp">
+            <i style={{ width: xp + '%' }} />
+          </div>
+        </div>
+      </div>
+      <p className="lead">“{who[5]}”</p>
+      <p className="muted">
+        {n === 3 ? 'Crew benefit' : 'After three outings'} · {perks[id]}
+      </p>
+      {enough ? (
+        stage ? (
+          <>
+            <p>{stage[2]}</p>
+            <MissionRow m={date(id, n)} />
+          </>
+        ) : s.partner === id ? (
+          <p>You chose each other. Your ending together is in the log.</p>
+        ) : (
+          <Row
+            icon={Heart}
+            label={'Ask ' + nameOf(id) + ' to be your partner'}
+            detail={
+              s.partner
+                ? 'You are already committed to ' + nameOf(s.partner)
+                : 'Choosing one partner changes Veer’s ending.'
+            }
+            disabled={!!s.partner || !!g.task}
+            onClick={() => {
+              s.partner = id
+              g.save()
+              g.say(
+                id,
+                'No more disappearing when things get hard, okay? I’ll be at your side if you’re at mine.',
+                null,
+                'Together',
+              )
+            }}
+          />
+        )
+      ) : (
+        <Row
+          icon={Lock}
+          label={'Earn ' + who[4] + ' reputation'}
+          detail={'Current reputation   ' + rep + ' · Help people and complete jobs.'}
+          disabled
+        />
+      )}
+      {n > 0 && (
+        <>
+          <details>
+            <summary>Shared memories · {n}</summary>
+            {memories[id].slice(0, n).map((line, i) => (
+              <p key={i}>
+                <b>{outings[id][i][1]}</b> · {line}
+              </p>
+            ))}
+          </details>
+          <h3 className="minor">Meet in town</h3>
+          <p className="muted">
+            Visit a shop together after an outing. Each piece unlocks a different activity.
+          </p>
+          {['mall', 'salon', 'ink', 'beach', 'rang', 'club', 'gym'].map((k) => (
+            <Row
+              key={k}
+              icon={ShoppingBag}
+              label={P[k].name}
+              detail={P[k].kind}
+              disabled={!!g.task || !!g.heat}
+              onClick={() => g.invite(id, P[k])}
+            />
+          ))}
+          <p className="muted">
+            {Object.keys(look).length
+              ? 'Personal style · ' +
+                Object.entries(look)
+                  .filter(([, v]) => v)
+                  .map(([k, v]) => (k === 'kit' ? v : k))
+                  .join(' · ')
+              : 'First fitting available'}
+          </p>
+        </>
+      )}
+    </>
+  )
+}
+function Phone() {
+  const [tab, set] = useState('Leads'),
+    [id, person] = useState(null),
+    s = g.s
+  return (
+    <Sheet
+      cls="handset"
+      title={id ? nameOf(id) : 'Veer’s phone'}
+      kicker={'Day ' + s.day + '   /   ' + clock(s.hour) + '   /   Rep ' + s.rep + '   /   ' + cash(s.cash)}
+      back={() => (id ? person(null) : g.back())}
+    >
+      <div className="tabs">
+        {['Leads', 'Jobs', 'Crew', 'Log'].map((t) => (
+          <button
+            className={!id && tab === t ? 'active' : ''}
+            key={t}
+            onClick={() => {
+              person(null)
+              set(t)
+            }}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      {id ? (
+        <Crew id={id} />
+      ) : tab === 'Leads' ? (
+        <>
+          {g.task ? (
+            <>
+              <Row
+                icon={Flag}
+                label={g.task.title}
+                detail={g.step.t}
+                end="Track"
+                active
+                onClick={() => g.navigate(null)}
+              />
+              <p className="muted">{g.task.pitch}</p>
+              <Row icon={RotateCcw} label="Restart from the beginning" onClick={() => g.quitRun(true)} />
+              <Row icon={X} label="Abandon this run" onClick={() => g.quitRun(false)} />
+            </>
+          ) : (
+            <>
+              <p className="muted">
+                {g.available.length
+                  ? 'Choose a lead, then follow the gold line. Press E or tap Visit at the marker.'
+                  : 'The main story is complete. The city, crew and jobs are still open.'}
+              </p>
+              {g.available.map((m) => (
+                <MissionRow key={m.id} m={m} />
+              ))}
+            </>
+          )}
+          <Row
+            icon={Map}
+            label="City map"
+            detail="Places, businesses, homes and shops"
+            onClick={() => g.show('map')}
+          />
+          <Row
+            icon={CarFront}
+            label={'Call ' + vehicleNames[g.car.id]}
+            detail={
+              g.heat || g.task?.race || g.step?.stunts
+                ? 'Unavailable during chases, stunts and races'
+                : 'Bring your vehicle to the nearest road.'
+            }
+            disabled={!!(g.heat || g.task?.race || g.step?.stunts)}
+            onClick={() => g.call()}
+          />
+          {!g.task && (
+            <Row
+              icon={Home}
+              label="Nearest owned home"
+              detail="Sleep six hours and make a manual save."
+              onClick={() =>
+                g.navigate(
+                  all
+                    .filter((p) => p.kind === 'Home' && s.owned.includes(p.id))
+                    .sort((a, b) => gap(g.p, a) - gap(g.p, b))[0],
+                )
+              }
+            />
+          )}
+        </>
+      ) : tab === 'Jobs' ? (
+        <>
+          {g.task && <p className="lead">Finish or abandon the active run to take a job.</p>}
+          {jobs.map(([id, t, p, from, pay]) => (
+            <Row
+              key={id}
+              icon={BriefcaseBusiness}
+              label={t}
+              detail={P[from].name + ' · ' + p}
+              end={cash(g.payout({ job: true, pay }))}
+              disabled={!!g.task}
+              onClick={() => g.start(makeJob(id))}
+            />
+          ))}
+        </>
+      ) : tab === 'Crew' ? (
+        !s.met.length ? (
+          <p className="lead">
+            Your contacts appear here when you meet them on a lead. Start with a gold ! on the map.
+          </p>
+        ) : (
+          contacts
+            .filter((k) => s.met.includes(k))
+            .map((k) => (
+              <Row
+                key={k}
+                face={k}
+                label={name(k)}
+                detail={people[k][2] + ' · ' + (s.dates[k] || 0) + '/3 outings'}
+                end={
+                  s.rep < people[k][4]
+                    ? people[k][4] + ' REP'
+                    : s.partner === k
+                      ? 'Partner'
+                      : 'Trust ' + (s.xp[k] || 0)
+                }
+                onClick={() => person(k)}
+              />
+            ))
+        )
+      ) : (
+        <>
+          <div className="stats">
+            {[
+              ['Story', s.done.length + ' / ' + story.length],
+              ['Jobs', s.gigs],
+              ['Driven', meters(s.distance)],
+              ['Best', points(bestScore())],
+              ['Real estate', s.owned.length],
+              ['Income', cash(s.earnings)],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <small>{k}</small>
+                <h3>{v}</h3>
+              </div>
+            ))}
+          </div>
+          {s.done.includes('end') && <p className="lead">{epilogue()}</p>}
+          {s.done
+            .slice()
+            .reverse()
+            .map((k) => {
+              const m = story.find((m) => m.id === k)
+              return (
+                <details key={k}>
+                  <summary>{m.title}</summary>
+                  <p>{m.closing}</p>
+                </details>
+              )
+            })}
+        </>
+      )}
+    </Sheet>
+  )
+}
+function Outfit() {
+  const s = g.s,
+    needed = g.step?.buy && g.here && !g.pin
+  return (
+    <>
+      <p className="lead">
+        Meher checks the fit.{' '}
+        {needed
+          ? 'Choose the white shirt to find the pocket in Baba’s coat.'
+          : 'Your purchases stay in your wardrobe.'}
+      </p>
+      {Object.entries({
+        clean: ['White cotton shirt', 400],
+        worn: ['Sea green shirt', 0],
+        leather: ['Biker jacket', 1100],
+        suit: ['Midnight suit', 2400],
+        ivory: ['Ivory dinner jacket', 4200],
+      }).map(([id, [label, price]]) => {
+        const have = s.closet.includes(id),
+          loan = needed && id === 'clean' && !have && s.cash < price
+        return (
+          <Row
+            key={id}
+            active={s.outfit === id}
+            icon={ShoppingBag}
+            label={label}
+            disabled={!!needed && id !== 'clean'}
+            detail={
+              loan
+                ? 'Meher offers you a sample in exchange for a lift.'
+                : needed && id === 'clean'
+                  ? 'Mission item'
+                  : have
+                    ? 'Owned'
+                    : 'Rangrez collection'
+            }
+            end={loan ? 'Accept' : have ? (s.outfit === id ? 'Wearing' : 'Equip') : cash(price)}
+            onClick={() =>
+              g.shop(label, have || loan ? 0 : price, () => {
+                if (!have) s.closet.push(id)
+                s.outfit = id
+                if (needed) g.advance()
+              })
+            }
+          />
+        )
+      })}
+    </>
+  )
+}
+function Studio({ k, id }) {
+  const s = g.s,
+    look = (s.styles[id] ??= {}),
+    xp = s.xp[id] || 0,
+    n = s.dates[id] || 0
+  const items =
+    {
+      mall: [
+        ['Training set', 'kit', 'sports', 750, 1, 'We can finally train together at the Akhara.'],
+        [
+          'Evening collection',
+          'kit',
+          'evening',
+          1300,
+          2,
+          'I’m ready for a night at Saffron. Save me the first dance.',
+        ],
+      ],
+      beach: [['Beach set', 'kit', 'swim', 600, 1, 'Race you to the water.']],
+      ink: [
+        ['Fine-line tattoo', 'ink', 1, 900, 2, 'That design is my story. I’m glad I waited.'],
+        ['Silver piercing', 'pierce', 1, 550, 2, 'I picked these out weeks ago. I wanted to be sure.'],
+      ],
+      salon: [
+        ['New cut', 'hair', 1, 450, 1, 'I could get used to seeing this face in the mirror.'],
+        ['Colour and finish', 'hair', 2, 800, 2, 'That red catches every light on the promenade.'],
+      ],
+      rang: [
+        ['Everyday look', 'outfit', 1, 480, 1, 'Meher remembered the pockets. Always ask for pockets.'],
+        ['Premiere outfit', 'outfit', 3, 1000, 3, 'I used to wait for the right occasion. I’ll make one.'],
+      ],
+    }[k] || []
+  return (
+    <>
+      <h3 className="minor">With {nameOf(id)}</h3>
+      <p className="muted">
+        Trust {xp} · {n} outings. {nameOf(id)} decides when to try a new look.
+      </p>
+      {items.map(([title, key, v, price, need, text]) => {
+        const token = id + '-' + key + '-' + v,
+          owned = s.gear.includes(token)
+        return (
+          <Row
+            key={token}
+            icon={n >= need ? ShoppingBag : Lock}
+            label={title}
+            disabled={n < need}
+            detail={
+              n < need
+                ? 'Unlock after ' + need + ' outings'
+                : look[key] === v
+                  ? 'Current look'
+                  : owned
+                    ? 'Owned'
+                    : 'Available here'
+            }
+            end={owned ? 'Wear' : cash(price)}
+            onClick={() =>
+              g.shop(title, owned ? 0 : price, () => {
+                if (!owned) {
+                  s.gear.push(token)
+                  s.xp[id] = Math.min(100, xp + 5)
+                }
+                if (key === 'outfit') delete look.kit
+                look[key] = v
+                g.say(id, text, null, P[k].name)
+              })
+            }
+          />
+        )
+      })}
+    </>
+  )
+}
+function Venue() {
+  const a = g.near || closest(g.p),
+    k = a.id,
+    s = g.s,
+    asset = venues[k],
+    own = s.owned.includes(k),
+    house = a.kind === 'Home'
+  const runs = g.available.filter((m) => m.from === k)
+  const person = contacts.find((id) => g.s.met.includes(id) && people[id][3] === k)
+  const crew = g.companion,
+    free = !g.task && !g.multi && !g.heat
+  const style = crew && s.styles[crew],
+    activity = {
+      gym: ['sports', 'Pad session', 'Box'],
+      club: ['evening', 'Dance together', 'Beat'],
+      beach: ['swim', 'Swim together', 'Swim'],
+    }[k]
+  return (
+    <Sheet title={a.name} kicker={district(a) + '   /   ' + cash(s.cash) + '    /    ' + a.kind}>
+      {!free && (
+        <p className="lead">
+          Finish the active run and clear your wanted level before starting another activity.
+        </p>
+      )}
+      {free && runs.map((m) => <MissionRow key={m.id} m={m} />)}
+      {free &&
+        jobs
+          .filter((j) => j[3] === k)
+          .map(([id, t, p, , pay]) => (
+            <Row
+              key={id}
+              icon={BriefcaseBusiness}
+              label={t}
+              detail={p}
+              end={cash(g.payout({ job: true, pay }))}
+              onClick={() => g.start(makeJob(id))}
+            />
+          ))}
+      {asset && !own && free && (
+        <Row
+          icon={Home}
+          label={'Buy ' + asset[0]}
+          end={cash(asset[1])}
+          detail={
+            house ? 'Unlock sleep and a manual save point.' : 'Earn ' + cash(asset[2]) + ' every midnight.'
+          }
+          onClick={() => g.shop('Purchased ' + asset[0], asset[1], () => s.owned.push(k))}
+        />
+      )}
+      {asset && own && !house && <p className="lead">You earn {cash(asset[2])} here each midnight.</p>}
+      {house && own && free && (
+        <>
+          <p className="lead">
+            Rest six hours and write to a manual slot. The autosave is separate. No story leads expire.
+          </p>
+          {['1', '2', '3'].map((n) => (
+            <Row
+              key={n}
+              icon={Save}
+              label={'Sleep & save · Slot ' + n}
+              detail={load(n) ? 'Replace Day ' + load(n).s.day + ' · ' + load(n).label : 'Empty'}
+              end="+6 hours"
+              onClick={() => g.sleep(n)}
+            />
+          ))}
+        </>
+      )}
+      {k === 'rang' && free && <Outfit />}
+      {k === 'garage' && free && (
+        <>
+          <h3 className="minor">Workshop</h3>
+          {['engine', 'tires', 'nitro'].map((v, i) => (
+            <Row
+              key={v}
+              icon={CarFront}
+              label={['Engine tune', 'Sports tyres', 'Basanti nitro'][i]}
+              detail={
+                ['Acceleration and top speed', 'Tighter cornering', 'Complete Pressure test to install'][i]
+              }
+              end={s.gear.includes(v) ? 'Installed' : i === 2 ? 'Story' : cash(i ? 1200 : 2200)}
+              disabled={s.gear.includes(v) || i === 2}
+              onClick={() =>
+                g.shop('Upgrade fitted', i ? 1200 : 2200, () => {
+                  s.gear.push(v)
+                  g.carAt(a, s.car, g.target)
+                })
+              }
+            />
+          ))}
+          <h3 className="minor">Your garage</h3>
+          {Object.entries(vehicleNames).map(([v, label], i) => {
+            const have = s.cars.includes(v),
+              cost = [0, 0, 3500, 16800, 7200][i]
+            return (
+              <Row
+                key={v}
+                icon={CarFront}
+                label={label}
+                detail={i === 1 && !have ? 'Win Borrowed thunder to unlock' : have ? 'Owned' : 'Buy vehicle'}
+                disabled={!have && !cost}
+                end={have ? (s.car === v ? 'Active' : 'Drive') : cost ? cash(cost) : 'Story'}
+                onClick={() =>
+                  g.shop(label, have ? 0 : cost, () => {
+                    if (!have) s.cars.push(v)
+                    s.car = v
+                    g.carAt(a, v, g.target)
+                  })
+                }
+              />
+            )
+          })}
+        </>
+      )}
+      {free && k === 'salon' && !s.gear.includes('fade') && (
+        <Row
+          label="Veer · Fade"
+          end="₹200"
+          onClick={() => g.shop('Fresh cut', 200, () => s.gear.push('fade'))}
+        />
+      )}
+      {free && k === 'ink' && !s.gear.includes('ink') && (
+        <Row
+          label="Veer · Forearm tattoo"
+          end="₹600"
+          onClick={() => g.shop('New ink', 600, () => s.gear.push('ink'))}
+        />
+      )}
+      {free && crew && ['mall', 'salon', 'ink', 'beach', 'rang'].includes(k) && <Studio k={k} id={crew} />}
+      {free && crew && activity && (
+        <Row
+          icon={Heart}
+          label={activity[1] + ' with ' + nameOf(crew)}
+          detail={
+            style?.kit === activity[0]
+              ? 'Ready'
+              : 'Pick up a ' + activity[0] + ' outfit at ' + (k === 'beach' ? 'the beach shop.' : 'the mall.')
+          }
+          disabled={style?.kit !== activity[0]}
+          onClick={() =>
+            g.start({
+              id: 'visit',
+              title: activity[1],
+              from: k,
+              who: crew,
+              job: true,
+              pay: 0,
+              pitch: 'Ready? Let’s try this together.',
+              steps: [{ p: k, t: activity[1], test: activity[2], n: 5 }],
+              closing: 'Same time next week?',
+            })
+          }
+        />
+      )}
+      {free && person && (
+        <Row
+          face={person}
+          label={'Call ' + nameOf(person)}
+          detail={people[person][2]}
+          onClick={() => g.say(person, people[person][5], () => g.show('phone'), 'Crew')}
+        />
+      )}
+      {free && (
+        <Row
+          icon={Smartphone}
+          label="Find a lead or job"
+          detail="Open the phone to plan your next run."
+          onClick={() => g.show('phone')}
+        />
+      )}
+      {free && crew && (
+        <Row
+          icon={Footprints}
+          label={'Say goodbye to ' + nameOf(crew)}
+          onClick={() => {
+            g.companion = g.guest = null
+            g.show('play')
+            g.save()
+          }}
+        />
+      )}
+      {g.task && (
+        <Row icon={Flag} label="Return to the mission" detail={g.step.t} onClick={() => g.navigate(null)} />
+      )}
+    </Sheet>
+  )
+}
+function epilogue() {
+  const s = g.s,
+    f = s.flags
+  return [
+    f.includes('union')
+      ? 'All forty-two evictions are stayed. Meher pins the stamped petition to the shop door.'
+      : 'The depot reopens under the drivers’ names. The remaining claims are still in court.',
+    f.includes('shield') ? 'Kiara keeps her witness anonymous.' : 'Kiara testifies at the public hearing.',
+    f.includes('trade') ? 'The toll card vanishes with Shinde.' : 'The toll card ties Khurana to the trucks.',
+    f.includes('press') ? 'The Herald runs your photographs.' : 'Meher returns the original to her mother.',
+    f.includes('hearing') ? 'Shinde takes the stand.' : 'Shinde leaves town before the hearing.',
+    s.partner ? together[s.partner] : 'For once, Veer takes the long way home alone, by choice.',
+  ].join(' ')
+}
+function Panels() {
+  const a = g.panel,
+    t = g.task,
+    c = g.challenge,
+    d = g.dialog
+  if (a === 'phone') return <Phone />
+  if (a === 'map') return <BigMap />
+  if (a === 'venue') return <Venue />
+  if (a === 'shop')
+    return (
+      <Sheet title="Rangrez" kicker={'Wardrobe   /   ' + cash(g.s.cash)}>
+        <Outfit />
+      </Sheet>
+    )
+  if (a === 'dialog')
+    return (
+      <div className="dialogue film">
+        <div className="speak">
+          <div>
+            <small>{d.caption}</small>
+            <h3>{name(d.who)}</h3>
+            <p>{d.text}</p>
+          </div>
+          <button onClick={() => g.next()}>
+            {d.remaining ? 'Next' : 'Continue'} <kbd>E</kbd>
+          </button>
+        </div>
+      </div>
+    )
+  if (a === 'test')
+    return (
+      <Sheet title={c.kind === 'Box' ? 'Akhara bout' : c.kind} kicker={t.title}>
+        <p className="lead">{g.step.t}</p>
+        {t.id === 'make' && (
+          <p className="lyric">
+            ♪{' '}
+            {
+              [
+                'Meter ki roshni mein',
+                'Naam tera padh liya',
+                'Bandra se ghar tak',
+                'Sheher ne sun liya',
+                'Har ghar ki ek awaaz',
+              ][c.hit]
+            }{' '}
+            ♪
+          </p>
+        )}
+        <div className="testart">
+          <Badge id="veer" />
+          <b className={g.strike > 0 ? 'struck' : ''}>
+            {c.hit} / {c.round}
+          </b>
+          <Badge id={t.who} />
+        </div>
+        <div className="track">
+          <i style={{ left: (c.zone - g.band) * 100 + '%', width: g.band * 200 + '%' }} />
+          <b style={{ left: c.needle * 100 + '%' }} />
+        </div>
+        <p>
+          {c.kind === 'Box'
+            ? 'Counter from the highlighted side in the gold zone.'
+            : c.kind === 'Beat'
+              ? 'Play the highlighted beat in the gold zone.'
+              : 'Hit when the white line is inside the gold zone.'}{' '}
+          {4 - c.miss} misses left.
+        </p>
+        {g.twoHands ? (
+          <div className="counter">
+            {[-1, 1].map((side, i) => (
+              <button
+                className={side === c.side ? 'primary' : 'secondary'}
+                key={side}
+                onClick={() => g.strikeNow(side)}
+              >
+                {c.kind === 'Box' ? ['Left hook', 'Right jab'][i] : ['Bass', 'Snare'][i]}{' '}
+                <kbd>{i ? 'D' : 'A'}</kbd>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <button className="primary" onClick={() => g.strikeNow()}>
+            {c.kind} <kbd>E</kbd>
+          </button>
+        )}
+      </Sheet>
+    )
+  if (a === 'decision')
+    return (
+      <Sheet title="Your call" kicker={t.title} back={null}>
+        <p className="lead">{g.step.t}</p>
+        {g.step.choices.map(([choice], i) => (
+          <button key={i} className={i ? 'secondary' : 'primary'} onClick={() => g.choose(i)}>
+            {choice}
+          </button>
+        ))}
+      </Sheet>
+    )
+  if (a === 'result') {
+    const { t, pts, earned } = g.result
+    return (
+      <Sheet
+        title={t.title}
+        kicker={
+          t.final
+            ? 'Story complete'
+            : t.date
+              ? 'Outing complete'
+              : t.id === 'visit'
+                ? 'Activity complete'
+                : t.job
+                  ? 'Job complete'
+                  : 'Mission complete'
+        }
+      >
+        <div className="summary">
+          <Badge id={t.who} />
+          <div>
+            <small>{name(t.who)}</small>
+            <p>{t.closing}</p>
+          </div>
+        </div>
+        {t.final && <p className="lead">{epilogue()}</p>}
+        <div className="rewards">
+          <b>+{points(pts)} pts</b>
+          <b>{cash(earned)}</b>
+          <b>Rep {g.s.rep}</b>
+        </div>
+        {t.look && <p>{nameOf(t.look)} has a new style. Check in through Crew to continue her story.</p>}
+        <button className="primary" onClick={() => g.show('phone')}>
+          <Smartphone />
+          Open phone · {g.available.length || 'No active'} leads
+        </button>
+        <button className="secondary" onClick={() => g.show('play')}>
+          Free roam
+        </button>
+      </Sheet>
+    )
+  }
+  if (a === 'fail')
+    return (
+      <Sheet title="Run failed" kicker={t.title} back={null}>
+        <p className="lead">{g.reason}</p>
+        <button className="primary" onClick={() => g.quitRun(true)}>
+          Retry from {P[t.from].name}
+        </button>
+        <button className="secondary" onClick={() => g.quitRun(false)}>
+          Abandon run
+        </button>
+      </Sheet>
+    )
+  if (a === 'guide' || a === 'settings')
+    return (
+      <Sheet title={a === 'settings' ? 'Settings' : 'How to play'} back={() => g.show('pause')}>
+        {a === 'guide' ? <Controls /> : <Preferences />}
+      </Sheet>
+    )
+  return (
+    <Sheet
+      title={g.multi ? g.multi.mode : g.practice ? 'Practice' : 'Paused'}
+      kicker={district(g.p) + '   /   ' + clock(g.s.hour) + '   /   ' + g.view}
+    >
+      <Row icon={Play} active label="Resume" onClick={() => g.show('play')} />
+      {!g.multi && (
+        <>
+          <Row icon={Smartphone} label="Phone" onClick={() => g.show('phone')} />
+          <Row icon={Map} label="City map" onClick={() => g.show('map')} />
+        </>
+      )}
+      {t && <Row icon={RotateCcw} label="Restart mission" detail={t.title} onClick={() => g.quitRun(true)} />}
+      {!g.multi && !t && (
+        <Row
+          icon={Home}
+          label="Track a safehouse"
+          detail="Manual saves require sleeping at home."
+          onClick={() =>
+            g.navigate(
+              g.s.owned
+                .filter((i) => P[i]?.kind === 'Home')
+                .map((i) => P[i])
+                .sort((a, b) => gap(g.p, a) - gap(g.p, b))[0],
+            )
+          }
+        />
+      )}
+      <Row icon={Settings} label="Settings" onClick={() => g.show('settings')} />
+      <Row icon={Gamepad2} label="How to play" onClick={() => g.show('guide')} />
+      <Row
+        icon={LogOut}
+        label={g.multi ? 'Leave room' : 'Main menu'}
+        detail={
+          g.multi
+            ? 'Disconnect from your crew.'
+            : g.practice
+              ? 'Practice leaves story saves untouched.'
+              : 'Progress autosaves on this device.'
+        }
+        onClick={leave}
+      />
+    </Sheet>
+  )
+}

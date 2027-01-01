@@ -1,0 +1,623 @@
+{
+ "intro": [
+  {
+   "i": 0,
+   "who": "guard",
+   "text": "Deliveries go round the back, boss.",
+   "mood": "cold",
+   "offset": 0,
+   "size": 6336,
+   "secs": 2.06
+  },
+  {
+   "i": 1,
+   "who": "veer",
+   "text": "I’m not a delivery. I’m meeting someone.",
+   "offset": 6336,
+   "size": 7632,
+   "secs": 2.49
+  },
+  {
+   "i": 2,
+   "who": "kiara",
+   "text": "Veer. Please. Not here.",
+   "mood": "sad",
+   "offset": 13968,
+   "size": 4464,
+   "secs": 1.43
+  },
+  {
+   "i": 3,
+   "who": "veer",
+   "text": "You said nine o’clock. I sold the bike, Kia. I got the ring.",
+   "mood": "smile",
+   "offset": 18432,
+   "size": 11664,
+   "secs": 3.82
+  },
+  {
+   "i": 4,
+   "who": "rohan",
+   "text": "Is this him? These are the four years you told me about?",
+   "mood": "laugh",
+   "offset": 30096,
+   "size": 9072,
+   "secs": 2.95
+  },
+  {
+   "i": 5,
+   "who": "kiara",
+   "text": "I was tired of being poor, Veer. That isn’t a crime.",
+   "mood": "sad",
+   "offset": 39168,
+   "size": 8856,
+   "secs": 2.89
+  },
+  {
+   "i": 6,
+   "who": "rohan",
+   "text": "What do you do, Veer? No, let me guess. You have potential.",
+   "mood": "flirt",
+   "offset": 48024,
+   "size": 8856,
+   "secs": 2.89
+  },
+  {
+   "i": 7,
+   "who": "rohan",
+   "text": "Here. One rupee. That is what four years were worth. Keep the change.",
+   "mood": "cold",
+   "offset": 56880,
+   "size": 10872,
+   "secs": 3.57
+  },
+  {
+   "i": 9,
+   "who": "veer",
+   "text": "I lost the job. They said the customers were laughing.",
+   "mood": "sad",
+   "offset": 67752,
+   "size": 9864,
+   "secs": 3.24
+  },
+  {
+   "i": 11,
+   "who": "veer",
+   "text": "I have one rupee, Bunty.",
+   "offset": 77616,
+   "size": 5256,
+   "secs": 1.69
+  },
+  {
+   "i": 12,
+   "who": "bunty",
+   "text": "So pay me back when you have two.",
+   "mood": "smile",
+   "offset": 82872,
+   "size": 4824,
+   "secs": 1.55
+  },
+  {
+   "i": 13,
+   "who": "bunty",
+   "text": "I got Basanti running. The meter light’s gone, but the paper roll’s still good.",
+   "secs": 4.25
+  },
+  {
+   "i": 14,
+   "who": "veer",
+   "text": "Baba’s been missing six weeks. Why is the last fare dated yesterday?",
+   "mood": "sad",
+   "secs": 4
+  },
+  {
+   "i": 15,
+   "who": "bunty",
+   "text": "A key fell out when I opened the meter. Meet me in Worli. Bring the rupee.",
+   "secs": 4.1
+  }
+ ],
+ "stitch": [
+  {
+   "i": 19,
+   "who": "meher",
+   "text": "You’re the driver? Oh. You’re him.",
+   "mood": "shock",
+   "offset": 87696,
+   "size": 5688,
+   "secs": 1.84
+  },
+  {
+   "i": 20,
+   "who": "veer",
+   "text": "Go on. Laugh. Everybody gets one.",
+   "mood": "cold",
+   "offset": 93384,
+   "size": 7560,
+   "secs": 2.46
+  },
+  {
+   "i": 21,
+   "who": "meher",
+   "text": "I wasn’t going to. I sewed that shirt. The one in the video. It was a good shirt.",
+   "mood": "calm",
+   "offset": 100944,
+   "size": 14184,
+   "secs": 4.67
+  }
+ ],
+ "tape": [
+  {
+   "i": 37,
+   "who": "ananya",
+   "text": "We’re closed. And the lady you want is asleep. She sounds exactly like me. It’s a coincidence.",
+   "mood": "shock",
+   "offset": 115128,
+   "size": 18072,
+   "secs": 5.96
+  },
+  {
+   "i": 38,
+   "who": "veer",
+   "text": "You’re Midnight Ananya. I drive to your show.",
+   "mood": "smile",
+   "offset": 133200,
+   "size": 8640,
+   "secs": 2.81
+  },
+  {
+   "i": 39,
+   "who": "ananya",
+   "text": "Please lower your voice. My mother thinks I do accounts.",
+   "mood": "shock",
+   "offset": 141840,
+   "size": 10872,
+   "secs": 3.56
+  }
+ ],
+ "gear": [
+  {
+   "i": 46,
+   "who": "roxy",
+   "text": "No. We don’t do autos, we don’t do autographs, and we don’t do sad.",
+   "mood": "cold",
+   "offset": 152712,
+   "size": 11520,
+   "secs": 3.79
+  },
+  {
+   "i": 47,
+   "who": "veer",
+   "text": "I want to race.",
+   "offset": 164232,
+   "size": 3528,
+   "secs": 1.12
+  },
+  {
+   "i": 48,
+   "who": "roxy",
+   "text": "In that? Babe, I’ve seen faster furniture.",
+   "mood": "laugh",
+   "offset": 167760,
+   "size": 7416,
+   "secs": 2.41
+  }
+ ],
+ "nitro": [
+  {
+   "i": 50,
+   "who": "roxy",
+   "text": "You screamed at the third gate. I heard it from here.",
+   "mood": "laugh",
+   "offset": 175176,
+   "size": 8208,
+   "secs": 2.69
+  },
+  {
+   "i": 51,
+   "who": "veer",
+   "text": "That was the auto.",
+   "offset": 183384,
+   "size": 4032,
+   "secs": 1.28
+  }
+ ],
+ "witness": [
+  {
+   "i": 81,
+   "who": "kiara",
+   "text": "You came. I didn’t think you’d come.",
+   "mood": "sad",
+   "offset": 187416,
+   "size": 5904,
+   "secs": 1.9
+  }
+ ],
+ "velvet": [
+  {
+   "i": 60,
+   "who": "tanya",
+   "text": "You have thirty seconds. You used four of them walking.",
+   "mood": "cold",
+   "offset": 193320,
+   "size": 9000,
+   "secs": 2.93
+  },
+  {
+   "i": 61,
+   "who": "veer",
+   "text": "You’re Tanya Khurana.",
+   "offset": 202320,
+   "size": 4536,
+   "secs": 1.44
+  },
+  {
+   "i": 62,
+   "who": "tanya",
+   "text": "And you’re the coin. My brother plays that video at dinner. I have never once laughed, if that helps.",
+   "mood": "calm",
+   "offset": 206856,
+   "size": 16488,
+   "secs": 5.44
+  },
+  {
+   "i": 63,
+   "who": "veer",
+   "text": "Why not?",
+   "offset": 223344,
+   "size": 2880,
+   "secs": 0.9
+  },
+  {
+   "i": 64,
+   "who": "tanya",
+   "text": "Because he did the same thing to me. Only with a company.",
+   "mood": "angry",
+   "offset": 226224,
+   "size": 9936,
+   "secs": 3.26
+  }
+ ],
+ "green": [
+  {
+   "i": 66,
+   "who": "tanya",
+   "text": "Rohan is broke. You didn’t know? Nobody does. He’s borrowing against land he doesn’t own.",
+   "mood": "cold",
+   "offset": 236160,
+   "size": 15768,
+   "secs": 5.2
+  },
+  {
+   "i": 67,
+   "who": "veer",
+   "text": "What land?",
+   "offset": 251928,
+   "size": 2880,
+   "secs": 0.9
+  },
+  {
+   "i": 68,
+   "who": "tanya",
+   "text": "A chawl. A tailor’s shop. Some gym. Small places. Nobody important.",
+   "mood": "calm",
+   "offset": 254808,
+   "size": 13968,
+   "secs": 4.61
+  },
+  {
+   "i": 69,
+   "who": "veer",
+   "text": "I live there.",
+   "mood": "angry",
+   "offset": 268776,
+   "size": 3024,
+   "secs": 0.95
+  },
+  {
+   "i": 70,
+   "who": "tanya",
+   "text": "Then I’m sorry. I’ve been rich so long that I said that out loud.",
+   "mood": "sad",
+   "offset": 271800,
+   "size": 11088,
+   "secs": 3.63
+  }
+ ],
+ "night": [
+  {
+   "i": 26,
+   "who": "dada",
+   "text": "The one-rupee boy. Sit. No? Then stand. They’re your knees.",
+   "mood": "calm",
+   "offset": 282888,
+   "size": 11664,
+   "secs": 3.84
+  }
+ ],
+ "defend": [
+  {
+   "i": 118,
+   "who": "gauri",
+   "text": "Two thousand seats. They sold two thousand seats, to watch me hit someone.",
+   "mood": "shock",
+   "offset": 294552,
+   "size": 12600,
+   "secs": 4.14
+  },
+  {
+   "i": 119,
+   "who": "veer",
+   "text": "No hoodie.",
+   "mood": "smile",
+   "offset": 307152,
+   "size": 2880,
+   "secs": 0.91
+  },
+  {
+   "i": 120,
+   "who": "gauri",
+   "text": "No hoodie. Let them look. They paid.",
+   "mood": "proud",
+   "offset": 310032,
+   "size": 5400,
+   "secs": 1.75
+  }
+ ],
+ "red": [
+  {
+   "i": 53,
+   "who": "roxy",
+   "text": "Three drivers. One hates you, one is drunk on himself, and the one in red is mine. Beat them all.",
+   "mood": "smile",
+   "offset": 315432,
+   "size": 17352,
+   "secs": 5.72
+  },
+  {
+   "i": 54,
+   "who": "veer",
+   "text": "And if I lose?",
+   "offset": 332784,
+   "size": 3672,
+   "secs": 1.16
+  },
+  {
+   "i": 55,
+   "who": "roxy",
+   "text": "Then you’re a man with a coin again.",
+   "mood": "cold",
+   "offset": 336456,
+   "size": 4968,
+   "secs": 1.6
+  }
+ ],
+ "run": [
+  {
+   "i": 99,
+   "who": "rohan",
+   "text": "Who let the auto driver in?",
+   "mood": "laugh",
+   "offset": 341424,
+   "size": 5328,
+   "secs": 1.72
+  },
+  {
+   "i": 100,
+   "who": "veer",
+   "text": "You did. You mortgaged my street, and you put it in a book.",
+   "mood": "cold",
+   "offset": 346752,
+   "size": 10440,
+   "secs": 3.41
+  }
+ ],
+ "end": [
+  {
+   "i": 104,
+   "who": "rohan",
+   "text": "You think they’ll clap for you? You’re one rupee, Veer. You’ll always be one rupee.",
+   "mood": "angry",
+   "offset": 357192,
+   "size": 12168,
+   "secs": 4
+  },
+  {
+   "i": 105,
+   "who": "rohan",
+   "text": "What do you want? Money? Name a number. Everybody has a number!",
+   "mood": "shock",
+   "offset": 369360,
+   "size": 9720,
+   "secs": 3.19
+  },
+  {
+   "i": 106,
+   "who": "veer",
+   "text": "I had one. You gave it to me.",
+   "mood": "cold",
+   "offset": 379080,
+   "size": 5688,
+   "secs": 1.83
+  }
+ ],
+ "meher1": [
+  {
+   "i": 132,
+   "who": "meher",
+   "text": "Don’t laugh. Nobody has seen these. It’s eleven years of drawings.",
+   "mood": "shock",
+   "offset": 384768,
+   "size": 12024,
+   "secs": 3.95
+  },
+  {
+   "i": 133,
+   "who": "veer",
+   "text": "Meher. These are bold. These are nothing like...",
+   "mood": "shock",
+   "offset": 396792,
+   "size": 8352,
+   "secs": 2.71
+  },
+  {
+   "i": 134,
+   "who": "meher",
+   "text": "Nothing like me. I know. Look at me. I’m dressed as a curtain.",
+   "mood": "sad",
+   "offset": 405144,
+   "size": 11160,
+   "secs": 3.67
+  },
+  {
+   "i": 135,
+   "who": "meher",
+   "text": "My mother wanted me covered so I’d be safe. I wanted to be covered so I’d be invisible. They aren’t the same.",
+   "mood": "calm",
+   "offset": 416304,
+   "size": 18432,
+   "secs": 6.07
+  },
+  {
+   "i": 136,
+   "who": "veer",
+   "text": "And now?",
+   "offset": 434736,
+   "size": 2520,
+   "secs": 0.78
+  },
+  {
+   "i": 137,
+   "who": "meher",
+   "text": "Now I want to choose. Some days the scarf. Some days the red dress. My choice, both times.",
+   "mood": "proud",
+   "offset": 437256,
+   "size": 17928,
+   "secs": 5.91
+  }
+ ],
+ "meher3": [
+  {
+   "i": 138,
+   "who": "meher",
+   "text": "Hold still. I’m not measuring you. I just wanted to stand this close and have a reason.",
+   "mood": "flirt",
+   "offset": 455184,
+   "size": 14904,
+   "secs": 4.9
+  },
+  {
+   "i": 139,
+   "who": "veer",
+   "text": "Do you still need one?",
+   "mood": "flirt",
+   "offset": 470088,
+   "size": 4176,
+   "secs": 1.33
+  },
+  {
+   "i": 140,
+   "who": "meher",
+   "text": "No. I don’t think I do.",
+   "mood": "smile",
+   "offset": 474264,
+   "size": 4896,
+   "secs": 1.57
+  }
+ ],
+ "ananya3": [
+  {
+   "i": 125,
+   "who": "ananya",
+   "text": "There’s a poster. It has my face on it. My actual face, Veer. My mother walked past it twice.",
+   "mood": "shock",
+   "offset": 479160,
+   "size": 18576,
+   "secs": 6.14
+  },
+  {
+   "i": 126,
+   "who": "veer",
+   "text": "What did she say?",
+   "offset": 497736,
+   "size": 3600,
+   "secs": 1.14
+  },
+  {
+   "i": 127,
+   "who": "ananya",
+   "text": "She said, so this is accounts. And then she asked for two tickets.",
+   "mood": "laugh",
+   "offset": 501336,
+   "size": 12168,
+   "secs": 4
+  }
+ ],
+ "gauri3": [
+  {
+   "i": 122,
+   "who": "gauri",
+   "text": "There was a little girl in the front row. With her hands up, like this. Guard perfect.",
+   "mood": "proud",
+   "offset": 513504,
+   "size": 13464,
+   "secs": 4.43
+  },
+  {
+   "i": 123,
+   "who": "veer",
+   "text": "You’re crying.",
+   "mood": "smile",
+   "offset": 526968,
+   "size": 3168,
+   "secs": 0.99
+  },
+  {
+   "i": 124,
+   "who": "gauri",
+   "text": "I’m sweating from my eyes. Hold my belt. Hold my hand. I don’t mind which.",
+   "mood": "flirt",
+   "offset": 530136,
+   "size": 12744,
+   "secs": 4.18
+  }
+ ],
+ "pink": [
+  {
+   "i": 56,
+   "who": "roxy",
+   "text": "An auto. I lost ten thousand rupees to an auto. I’m not even angry. I’m a bit in love.",
+   "mood": "laugh",
+   "offset": 542880,
+   "size": 16056,
+   "secs": 5.28
+  },
+  {
+   "i": 57,
+   "who": "veer",
+   "text": "With me?",
+   "mood": "flirt",
+   "offset": 558936,
+   "size": 2448,
+   "secs": 0.76
+  },
+  {
+   "i": 58,
+   "who": "roxy",
+   "text": "With the auto. Roxanne D’Costa. You’ve earned all the syllables.",
+   "mood": "smile",
+   "offset": 561384,
+   "size": 11088,
+   "secs": 3.65
+  },
+  {
+   "i": 59,
+   "who": "roxy",
+   "text": "I do ink upstairs. Bring yourself. Bring somebody shy. I’m good with shy.",
+   "mood": "smile",
+   "offset": 572472,
+   "size": 12456,
+   "secs": 4.1
+  }
+ ]
+}

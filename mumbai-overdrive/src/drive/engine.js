@@ -1,0 +1,1150 @@
+import cast from './cast.json'
+import { Car, collideCars } from '../game/cars'
+import { input } from '../game/input'
+import { sound } from '../game/audio'
+import { levelFor, keepBest, difficulty } from '../game/score'
+import { dampAngle, clamp, wrapAngle, cash } from '../game/util'
+import {
+  places as P,
+  all,
+  dir,
+  shift,
+  gap,
+  mix,
+  route,
+  road,
+  nearby,
+  closest,
+  nearest,
+  lengthOf,
+  nextStreet,
+  race,
+} from './world'
+import { story, people, contacts, venues, date, gig, nameOf } from './campaign'
+const saveKey = 'mumbai-overdrive-1-'
+export function load(slot = 'auto') {
+  try {
+    return JSON.parse(localStorage.getItem(saveKey + slot))
+  } catch {
+    return null
+  }
+}
+function save(slot, obj) {
+  try {
+    localStorage.setItem(saveKey + slot, JSON.stringify(obj))
+    return true
+  } catch {
+    return false
+  }
+}
+export const settings = {
+  volume: 0.68,
+  music: true,
+  voices: true,
+  touch: 'auto',
+  look: true,
+  quality: 'Auto',
+  sensitivity: 1,
+  ...load('settings'),
+}
+if (settings.quality === 'Lite') settings.quality = 'Auto'
+export const settingsWrite = () => {
+  save('settings', settings)
+  input.freeLook = settings.look
+  sound.setVolume(settings.volume)
+  sound.musicOn = settings.music
+}
+export const vehicleNames = { rani: 'Basanti', sport: 'Nitro', sedan: 'Regal', super: 'Falcon', suv: 'Monsoon' }
+export function fresh() {
+  return {
+    cash: 1,
+    score: 0,
+    rep: 0,
+    day: 1,
+    hour: 17.65,
+    done: [],
+    met: [],
+    flags: [],
+    xp: {},
+    styles: {},
+    dates: {},
+    partner: null,
+    owned: ['home'],
+    car: 'rani',
+    cars: ['rani'],
+    gear: [],
+    outfit: 'worn',
+    closet: ['worn'],
+    distance: 0,
+    gigs: 0,
+    fines: 0,
+    record: 0,
+    visits: ['sea'],
+    earnings: 0,
+  }
+}
+const clone = (o) => JSON.parse(JSON.stringify(o))
+const pos = (p) => ({ x: p.x, z: p.z, h: p.h })
+export class Engine {
+  constructor() {
+    this.s = fresh()
+    this.panel = 'title'
+    this.time = 0
+    this.touch = false
+    this.listeners = new Set()
+    this.man = { x: 0, z: 0, h: 0, speed: 0 }
+    this.car = new Car('rani', '#ffb116')
+    this.path = []
+    this.traffic = []
+    this.cops = []
+    this.walkers = []
+    this.cones = []
+    this.peers = []
+    this.reset()
+    this.view = ''
+    this.toast = ''
+    this.zoom = 1
+  }
+  reset() {
+    this.practice = false
+    this.task = null
+    this.pin = null
+    this.dialog = null
+    this.challenge = null
+    this.traffic = []
+    this.cops = []
+    this.walkers = []
+    this.heat = 0
+    this.pending = 0
+    this.cool = 0
+    this.arrest = 0
+    this.guest = null
+    this.companion = null
+    this.board = 0
+    this.stun = 0
+    this.cruise = false
+    this.boost = 1
+    this.timer = 0
+    this.combo = 0
+    this.chain = 0
+    this.splash = 0
+    this.peek = 0
+    this.tickGps = 0
+    this.gps = null
+    this.net = null
+    this.peers = []
+    this.multi = null
+    this.selected = null
+    this.strike = 0
+    this.cones = []
+    this.jumping = 0
+    this.toasting = 0
+    this.lastAuto = 0
+    this.introTip = 0
+  }
+  get p() {
+    return this.inCar ? this.car : this.man
+  }
+  get lvl() {
+    return levelFor(this.s.score)
+  }
+  get diff() {
+    return difficulty(this.lvl)
+  }
+  get canBoost() {
+    return (
+      this.car.id === 'sport' ||
+      this.car.id === 'super' ||
+      (this.car.id === 'rani' && this.s.gear.includes('nitro'))
+    )
+  }
+  get step() {
+    return this.task?.steps[this.index]
+  }
+  get target() {
+    return this.multi && !this.multi.roam
+      ? P[race[this.multi.idx]]
+      : this.pin || (this.step ? P[this.step.p] : null)
+  }
+  get available() {
+    return story.filter((m) => !this.s.done.includes(m.id) && m.need.every((k) => this.s.done.includes(k)))
+  }
+  get near() {
+    const n = closest(this.p)
+    return gap(n, this.p) < 14 ? n : null
+  }
+  get here() {
+    return this.target && gap(this.p, this.target) < (this.task?.race || this.multi ? 18 : 14)
+  }
+  get touched() {
+    return settings.touch === 'on' || (settings.touch === 'auto' && this.touch)
+  }
+  get playing() {
+    return this.panel === 'play'
+  }
+  get selectedMission() {
+    return this.available.find((m) => m.from === this.near?.id)
+  }
+  notify() {
+    for (const f of this.listeners) f()
+  }
+  msg(s, t = 3) {
+    this.toast = s
+    this.toasting = t
+    this.notify()
+  }
+  show(panel) {
+    this.panel = panel
+    input.reset()
+    input.drain()
+    input.live = this.playing
+    if (!input.live) {
+      document.exitPointerLock?.()
+      sound.quiet()
+    }
+    this.notify()
+  }
+  back() {
+    if (this.panel === 'title') return
+    if (this.panel === 'fail' || this.panel === 'decision') return
+    if (this.panel === 'dialog') return this.next()
+    this.show('play')
+  }
+  begin(slot, free = false) {
+    this.reset()
+    const old = slot && load(slot)
+    this.s = old?.s || fresh()
+    if (old && old.roads !== 2) {
+      // A previous release used different junctions. Preserve progression
+      // and move any orphaned positions onto a driveable street.
+      if (old.p) old.p = { ...pos(road(old.p).pt), h: old.p.h }
+      if (old.custom) old.custom = pos(road(old.custom).pt)
+      if (old.checkpoint && old.task && P[old.task.from]) old.checkpoint.p = pos(P[old.task.from])
+    }
+    this.s.met ??= contacts.filter((k) => this.s.xp[k] > 0 || this.s.dates[k] > 0 || old?.task?.who === k)
+    if (old?.checkpoint?.s) old.checkpoint.s.met ??= [...this.s.met]
+    this.search = null
+    if (!old && !free) {
+      this.carAt(P.sea, 'rani', P.span)
+      this.introTip = 48
+      this.start(story[0], true)
+      return
+    }
+    const p = old?.p || P.sea
+    this.carAt(p, old?.task?.loan ? 'sport' : old?.task?.auto ? 'rani' : this.s.car, P.span)
+    if (old?.p?.h != null) this.yaw = this.car.h = old.p.h
+    if (old?.task) {
+      this.task = old.task
+      this.index = old.index
+      this.checkpoint = old.checkpoint
+      this.startStep(old)
+    } else {
+      this.pin = old?.pin ? P[old.pin] : old?.custom ? { ...old.custom, name: 'Dropped pin' } : null
+      this.selected = old?.selected || null
+      this.guest = this.companion = old?.companion || null
+      this.repath()
+    }
+    this.show('play')
+    this.msg(free ? 'Free roam   ·   Open the map to pick a mission.' : 'Welcome back to Mumbai.')
+  }
+  carAt(p, id, to) {
+    const r = route(p, to || P.tea)
+    this.yaw = r.length > 1 ? dir(p, r[gap(p, r[0]) < 3 ? 1 : 0]) : dir(p, nearest(p).links[0].v)
+    this.road = road(p)
+    this.pitch = 0
+    this.car = new Car(
+      id,
+      id === 'rani' ? '#fab11f' : id === 'sport' ? '#e53528' : id === 'super' ? '#32b6c6' : '#346179',
+    ).put(p.x, p.z, this.yaw)
+    this.car.role = 'player'
+    this.inCar = true
+    this.traffic = []
+    this.walkers = []
+    this.cruise = false
+    this.boost = 1
+    this.cones = []
+    this.splash = 0
+    this.car.tune.acc = this.s.gear.includes('engine') ? 1.28 : 1
+    this.car.tune.top = this.s.gear.includes('engine') ? 1.19 : 1
+    this.car.tune.grip = this.s.gear.includes('tires') ? 1.28 : 1
+  }
+  save(slot = 'auto') {
+    if (this.practice || this.multi || this.net || this.panel === 'title') return false
+    if (
+      slot !== 'auto' &&
+      (!this.near ||
+        !this.s.owned.includes(this.near.id) ||
+        this.near.kind !== 'Home' ||
+        this.task ||
+        this.heat)
+    )
+      return false
+    const ok = save(slot, {
+      roads: 2,
+      s: this.s,
+      p: pos(this.p),
+      task: this.task,
+      index: this.index,
+      checkpoint: this.checkpoint,
+      pin: this.pin?.id,
+      custom: this.pin && !this.pin.id ? pos(this.pin) : null,
+      selected: this.selected,
+      companion: this.companion,
+      guest: this.guest,
+      timer: this.timer,
+      heat: this.heat,
+      stunt: this.stunt,
+      shield: this.shield,
+      label: this.task?.title || closest(this.p).name,
+    })
+    if (!ok) this.msg('Storage is unavailable. Keep this tab open.')
+    return ok
+  }
+  sleep(slot) {
+    if (
+      !this.near ||
+      !this.s.owned.includes(this.near.id) ||
+      this.near.kind !== 'Home' ||
+      this.task ||
+      this.heat
+    )
+      return this.msg('Finish your run and lose any wanted stars first.')
+    this.pass(6)
+    this.show('play')
+    this.save('auto')
+    if (this.save(slot)) this.msg('Six hours later   ·   Saved to slot ' + slot)
+  }
+  pass(hours) {
+    this.s.hour += hours
+    while (this.s.hour >= 24) {
+      this.s.day++
+      this.s.hour -= 24
+      const rent = this.s.owned.reduce((a, k) => a + (Number(venues[k]?.[2]) || 0), 0)
+      if (rent) {
+        this.s.cash += rent
+        this.s.earnings += rent
+        this.msg('Business income   +' + cash(rent))
+      }
+    }
+  }
+  add(n) {
+    if (this.multi) return
+    const l = this.lvl
+    this.s.score += Math.round(n)
+    keepBest(this.s.score)
+    if (l < this.lvl) {
+      sound.level()
+      this.msg('Level ' + this.lvl + '   ·   Faster rivals, higher pay')
+    }
+  }
+  navigate(p) {
+    if (!p || this.selected?.from !== p.id) this.selected = null
+    this.pin = p
+    this.cruise = false
+    this.repath()
+    this.show('play')
+    if (p) this.msg('GPS   ·   ' + (p.name || 'Custom pin'))
+  }
+  repath() {
+    this.gps = this.target
+    this.path = this.gps ? route(this.p, this.gps) : []
+    this.tickGps = 0.54
+    this.routeD = this.path.length ? gap(this.p, this.path[0]) + lengthOf(this.path) : 0
+  }
+  say(who, text, after, caption = '', other) {
+    if (contacts.includes(who) && !this.s.met.includes(who)) this.s.met.push(who)
+    this.dialog = { who, text, after, caption, other }
+    this.show('dialog')
+  }
+  conversation(m, after) {
+    const lines = [...(cast[m.date ? m.who + m.date : m.id] || [])]
+    const extra = {
+      stitch: [
+        [
+          'veer',
+          'That video is how you know me. This is how I know you. M. Qureshi, on the last fare Baba ever drove.',
+        ],
+        [
+          'meher',
+          'Mum paid that fare. She told me he would come for the coat before anyone noticed. He never did.',
+        ],
+      ],
+      carbon: [
+        ['veer', 'The records office sent me to the family of number seventeen.'],
+        ['gauri', 'Give me a second. I need to put these gloves down before I hear another lie.'],
+      ],
+      witness: [['veer', 'A man on your payroll bought a photo of my father. I need the negative.']],
+      gear: [['veer', 'Look under the meter before you throw me out. You put those initials there.']],
+      velvet: [
+        ['veer', 'I have forty-two names on a sheet of carbon paper. Does your brother collect signatures?'],
+      ],
+      notice: [
+        ['meher', 'I took down the sign this morning. I thought it would make leaving easier.'],
+        ['veer', 'And?'],
+        ['meher', 'I put it back. Get in.'],
+      ],
+      make: [
+        [
+          'ananya',
+          'I booked a stage in my own name. I want the people who heard your father to see who kept his tape safe.',
+        ],
+      ],
+      homecoming: [
+        ['veer', 'I used to think the worst thing he’d done was leave. Now I know what staying cost him.'],
+      ],
+      under: [
+        [
+          'veer',
+          'He repaired this seat three times. All those years I thought he hated spending money. It has a false bottom.',
+        ],
+      ],
+    }
+    for (const [who, text] of extra[m.id] || []) lines.push({ who, text })
+    lines.push({ who: m.who, text: m.pitch })
+    const sayNext = () => {
+      const line = lines.shift()
+      if (!line) return after()
+      this.say(line.who, line.text, sayNext, m.title)
+      Object.assign(this.dialog, line, { remaining: lines.length })
+    }
+    sayNext()
+  }
+  next() {
+    const d = this.dialog
+    this.dialog = null
+    this.show('play')
+    d?.after?.()
+  }
+  start(m, here = false) {
+    if (this.task || this.heat || this.multi) return this.msg('Finish your active run first.')
+    if (!here && gap(P[m.from], this.p) > 15) {
+      this.selected = m
+      this.navigate(P[m.from])
+      return
+    }
+    if (this.s.done.includes(m.id)) return
+    this.selected = null
+    this.task = m
+    this.pin = null
+    this.index = 0
+    this.guest = null
+    this.companion = null
+    this.board = 0
+    this.cruise = false
+    this.stunt = 0
+    this.shield = 0
+    this.checkpoint = { p: pos(P[m.from]), s: clone(this.s) }
+    this.launch()
+  }
+  launch() {
+    const m = this.task
+    this.carAt(this.checkpoint.p, m.loan ? 'sport' : m.auto ? 'rani' : this.s.car, P[this.step.p])
+    this.show('play')
+    const next = () => {
+      this.startStep()
+      this.save()
+    }
+    if (m.id === 'meter' || this.retrying) {
+      this.retrying = false
+      next()
+    } else this.conversation(m, next)
+  }
+  startStep(old) {
+    const st = this.step
+    this.pin = null
+    this.repath()
+    this.challenge = null
+    this.traffic = this.traffic.filter((t) => !t.rival)
+    this.timer =
+      old?.timer ??
+      (st.race
+        ? Math.max(25, 14 + this.routeD / (this.task.loan ? 12 : 9)) * this.diff.clock
+        : st.stunts
+          ? 80 * this.diff.clock
+          : 0)
+    if (st.stunts) {
+      this.stunt = old?.stunt || 0
+      this.stuntGoal = Math.round((this.s.dates.ananya >= 3 ? 500 : 600) * this.diff.stunts)
+      this.cones = nearby(this.p, 175, 'edges')
+        .filter((e) => e.d > 13)
+        .map((e) => ({ ...shift(e.mid, e.h, 0, 1.6), on: true }))
+    }
+    if (old ? old.heat : st.heat) this.wanted(old?.heat || st.heat)
+    if (st.board || old?.guest) {
+      this.guest = old?.guest || this.task.who
+      this.board = old?.guest ? 0 : 2.4
+      if (this.board) {
+        this.car.put(this.p.x, this.p.z, this.car.h)
+        this.inCar = true
+        this.cruise = false
+      }
+    }
+    if (st.race && this.path.length > 1) {
+      const path = [pos(this.p), ...this.path],
+        op = new Car('muscle', '#a947c5').put(this.p.x, this.p.z, this.car.h)
+      Object.assign(op, shift(this.p, this.car.h, 0, 3.1))
+      this.traffic.push({ rival: true, path, car: op, pace: this.routeD / Math.max(1, this.timer - 1), n: 1 })
+    }
+    this.show('play')
+  }
+  advance() {
+    const t = this.task
+    this.pin = null
+    if (!t) return
+    if (++this.index < t.steps.length) {
+      this.startStep()
+      this.save()
+      sound.gate()
+      if (this.step.p === t.steps[this.index - 1].p) this.msg('Next   ·   ' + this.step.t)
+      else this.msg('Checkpoint   ·   ' + P[this.step.p].name)
+    } else this.win()
+  }
+  choose(i) {
+    if (!this.step?.choices) return
+    this.s.flags.push(this.step.choices[i][1])
+    this.s.rep += i === 0 ? 3 : 1
+    this.advance()
+  }
+  payout(t) {
+    return Math.round(t.pay * this.diff.pay * (t.job && this.s.dates.tanya >= 3 ? 1.12 : 1))
+  }
+  win() {
+    const t = this.task,
+      s = this.s
+    if (!t) return
+    if (t.nitro && !s.gear.includes('nitro')) s.gear.push('nitro')
+    if (t.loan && !s.cars.includes('sport')) s.cars.push('sport')
+    if (t.loan || t.auto) s.car = this.car.id
+    if (t.look) {
+      const v = (s.styles[t.look] ??= {})
+      v.outfit = Math.max(v.outfit || 0, 2)
+      v.hair = 1
+    }
+    if (t.date) {
+      s.dates[t.who] = t.date
+      const v = (s.styles[t.who] ??= {}),
+        p = t.steps[0].p
+      if (p === 'ink') v[t.who === 'meher' ? 'ink' : 'pierce'] = 1
+      if (p === 'mall') v.outfit = Math.max(v.outfit || 0, t.who === 'gauri' ? 2 : 1)
+      if (p === 'salon') v.hair = Math.max(v.hair || 0, 1)
+      if (p === 'beach') v.swim = 1
+      if (t.date === 3) {
+        v.outfit = 3
+        delete v.kit
+      }
+    }
+    const earned = this.payout(t)
+    s.cash += earned
+    if (!t.job && !t.date) s.done.push(t.id)
+    if (t.job && t.id !== 'visit') s.gigs++
+    s.rep += t.job ? 2 : t.date ? 3 : 5
+    s.xp[t.who] = Math.min(100, (s.xp[t.who] || 0) + (t.date ? 23 : t.job ? 3 : 12))
+    const pts = t.job ? 500 : t.date ? 650 : this.s.dates.meher >= 3 ? 1400 : 1200
+    this.add(pts)
+    this.clearRun()
+    if (t.date || t.id === 'visit') this.companion = this.guest = t.who
+    this.pass(0.55)
+    this.save()
+    sound.win()
+    this.result = { t, earned, pts }
+    this.show('result')
+  }
+  clearRun() {
+    this.task = null
+    this.pin = null
+    this.selected = null
+    this.guest = null
+    this.companion = null
+    this.board = 0
+    this.challenge = null
+    this.traffic = this.traffic.filter((t) => !t.rival)
+    this.stunt = 0
+    this.timer = 0
+    this.pin = null
+    this.cones = []
+    this.cruise = false
+    this.heat = 0
+    this.cops = []
+    this.cool = 0
+    this.arrest = 0
+    this.repath()
+  }
+  quitRun(restart) {
+    const m = this.task
+    if (!m) return
+    const cp = this.checkpoint
+    this.clearRun()
+    this.s = clone(cp.s)
+    this.carAt(cp.p, this.s.car, P[m.from])
+    this.show('play')
+    if (restart) {
+      this.retrying = true
+      this.start(m, true)
+    } else {
+      this.save()
+      this.msg('Returned to ' + P[m.from].name)
+    }
+  }
+  fail(reason) {
+    if (this.multi) return
+    this.reason = reason
+    this.cruise = false
+    sound.lose()
+    this.show('fail')
+  }
+  interact() {
+    if (this.board || this.multi) return
+    if (this.pin && this.here) {
+      if (this.selected && this.pin?.id === this.selected.from) return this.start(this.selected)
+      const custom = !this.pin.id
+      this.pin = null
+      this.repath()
+      if (custom) return this.msg('Waypoint cleared')
+    }
+    if (this.task && this.here) {
+      const st = this.step
+      if (st.stunts) return this.msg('Drive, drift, clip cones and pass traffic.')
+      if (st.heat && this.heat) return this.msg('Break away from the police, then come back.')
+      if (this.task.auto && (!this.inCar || this.car.id !== 'rani'))
+        return this.msg('Get back in Basanti first.')
+      if (st.buy && !this.s.closet.includes(st.buy)) return this.show('shop')
+      if (st.choices) return this.show('decision')
+      if (st.test) {
+        this.challenge = {
+          side: Math.random() < 0.5 ? 1 : -1,
+          t: 0,
+          hit: 0,
+          miss: 0,
+          needle: 0,
+          zone: 0.54,
+          round: st.n,
+          kind: st.test,
+        }
+        this.show('test')
+        return
+      }
+      this.advance()
+      return
+    }
+    if (this.near) {
+      this.show('venue')
+      return
+    }
+    if (this.target) return this.msg('Follow the gold route to ' + this.target.name)
+    this.show('phone')
+  }
+  get twoHands() {
+    return this.challenge?.kind === 'Box' || this.challenge?.kind === 'Beat'
+  }
+  strikeNow(side) {
+    const c = this.challenge
+    if (!c || this.panel !== 'test') return
+    if ((!this.twoHands || side === c.side) && Math.abs(c.needle - c.zone) <= this.band) {
+      c.side = Math.random() < 0.5 ? 1 : -1
+      c.hit++
+      sound.gate()
+      this.strike = 0.25
+      c.zone = 0.22 + Math.random() * 0.56
+      if (c.hit >= c.round) {
+        this.advance()
+        return
+      }
+    } else {
+      c.miss++
+      sound.thud()
+      if (c.miss >= 4) {
+        this.fail(
+          this.twoHands
+            ? 'Four misses. Follow the gold button and press A or D in the gold band.'
+            : 'Four misses. Time the moving line inside the gold band.',
+        )
+        return
+      }
+    }
+    c.t = 0
+    this.notify()
+  }
+  get band() {
+    return (this.s.dates.gauri >= 3 ? 0.212 : 0.183) - Math.min(this.lvl - 1, 9) * 0.007
+  }
+  vehicle() {
+    if ((this.multi && !this.multi.roam) || this.board || this.task?.race) return
+    if (this.inCar) {
+      if (this.car.speed > 3) return this.msg('Brake before stepping out.')
+      this.cruise = false
+      this.man = { ...shift(this.car, this.car.h, 0, -1.85), h: this.car.h, speed: 0 }
+      this.car.put(this.car.x, this.car.z, this.car.h)
+      this.inCar = false
+    } else {
+      if (gap(this.man, this.car) > 5) return this.msg('Move closer, or call your vehicle from the phone.')
+      this.inCar = true
+      this.yaw = this.car.h
+      this.pitch = 0
+    }
+    sound.door()
+    this.repath()
+  }
+  invite(id, destination) {
+    if (this.task || this.heat || this.multi) return this.msg('Finish your active run first.')
+    this.selected = null
+    if (this.companion !== id) {
+      this.guest = this.companion = id
+      if (this.inCar) {
+        this.car.put(this.p.x, this.p.z, this.car.h)
+        this.board = 2.4
+      }
+    }
+    this.navigate(destination)
+    this.save()
+  }
+  call() {
+    if ((this.multi && !this.multi.roam) || this.heat || this.task?.race || this.step?.stunts) return
+    const p = road(this.p).pt
+    this.carAt(p, this.car.id, this.target)
+    this.repath()
+    this.show('play')
+    this.msg(vehicleNames[this.car.id] + ' ready')
+  }
+  assist() {
+    if (this.here && !this.board) return this.interact()
+    if (
+      !this.inCar ||
+      !this.target ||
+      this.task?.race ||
+      this.multi ||
+      this.heat ||
+      this.step?.stunts ||
+      this.board
+    )
+      return this.msg('Cruise needs a route, a vehicle and no chase or race.')
+    this.cruise = !this.cruise
+    this.repath()
+    this.msg(this.cruise ? 'Cruise on   ·   Steer or brake to take over' : 'Manual driving')
+  }
+  shop(label, price, fn) {
+    if (this.s.cash < price) return this.msg('Need ' + cash(price - this.s.cash) + ' more.')
+    this.s.cash -= price
+    fn()
+    sound.cash()
+    this.save()
+    this.msg(label)
+  }
+  wanted(n) {
+    this.heat = Math.min(5, Math.max(this.heat, n))
+    this.search = { ...pos(this.p), r: this.searchRadius }
+    this.cool = 0
+    this.arrest = 0
+    this.cruise = false
+  }
+  trick(n, label, crime = false) {
+    if (this.multi || this.stun > 0) return
+    this.stun = 0.55
+    this.combo = Math.min(5, this.combo + 1)
+    this.chain = 4
+    const factor = this.step?.stunts ? 1 : 0.22
+    const pts = Math.round(n * factor * (1 + 0.22 * (this.combo - 1)))
+    this.add(pts)
+    this.msg(label + '   +' + pts, 1.15)
+    sound.combo(this.combo)
+    if (this.step?.stunts) this.stunt += pts
+    if (crime) {
+      this.pending += this.step?.stunts ? 0.12 : 0.22
+      this.s.record += 0.06
+      if (this.pending >= 1) {
+        this.pending = 0
+        this.wanted(this.heat + 1)
+      }
+    }
+  }
+  tick(dt) {
+    this.time += dt
+    this.toasting -= dt
+    this.strike -= dt
+    if (this.panel === 'test') {
+      const c = this.challenge
+      c.t += dt
+      c.needle = 1 - Math.abs(1 - ((c.t * (1.18 + 0.05 * Math.min(10, this.lvl))) % 2))
+      return
+    }
+    if (!this.playing) return
+    input.poll(dt)
+    for (const a of input.drain()) {
+      if (a === 'interact') this.interact()
+      else if (a === 'vehicle') this.vehicle()
+      else if (
+        a === 'pause' ||
+        (this.multi?.roam && a === 'map') ||
+        (!this.multi && (a === 'map' || a === 'phone'))
+      )
+        this.show(a)
+      else if (a === 'camera') {
+        this.yaw = this.p.h
+        this.pitch = 0
+        this.zoom = this.zoom === 1 ? 1.45 : 1
+      } else if (a === 'radio' && !this.multi) {
+        settings.music = !settings.music
+        settingsWrite()
+        this.msg(settings.music ? 'Radio on' : 'Radio off')
+      } else if (a === 'jump' && !this.inCar && this.jumping <= 0) {
+        this.jumping = 0.65
+        sound.jump()
+      } else if (a === 'punch' && !this.inCar) {
+        this.strike = 0.4
+        sound.swish()
+      }
+      if (!this.playing) return
+    }
+    this.stun -= dt
+    if (!this.heat) this.pending = Math.max(0, this.pending - dt * 0.016)
+    this.jumping -= dt
+    this.chain -= dt
+    this.introTip -= dt
+    if (this.chain <= 0) this.combo = 0
+    this.tickGps -= dt
+    this.lastAuto += dt
+    const c = this.car
+    if (this.board > 0) {
+      this.board = Math.max(0, this.board - dt)
+      if (!this.board) sound.door()
+    }
+    const wait = this.board > 0 || (this.multi && (Date.now() < this.multi.start || this.multi.finish))
+    this.yaw -= input.lookX * 0.0036 * settings.sensitivity
+    this.pitch = clamp(this.pitch + input.lookY * 0.002, -0.18, 0.58)
+    this.zoom = clamp(this.zoom * input.pinch, 0.78, 1.85)
+    input.lookX = input.lookY = 0
+    input.pinch = 1
+    const prev = pos(this.p)
+    if (!wait) {
+      if (this.inCar) this.drive(dt)
+      else {
+        const v = input.move(),
+          len = Math.hypot(v.x, v.y)
+        this.man.speed = (v.run ? 7 : 3.7) * len
+        if (len > 0.03) {
+          const h = this.yaw - Math.atan2(v.x, v.y)
+          this.man.h = dampAngle(this.man.h, h, 17, dt)
+          Object.assign(this.man, shift(this.man, h, this.man.speed * dt))
+        }
+      }
+    }
+    if (this.inCar && input.idleLook > 0.98) {
+      this.yaw = dampAngle(this.yaw, c.h, this.cruise ? 7 : 4, dt)
+      this.pitch *= Math.exp(-dt * 2)
+    }
+    const p = this.p
+    this.road = road(p)
+    const maxD = this.road.e.w + (this.road.e.bridge ? -0.45 : this.inCar ? 3 : 7)
+    if (this.road.d > maxD && !this.cruise) {
+      const fixed = mix(this.road.pt, p, maxD / this.road.d)
+      Object.assign(p, fixed)
+      if (this.inCar) {
+        const dx = (p.x - this.road.pt.x) / maxD,
+          dz = (p.z - this.road.pt.z) / maxD
+        const impact = c.vx * dx + c.vz * dz
+        if (impact > 0) {
+          c.vx -= impact * dx * 1.17
+          c.vz -= impact * dz * 1.17
+          c.r *= 0.6
+        }
+        if (impact > 6) {
+          sound.crash(0.4)
+          this.trick(35, 'Barrier slide', true)
+        }
+      }
+    }
+    // Street edges are driveable. Buildings and their recessed shops are solid.
+    if (!this.cruise) {
+      for (const b of nearby(p, 22, 'blocks')) {
+        const dx = p.x - b.x,
+          dz = p.z - b.z,
+          r = this.inCar ? 1.32 : 0.43
+        const sx = b.w / 2 + r - Math.abs(dx),
+          sz = b.d / 2 + r - Math.abs(dz)
+        if (sx <= 0 || sz <= 0) continue
+        if (sx < sz) {
+          p.x += Math.sign(dx || 1) * sx
+          if (this.inCar) c.vx *= -0.17
+        } else {
+          p.z += Math.sign(dz || 1) * sz
+          if (this.inCar) c.vz *= -0.17
+        }
+      }
+    }
+    this.s.distance += gap(prev, p)
+    this.updateTraffic(dt)
+    if (this.heat) this.patrol(dt)
+    if (!this.playing) return
+    if ((this.tickGps <= 0 && !this.cruise) || this.gps !== this.target) this.repath()
+    if (this.target) {
+      while (this.path.length > 1 && gap(p, this.path[0]) < (this.cruise ? 1 : 6)) this.path.shift()
+      if (this.here && this.board <= 0) {
+        this.cruise = false
+        if (this.multi) {
+          this.multistep()
+          return
+        }
+        if (!this.s.visits.includes(this.target.id) && this.target.id) this.s.visits.push(this.target.id)
+        if (
+          !this.pin &&
+          this.task &&
+          !this.step.stunts &&
+          (this.step.race ||
+            (!this.step.heat && !this.step.choices && !this.step.test && !this.step.buy && this.inCar))
+        ) {
+          this.advance()
+          return
+        }
+      }
+    }
+    if (this.step?.stunts && this.stunt >= this.stuntGoal) {
+      this.heat = 0
+      this.cops = []
+      this.advance()
+      return
+    }
+    if (this.timer > 0 && !wait && (this.timer -= dt) <= 0) {
+      this.fail('The clock ran out. Retry from the original start with the correct vehicle.')
+      return
+    }
+    if (!this.multi) {
+      this.pass(dt / 160)
+      if (this.lastAuto >= 35 && !this.heat && !this.task?.race) {
+        this.save()
+        this.lastAuto = 0
+      }
+    }
+    sound.drive({
+      on: this.inCar,
+      speed: c.speed,
+      top: c.spec.top,
+      load: c.thr,
+      skid: c.skid,
+      pitch: c.id === 'rani' ? 1.15 : 0.82,
+      siren: this.heat ? 1 : 0,
+      horn: input.drive().horn,
+      sea: this.road.e.bridge,
+      t: this.time,
+    })
+  }
+  drive(dt) {
+    const c = this.car,
+      v = input.drive()
+    if (v.thr || v.brk || v.hand || Math.abs(v.str) > 0.1) this.cruise = false
+    if (this.cruise && this.path.length) {
+      const to = this.path[0],
+        d = gap(c, to),
+        h = dir(c, to),
+        spd = Math.min(25, Math.max(4, (this.routeD || 30) * 1.2))
+      const pt = mix(c, to, Math.min(1, (dt * spd) / Math.max(d, 0.001)))
+      c.h = dampAngle(c.h, h, 14, dt)
+      Object.assign(c, pt)
+      c.spin += (spd * dt) / 0.3
+      c.vx = Math.sin(h) * spd
+      c.vz = Math.cos(h) * spd
+      if (d < 1.5 && this.path.length > 1) this.path.shift()
+      this.routeD = lengthOf(this.path) + gap(c, this.path[0])
+      if (this.here) {
+        c.put(c.x, c.z, c.h)
+        this.cruise = false
+      }
+      return
+    }
+    c.thr = v.thr
+    c.brk = v.brk
+    c.hand = v.hand
+    c.str = v.str
+    c.boost = v.boost && this.canBoost && this.boost > 0.035
+    this.boost = clamp(this.boost + dt * (c.boost ? -0.29 : this.s.dates.roxy >= 3 ? 0.12 : 0.075), 0, 1)
+    for (let t = 0; t < dt; t += 1 / 90) c.step(Math.min(dt - t, 1 / 90))
+    if (this.step?.stunts) {
+      for (const cone of this.cones)
+        if (cone.on && gap(cone, c) < 2.6 && c.speed > 3) {
+          cone.on = false
+          this.trick(95, 'Cone smash', true)
+          sound.prop()
+        }
+    }
+    if (c.skid > 0.27 && c.speed > 6) this.trick(90, 'Drift')
+    else if (c.speed > 22 && this.chain < 2.1) this.trick(50, 'Speed run')
+  }
+  updateTraffic(dt) {
+    const p = this.p
+    const nearbyEdges = nearby(p, 125, 'edges')
+    const spawn = () => nearbyEdges[Math.floor(Math.random() * nearbyEdges.length)]
+    if (nearbyEdges.length) {
+      for (let i = 0; i < 3 && this.traffic.length < (this.multi ? 0 : 12 * this.diff.traffic); i++) {
+        const e = spawn()
+        if (gap(p, e.a) < 26 || gap(p, e.a) > 145) continue
+        const [a, b] = Math.random() < 0.5 ? [e.a, e.b] : [e.b, e.a]
+        const id = ['auto', 'hatch', 'sedan', 'bus', 'taxi', 'taxi', 'van'][Math.floor(Math.random() * 7)]
+        const c = new Car(
+          id,
+          id === 'auto' || id === 'taxi'
+            ? '#f8ba26'
+            : id === 'bus'
+              ? '#dc3431'
+              : ['#318291', '#d3d7d5', '#687484', '#b33939'][i % 4],
+        ).put(a.x, a.z, dir(a, b))
+        c.role = 'traffic'
+        this.traffic.push({ car: c, a, b, t: 0, pace: 6 + Math.random() * 7, passed: false })
+      }
+      if (this.walkers.length < 9) {
+        const e = spawn()
+        if (!e.bridge && e.d > 12)
+          this.walkers.push({ e, t: Math.random(), side: Math.random() < 0.5 ? 1 : -1, k: Math.random() })
+      }
+    }
+    this.walkers = this.walkers.filter((q) => {
+      q.t += (dt * (1 + q.k * 0.65)) / q.e.d
+      Object.assign(q, shift(mix(q.e.a, q.e.b, q.t), q.e.h, 0, q.side * (q.e.w + 1.1)))
+      q.h = q.e.h
+      return gap(p, q) < 155 && q.t < 1
+    })
+    this.traffic = this.traffic.filter((t) => {
+      const c = t.car
+      if (t.rival) {
+        const to = t.path[t.n]
+        if (!to) return false
+        const h = dir(c, to)
+        c.h = dampAngle(c.h, h, 10, dt)
+        Object.assign(c, shift(c, h, dt * t.pace))
+        if (gap(c, to) < 2) t.n++
+        return true
+      }
+      t.t += (dt * t.pace) / gap(t.a, t.b)
+      if (t.t >= 1) {
+        t.t = 0
+        const next = nextStreet(t.a, t.b, c.h)
+        t.a = t.b
+        t.b = next
+      }
+      const forward = dir(t.a, t.b)
+      c.h = dampAngle(c.h, forward, 10, dt)
+      const lane = shift(mix(t.a, t.b, t.t), c.h, 0, -2.66)
+      if (t.bounce > 0) {
+        t.bounce -= dt
+        if (t.bounce > 0.94) {
+          c.vx *= Math.exp(-dt * 2.6)
+          c.vz *= Math.exp(-dt * 2.6)
+          c.x += c.vx * dt
+          c.z += c.vz * dt
+          c.h += c.r * dt
+          c.r *= Math.exp(-dt * 3)
+        } else Object.assign(c, mix(c, lane, 1 - Math.exp(-dt * 6)))
+      } else {
+        Object.assign(c, lane)
+        c.vx = Math.sin(forward) * t.pace
+        c.vz = Math.cos(forward) * t.pace
+      }
+      c.spin += (dt * t.pace) / 0.3
+      c.lights = 1
+      const d = gap(c, p)
+      if (d < 7 && this.inCar && !this.cruise && !(t.bounce > 0)) {
+        const speed = this.car.speed
+        const before = [this.car.vx, this.car.vz]
+        const impact = collideCars(this.car, c)
+        if (impact > 1.4) {
+          t.bounce = 1.4
+          t.passed = true
+          // Side swipes clear the lane as the other driver recovers.
+          const opposed = Math.cos(c.h - this.car.h) < -0.4
+          const strength = opposed ? 0.44 : 0.29
+          this.car.vx = before[0] + (this.car.vx - before[0]) * strength
+          this.car.vz = before[1] + (this.car.vz - before[1]) * strength
+          this.car.r *= 0.43
+          sound.crash(Math.min(1, impact / 17))
+          if (speed > 4) this.trick(115, 'Traffic hit', impact > 6)
+        }
+      }
+      if (
+        d < (this.step?.stunts ? 5.1 : 3.85) &&
+        !t.passed &&
+        this.inCar &&
+        this.car.speed > 8 &&
+        !this.cruise
+      ) {
+        this.trick(80, 'Close call')
+        t.passed = true
+      }
+      return d < 180 || t.bounce > 0
+    })
+  }
+  get searchRadius() {
+    return (52 + Math.min(24, this.s.record * 4) + Math.max(0, this.heat - 1) * 6) * this.diff.search
+  }
+  patrol(dt) {
+    const d = this.diff,
+      p = this.p
+    if (this.cops.length < this.heat + d.units) {
+      const off = shift(p, p.h, -48 - this.cops.length * 16)
+      const q = nearest(off),
+        c = new Car('cop', '#e6e7df').put(q.x, q.z, dir(q, p))
+      c.role = 'cop'
+      c.siren = true
+      c.lights = 1
+      this.cops.push(c)
+    }
+    let best = Infinity
+    for (const cop of this.cops) {
+      let n = gap(cop, p)
+      best = Math.min(best, n)
+      if (n < 120) {
+        const a = dir(cop, p)
+        cop.h = dampAngle(cop.h, a, 4, dt)
+        Object.assign(
+          cop,
+          shift(cop, cop.h, Math.min(Math.max(0, n - 2.5), dt * (11 + this.heat * 1.3) * (1 + d.police))),
+        )
+        if (road(cop).d > 9) Object.assign(cop, road(cop).pt)
+      }
+    }
+    this.arrest = best < 5 && (!this.inCar || this.car.speed < 3) ? this.arrest + dt : 0
+    if (!this.search || best < 29) this.search = { ...pos(p), r: this.searchRadius }
+    this.cool = gap(p, this.search) > this.search.r && best > 29 ? this.cool + dt : 0
+    if (this.arrest > 5) {
+      if (this.task) return this.fail('The police boxed you in. Keep moving until you clear the search radius.')
+      this.s.cash = Math.max(0, this.s.cash - 250)
+      this.heat = 0
+      this.cops = []
+      this.carAt(P.home, this.s.car, P.tea)
+      this.msg('Busted   ·   Police fine up to ₹250')
+      this.save()
+    }
+    if (this.cool >= (this.s.dates.kiara >= 3 ? 4 : 6)) {
+      this.add(250 * this.heat)
+      this.cops = []
+      this.heat = 0
+      this.cool = 0
+      this.pending = 0
+      this.msg('Patrol lost   ·   Return to the gold marker')
+    }
+  }
+  resetGate() {
+    if (!this.multi || this.multi.roam || Date.now() < this.multi.start || this.multi.finish) return
+    const col = this.car.color.clone()
+    this.carAt(P[race[this.multi.idx - 1]], 'sport', this.target)
+    this.car.color.copy(col)
+    this.repath()
+  }
+  multistep() {
+    if (this.multi.roam) {
+      if (this.multi.mode === 'City nights' && this.pin) {
+        this.pin = null
+        this.repath()
+        this.msg('Meeting spot reached')
+      }
+      return
+    }
+    if (this.multi.finish || Date.now() < this.multi.start) return
+    if (++this.multi.idx >= race.length) {
+      this.multi.finish = Date.now() - this.multi.start
+      this.multi.idx = race.length - 1
+      this.show('podium')
+      sound.win()
+    } else {
+      this.repath()
+      sound.gate()
+    }
+  }
+}
+export const game = new Engine()

@@ -1,0 +1,521 @@
+import { software } from './raster'
+import { setForHotel, direction } from './stage'
+import { streetscape } from './streetscape'
+import * as T from 'three'
+import { Geo, rgb, S } from '../game/geo'
+import { Props } from '../game/props'
+import { Sky } from '../game/sky'
+import { U, facadeMat, groundMat } from '../game/shared'
+import { plainAsphalt, grainTexture } from '../game/textures'
+import { groundShadows } from './shadows'
+import { Car, CarPool } from '../game/cars'
+import { Human, LOOKS, starLook, veerLook } from '../game/humans'
+import { loadPeople } from '../game/people'
+import { shift, all, gap, dir, nearby, palette, edges, shore, buildings, trees, signs } from './world'
+import { camera, bridge, businessSigns } from './scenery'
+import { settings } from './engine'
+
+const v = (p, y) => [p.x, y, p.z]
+function ribbon(g, p, h, d, width, y, col, l = 0) {
+  const a = shift(p, h, 0, l - width),
+    b = shift(p, h, 0, l + width)
+  g.quad(
+    v(a, y),
+    v(b, y),
+    v(shift(b, h, d), y),
+    v(shift(a, h, d), y),
+    0,
+    1,
+    0,
+    rgb(col),
+    0,
+    0,
+    width / 4,
+    d / 8,
+  )
+}
+function chunks() {
+  const cells = new Map()
+  return {
+    at(p) {
+      const k = Math.floor(p.x / 154) * 100 + Math.floor(p.z / 154)
+      if (!cells.has(k)) cells.set(k, new Geo())
+      return cells.get(k)
+    },
+    install(scene, mat, shadow = false) {
+      for (const [id, c] of cells) {
+        cells.delete(id)
+        const m = new T.Mesh(c.build(), mat)
+        m.userData.street = !!mat.userData.asphalt
+        m.castShadow = shadow
+        m.receiveShadow = true
+        m.updateMatrix()
+        m.matrixAutoUpdate = false
+        scene.add(m)
+      }
+      cells.clear()
+    },
+  }
+}
+function label(s, bg = '#125662', color = '#fff1cd', size = 4) {
+  const c = document.createElement('canvas')
+  c.width = 768
+  c.height = 160
+  const g = c.getContext('2d')
+  g.fillStyle = bg
+  g.fillRect(0, 0, 768, 160)
+  g.strokeStyle = color
+  g.lineWidth = 5
+  g.strokeRect(8, 8, 752, 144)
+  g.textAlign = 'center'
+  g.fillStyle = color
+  g.font = 'bold 76px "Barlow Condensed",sans-serif'
+  g.fillText(s, 384, 106, 710)
+  const tex = new T.CanvasTexture(c)
+  tex.colorSpace = T.SRGBColorSpace
+  tex.anisotropy = 4
+  const m = new T.Mesh(
+    new T.PlaneGeometry(size, size / 4.8),
+    new T.MeshBasicMaterial({ map: tex, side: T.DoubleSide }),
+  )
+  return m
+}
+export function buildMumbai(scene) {
+  for (const ring of shore) {
+    const shape = new T.Shape(ring.map(([x, z]) => new T.Vector2(x, -z)))
+    const mesh = new T.Mesh(
+      new T.ShapeGeometry(shape).rotateX(-Math.PI / 2),
+      new T.MeshLambertMaterial({ color: 0x8c8679, side: T.DoubleSide }),
+    )
+    mesh.position.y = -0.14
+    mesh.receiveShadow = true
+    scene.add(mesh)
+  }
+  const asphalt = chunks(),
+    line = chunks(),
+    wall = chunks()
+  for (const e of edges) {
+    const a = asphalt.at(e.mid),
+      g = line.at(e.mid),
+      h = e.h
+    ribbon(g, shift(e.a, h, -1.8), h, e.d + 3.6, e.w + (e.bridge ? 0.35 : 1.72), -0.055, '#b0aba0')
+    ribbon(a, shift(e.a, h, -2.3), h, e.d + 4.6, e.w, -0.015, '#b2b2b2')
+    const i = e.a.links.length > 2 ? 6 : 0,
+      stop = e.d - (e.b.links.length > 2 ? 6 : 0)
+    if (stop <= i) continue
+    for (const side of [-1, 1]) {
+      ribbon(g, shift(e.a, h, i), h, stop - i, 0.052, 0.008, '#ffc953', side * 0.13)
+      ribbon(g, shift(e.a, h, i), h, stop - i, 0.075, 0.008, '#eee4d6', side * (e.w - 0.51))
+      if (e.w > 6)
+        for (let j = i; j < stop; j += 8)
+          ribbon(g, shift(e.a, h, j), h, Math.min(3.8, stop - j), 0.069, 0.008, '#f0ede3', side * e.w * 0.5)
+    }
+    if (i && stop > 9)
+      for (let j = 1 - e.w; j < e.w - 1; j += 1.4)
+        ribbon(g, shift(e.a, h, 6), h, 2.05, 0.34, 0.012, '#ded5c6', j)
+  }
+  const asphaltMat = groundMat(plainAsphalt(), 0.52, { side: T.DoubleSide })
+  asphaltMat.userData.asphalt = true
+  asphalt.install(scene, asphaltMat)
+  line.install(scene, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
+  for (const b of buildings) {
+    const { x, z, w, d, h, k } = b,
+      g = wall.at(b),
+      n = k / 998
+    const c = palette[k % palette.length]
+    g.box(x - w / 2, -0.2, z - d / 2, x + w / 2, 3.4, z + d / 2, '#847260', S.shop, n)
+    g.box(
+      x - w / 2,
+      3.4,
+      z - d / 2,
+      x + w / 2,
+      h,
+      z + d / 2,
+      c,
+      h > 34 ? S.glass : [S.home, S.deco, S.home, S.ribbon][k % 4],
+      n,
+    )
+    g.slab(x, 3.25, z, w + 0.85, 0.27, d + 0.85, k % 2 ? '#922e23' : '#d5c1a2')
+    g.slab(x, h, z, w + 0.38, 0.26, d + 0.38, '#aba79a')
+    if (k % 2) g.cyl(x, z, h + 0.2, h + 2, 1.2, 1.16, '#293044', 10)
+    else g.box(x - 2, h, z - 2, x + 2, h + 2, z + 2, c)
+    if (k % 3 === 0) for (let j = 6.4; j < h; j += 3.45) g.slab(x, j, z, w + 1, 0.19, d + 0.42, '#dfc9af')
+  }
+  wall.install(scene, facadeMat, true)
+  const mat = new T.MeshLambertMaterial()
+  const beams = new T.InstancedMesh(new T.BoxGeometry(), mat, bridge.length)
+  const o = new T.Object3D(),
+    up = new T.Vector3(0, 1, 0)
+  bridge.forEach(({ a, b, ya, yb, c, w }, i) => {
+    const vec = new T.Vector3(b.x - a.x, yb - ya, b.z - a.z)
+    o.position.set((a.x + b.x) * 0.5, (ya + yb) * 0.5, (a.z + b.z) * 0.5)
+    o.scale.set(w, vec.length() + w * 0.26, w)
+    o.quaternion.setFromUnitVectors(up, vec.normalize())
+    o.updateMatrix()
+    beams.setMatrixAt(i, o.matrix)
+    beams.setColorAt(i, new T.Color(c))
+  })
+  beams.castShadow = true
+  scene.add(beams)
+  const props = new Props()
+  for (const p of trees)
+    props.put(p.k > 0.69 ? 'lamp' : p.k > 0.48 ? 'tree' : p.k > 0.25 ? 'palm2' : 'palm', p.x, p.z, {
+      s: p.size,
+      y: 0,
+      rot: p.h,
+      ghost: true,
+    })
+  for (const p of businessSigns) {
+    const m = label(p.name, '#134952', '#fff5de', 6.6)
+    m.rotation.y = p.h + Math.PI / 2
+    m.position.set(p.x, 3.8, p.z)
+    scene.add(m)
+    props.put('lamp', p.x, p.z, { rot: p.h, y: 0 })
+    props.put('bench', p.x + 1.5, p.z + 1.2, { rot: p.h, y: 0 })
+  }
+  for (const p of [all.find((p) => p.id === 'beach'), all.find((p) => p.id === 'beach2')]) {
+    const land = new T.Mesh(
+      new T.CircleGeometry(46, 48).rotateX(-Math.PI / 2),
+      new T.MeshLambertMaterial({ color: 0xdcb687 }),
+    )
+    land.position.set(p.x - 18, -0.08, p.z)
+    scene.add(land)
+    for (let i = 0; i < 8; i++) {
+      const x = p.x - 13 - (i % 2) * 4,
+        z = p.z + (i - 4) * 6
+      props.put('umbrella', x, z, { y: 0, rot: i, ghost: true })
+      props.put('lounger', x + 1, z, { y: 0, rot: i * 0.3, ghost: true })
+    }
+  }
+  for (let i = 0; i < signs.length; i++) {
+    const m = label(signs[i], i % 2 ? '#a43426' : '#14596f', '#fff5d6', 7.5)
+    for (let j = i * 2; j < buildings.length; j += 69) {
+      const b = buildings[j],
+        l = m.clone()
+      l.position.set(b.x, 2.57, b.z + b.d * 0.5 + 0.09)
+      scene.add(l)
+    }
+  }
+  props.finish(true)
+  scene.add(props.group)
+  return props
+}
+export function model(id, s) {
+  const v = s.styles[id] || {}
+  if (id === 'veer')
+    return veerLook(s.outfit, s.gear.includes('fade') ? 'fade' : 'messy', s.gear.includes('ink'))
+  const look = ['ananya', 'meher', 'gauri'].includes(id)
+    ? starLook(id, { ink: 0, makeup: 0, hair: 0, pierce: 0, outfit: 0, ...v })
+    : { ...LOOKS[id] }
+  if (!['ananya', 'meher', 'gauri'].includes(id) && v.outfit) {
+    const color = { roxy: '#613651', kiara: '#e37843', tanya: '#285072' }[id] || '#279080'
+    look.wear = [{ id: v.outfit === 3 ? 'gown' : 'midi', color }, { id: 'stiletto' }, { id: 'drops' }]
+  }
+  if (v.kit === 'sports') look.wear = [{ id: 'sport', color: '#1d6268' }, { id: 'shorts' }, { id: 'sneak' }]
+  if (v.kit === 'swim')
+    look.wear = [{ id: 'halter', color: '#cf4d52' }, { id: 'shorts', color: '#344766' }, { id: 'flats' }]
+  if (v.kit === 'evening') look.wear = [{ id: 'gown', color: '#ae242f' }, { id: 'drops' }, { id: 'stiletto' }]
+  if (v.ink) look.ink = v.ink
+  if (v.pierce) look.pin = true
+  if (v.hair && !['ananya', 'meher', 'gauri'].includes(id)) {
+    look.hair = 'wavy'
+    if (v.hair === 2) look.hairColor = '#762e26'
+  }
+  return look
+}
+export async function webGL(canvas, gl, game) {
+  const cpu = !gl
+  const renderer = cpu
+    ? software(canvas)
+    : new T.WebGLRenderer({
+        canvas,
+        context: gl,
+        antialias: true,
+        powerPreference: 'high-performance',
+      })
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.03
+  const shadows =
+    !cpu &&
+    (settings.quality === 'Ultra' ||
+      settings.quality === 'High' ||
+      (!game.touch && settings.quality === 'Auto'))
+  renderer.shadowMap.enabled = shadows
+  renderer.shadowMap.type = T.PCFShadowMap
+  U.uGrain.value = grainTexture()
+  const scene = new T.Scene(),
+    cam = new T.PerspectiveCamera(60, 1, 0.08, 1200)
+  const sky = new Sky(scene, {
+    range: 48,
+    shadow: shadows ? (settings.quality === 'Ultra' ? 2048 : 1024) : 0,
+    fog: 0.0033,
+  })
+  const city = new T.Group()
+  scene.add(city)
+  const props = buildMumbai(city),
+    stream = streetscape(city, label, cpu)
+  const hotel = setForHotel(scene, label)
+  const fill = new T.DirectionalLight('#ffe7ca', 0)
+  scene.add(fill, fill.target)
+  hotel.set.visible = false
+  const pool = new CarPool(shadows)
+  city.add(pool.group)
+  let loaded = false
+  game.models = false
+  await loadPeople(cpu ? null : renderer, () => {}).then(() => {
+    loaded = game.models = true
+  })
+
+  const ring = new T.Mesh(
+    new T.CylinderGeometry(5, 5, 2.8, 40, 1, true),
+    new T.MeshBasicMaterial({
+      color: '#ffd02f',
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false,
+      side: T.DoubleSide,
+    }),
+  )
+  const rim = new T.Mesh(
+    new T.RingGeometry(4.7, 5, 40).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({ color: '#ffd544', side: T.DoubleSide }),
+  )
+  ring.userData.gpuOnly = true
+  city.add(ring, rim)
+  const lanes = new T.InstancedMesh(
+    new T.BoxGeometry(0.32, 0.062, 2.12),
+    new T.MeshBasicMaterial({ color: '#ffcc25' }),
+    100,
+  )
+  const cones = new T.InstancedMesh(
+    new T.ConeGeometry(0.38, 0.95, 10),
+    new T.MeshLambertMaterial({ color: '#fe5c1c' }),
+    400,
+  )
+  lanes.frustumCulled = cones.frustumCulled = false
+  const marker = new T.Mesh(
+    new T.OctahedronGeometry(0.95),
+    new T.MeshBasicMaterial({ color: '#ffca23', toneMapped: false }),
+  )
+  const outline = new T.LineSegments(
+    new T.EdgesGeometry(marker.geometry),
+    new T.LineBasicMaterial({ color: '#633700' }),
+  )
+  marker.add(outline)
+  marker.scale.set(0.86, 1.36, 0.86)
+  city.add(lanes, cones, marker)
+  const tapri = all.find((a) => a.id === 'tea')
+  const parked = new Car('rani', '#ffb116').put(tapri.x - 1.86, tapri.z - 0.42, 1.15)
+  const plate = label('BASANTI', '#ecab21', '#241912', 0.53)
+  city.add(plate)
+  const o = new T.Object3D(),
+    cast = new Map()
+  let tick = 0
+  const characters = new Set()
+  function actor(key, id, p, y, h, pose, speed, dt) {
+    if (!loaded) return
+    characters.add(key)
+    let a = cast.get(key)
+    const hash = id + game.s.outfit + JSON.stringify(game.s.styles[id]) + game.s.gear.join()
+    if (a?.hash !== hash) {
+      a?.body.dispose()
+      a = { hash, body: new Human(model(id, game.s)) }
+      cast.set(key, a)
+      scene.add(a.body.root)
+    }
+    const man = a.body
+    man.root.position.set(p.x, y - (pose === 'sit' ? man.body.hip * man.root.scale.y : 0), p.z)
+    man.root.rotation.y = h
+    man.root.visible = true
+    if (key === 'me' && game.strike > 0.28 && man.punching < 0) man.punch(Math.floor(game.time * 3))
+    const speaking =
+      (key === 'talk' || key === 'scene-' + id) &&
+      id === (game.panel === 'intro' ? game.shot?.who : game.dialog?.who)
+    man.amp = speaking ? game.amp || 0 : 0
+    man.pose(dt, pose, speed, game.time)
+    man.face(dt, speaking, game.time)
+    return man
+  }
+  function render(g, dt) {
+    const intro = g.panel === 'intro',
+      talking = g.panel === 'dialog'
+    const morning = intro && g.shot?.i > 7
+    city.visible = !intro || morning
+    hotel.set.visible = intro && !morning
+    fill.intensity = intro ? 1.32 : talking ? 1.06 : 0
+    if (intro) {
+      if (!g.shot) return
+      characters.clear()
+      cam.aspect = canvas.width / canvas.height
+      const x = morning ? tapri.x : 0,
+        z = morning ? tapri.z : 0
+      renderer.setViewport(0, 0, canvas.width, canvas.height)
+      sky.update(morning ? 7 : 20, x, z, true, 1)
+      scene.userData.sun = morning ? 0.62 : 0
+      scene.userData.shadows = null
+      if (morning) {
+        stream(tapri)
+        props.refresh(x, z, cpu ? 0.28 : 0.55)
+        pool.sync([parked], 0)
+        lanes.visible = plate.visible = cones.visible = ring.visible = rim.visible = marker.visible = false
+        tick = 0
+      }
+      scene.userData.night = 0.12
+      direction(g, cam, hotel, actor, dt)
+      cam.position.x += x
+      cam.position.z += z
+      fill.position.copy(cam.position)
+      fill.position.y += 0.31
+      fill.target.position.set(x, 1.5, z)
+      for (const [key, a] of cast) {
+        a.body.root.visible = characters.has(key)
+        if (morning && characters.has(key)) {
+          a.body.root.position.x += x
+          a.body.root.position.z += z
+        }
+      }
+      if (cpu && morning) scene.userData.shadows = groundShadows(tapri, [parked], cast)
+      return renderer.render(scene, cam)
+    }
+    const c = g.car,
+      p = g.p,
+      cr = camera(g)
+    if (
+      renderer.domElement.width !== canvas.width ||
+      renderer.domElement.height !== canvas.height ||
+      cam.aspect !== canvas.width / canvas.height
+    )
+      cam.aspect = canvas.width / canvas.height
+    renderer.setViewport(0, 0, canvas.width, canvas.height)
+    cam.fov = cr.fov
+    cam.updateProjectionMatrix()
+    cam.position.set(cr.eye.x, cr.h, cr.eye.z)
+    cam.lookAt(p.x, g.inCar ? 1.48 : 1.22, p.z)
+    U.uTime.value = g.time
+    sky.update(g.s.hour, p.x, p.z, true, 1.03)
+    scene.userData.night = sky.night
+    scene.userData.sun = Math.max(0, 1 - Math.abs(g.s.hour - 17.8) / 3)
+    const cars = [c, ...g.traffic.map((t) => t.car), ...g.cops, ...g.peers.filter((a) => !a.onFoot)].filter(
+      (a) => !cpu || gap(a, p) < 90,
+    )
+    c.lights = sky.night
+    c.brakeLit = c.brk
+    pool.sync(cars, sky.night)
+    plate.visible = c.id === 'rani'
+    const rear = shift(c, c.h, -1.366)
+    plate.rotation.y = c.h + Math.PI
+    plate.position.set(rear.x, 0.983, rear.z)
+    if ((tick -= dt) <= 0) {
+      stream(p)
+      props.refresh(p.x, p.z, cpu ? 0.28 : shadows ? 0.78 : 0.54)
+      tick = 0.18
+    }
+    characters.clear()
+    if (!talking && (!g.inCar || c.id === 'rani') && !(cpu && g.inCar && Math.cos(g.yaw - c.h) > 0.6))
+      actor(
+        'me',
+        'veer',
+        g.inCar ? shift(c, c.h, 0.09) : p,
+        g.inCar ? 0.68 : g.jumping > 0 ? Math.sin((g.jumping / 0.65) * Math.PI) * 0.66 : 0,
+        p.h,
+        g.inCar ? 'sit' : g.jumping > 0 ? 'air' : 'move',
+        g.inCar ? 0 : p.speed,
+        dt,
+      )
+    if (!talking && g.guest && !(g.panel === 'dialog' && g.dialog?.who === g.guest)) {
+      const walking = g.board > 0.24 || !g.inCar,
+        q = walking ? shift(p, p.h, -0.8, 1 + g.board * 1.05) : shift(c, c.h, -0.83, 0.19)
+      if (walking || c.id === 'rani')
+        actor(
+          'passenger',
+          g.guest,
+          q,
+          walking ? 0 : 0.74,
+          walking ? dir(q, p) : p.h,
+          walking ? 'move' : 'sit',
+          walking ? 1.6 : 0,
+          dt,
+        )
+    }
+    for (const [i, peer] of g.peers.entries())
+      if (peer.onFoot)
+        actor('peer' + i, i % 2 ? 'riderm' : 'manm', peer, 0, peer.h, 'move', peer.speed || 0, dt)
+    if (talking && g.dialog) {
+      const line = g.dialog
+      const q = shift(p, p.h, 1, -3.15),
+        eye = shift(p, p.h, -0.16, -2.07)
+      const man = actor('talk', line.who, q, 0, dir(q, eye) + 0.135, 'talk', 0, dt)
+      cam.position.set(eye.x, 1.57, eye.z)
+      if (man) {
+        man.gaze = cam.position
+        man.mood = line.mood || 'calm'
+      }
+      const faceY = man?.headAt().y || 1.58
+      cam.lookAt(q.x, faceY - 0.14, q.z)
+      cam.fov = 34 + Math.max(0, 1 - cam.aspect) * 20
+      cam.updateProjectionMatrix()
+      fill.position.copy(cam.position)
+      fill.position.y += 0.31
+      fill.target.position.set(q.x, 1.5, q.z)
+      const me = cast.get('me')
+      if (me) me.body.root.visible = false
+    }
+    const near = g.walkers.filter((w) => gap(w, p) < (cpu ? 25 : 55)).slice(0, talking ? 0 : cpu ? 2 : 6)
+    near.forEach((w, i) =>
+      actor('ped' + i, ['manf', 'manm', 'riderf', 'riderm'][i % 4], w, 0, w.h, 'move', 1.35, dt),
+    )
+    for (const [key, a] of cast)
+      if (!characters.has(key)) {
+        a.body.dispose()
+        cast.delete(key)
+      }
+    let n = 0
+    for (let i = 1; i < g.path.length && n < 98; i++) {
+      const a = g.path[i - 1],
+        b = g.path[i],
+        h = dir(a, b)
+      if (gap(p, a) > 180) break
+      for (let j = 3; j < gap(a, b) && n < 98; j += 9)
+        for (const side of [-1, 1]) {
+          const q = shift(a, h, j, side * 0.68)
+          o.position.set(q.x, 0.079, q.z)
+          o.rotation.y = h + side * 0.72
+          o.updateMatrix()
+          lanes.setMatrixAt(n++, o.matrix)
+        }
+    }
+    lanes.visible = cones.visible = !talking
+    lanes.count = n
+    lanes.instanceMatrix.needsUpdate = true
+    n = 0
+    for (const q of g.cones)
+      if (q.on && n < 400) {
+        o.position.set(q.x, 0.49, q.z)
+        o.updateMatrix()
+        cones.setMatrixAt(n++, o.matrix)
+      }
+    cones.count = n
+    cones.instanceMatrix.needsUpdate = true
+    marker.visible = rim.visible = ring.visible = !!g.target && !talking
+    if (g.target) {
+      ring.position.set(g.target.x, 1.4, g.target.z)
+      rim.position.set(g.target.x, 0.075, g.target.z)
+      marker.position.set(g.target.x, 4.62 + Math.sin(g.time * 2.65) * 0.29, g.target.z)
+      marker.rotation.y = g.time
+    }
+    if (cpu) scene.userData.shadows = groundShadows(p, cars, cast, sky.night < 0.68)
+    return renderer.render(scene, cam)
+  }
+
+  render.dispose = () => {
+    for (const a of cast.values()) a.body.dispose()
+    cast.clear()
+    scene.traverse((o) => {
+      o.geometry?.dispose?.()
+      if (o.material?.map?.isCanvasTexture) o.material.map.dispose()
+      o.material?.dispose?.()
+    })
+    renderer.dispose()
+  }
+  return render
+}
