@@ -75,7 +75,7 @@ console.log(
 await loadPeople(null, () => {})
 const kit = ['sports', 'swim', 'evening']
 let n = 0
-for (const id of ['asha','meena','damle','veer', 'bunty', 'meher', 'roxy', 'tanya', 'gauri', 'ananya', 'kiara', 'rohan', 'dada']) {
+for (const id of ['sunita','asha','meena','damle','veer', 'bunty', 'meher', 'roxy', 'tanya', 'gauri', 'ananya', 'kiara', 'rohan', 'dada']) {
   const extra = ['asha','meena','damle','veer', 'bunty', 'rohan', 'dada'].includes(id) ? 0 : 3
   for (let i = 0; i <= extra; i++) {
     g.s.styles[id] = { outfit: i, kit: kit[i - 1], hair: i % 3, ink: 1, pierce: 1 }

@@ -18,3 +18,5 @@ The closing scenes and the restored controls are implemented. The red relief bus
 
 ## 0.4 development branch
 Start on mumbai-overdrive, using this folder as the application root. Keep production on 0.3 until an explicit release. Second billing adds six leads, a 36-year-old stage manager named Sunita, a custom-fitted wardrobe and the Monsoon Room. Continue testing and replacing temporary audio, activities and health rules in the next checkpoints. Do not reset earlier saves.
+
+Checkpoint 11 implements the 0.4 main story audio pack, health and day cycle, campaign routes and on-foot work. Six dialogue banks are indexed by cast.json. The same opening and campaign scripts are exercised by tools/voices.mjs. The original standalone 0.3 save keys still work. Field tasks use field.js and equipment.js. See qa/11-city-and-dialogue.txt for run details. Release remains on hold.

@@ -1,0 +1,193 @@
+street ends []
+1571 1659 39174 6764 min 9.86594693883966
+Connected paving, 6283 triangles, 258 barrier segments. All centrelines unobstructed.
+211 lines 12 speakers 985.68 seconds [993888, 986976, 985392, 970560, 989712, 987552]
+Mocked audio events: 264 recording matches, 0 device-speech lines, 264 completed.
+Missing device speech startup recovered to subtitles in less than 2.6 seconds.
+Skip, stale event, engine error, no engine and mute checks passed.
+FFmpeg decoded every original recording to non-silent PCM.
+1406 connected directed pairs
+Throttle distance 19.28559154946976
+Campaign 46 missions, 191943 metres in legs, 197501 rupees
+Outings { meher: 3, ananya: 3, gauri: 3, roxy: 3, tanya: 3, kiara: 3 } jobs 10 score 92400 level 14
+Race finish verified. Save slots verified.
+516 108 km/h perimeter approaches across 258 rails, 75 bridge midpoints pass entry, exit and centre tests. Minimum hull gap to rail axis 0.340 m. 998250 local clearance checks and 3 glancing deflections passed the aim point laterally.
+Guard, damage, loss, retry from original ring and full health restore passed.
+Drove rain at LV 2 · 818 m cumulative
+Drove axle at LV 11 · 2371 m cumulative
+Drove bluerun at LV 11 · 6452 m cumulative
+Drove circuit at LV 11 · 9699 m cumulative
+Drove switchback at LV 11 · 15416 m cumulative
+Drove tide at LV 11 · 18814 m cumulative
+139 legs · 302447 frames · 186547 m with steering, throttle and brake
+Escape circle, touch stick, running, jumping, enter and exit verified
+Taxi remained in the scene and regained its lane after impact
+1 Eight minutes early · 819 m · LV 2
+2 A sleeve full of rain · 4700 m · LV 2
+3 Three cold glasses · 8210 m · LV 3
+4 The woman on channel six · 13008 m · LV 3
+5 Ringside shelter · 16680 m · LV 4
+6 Six seconds of silence · 22546 m · LV 4
+7 The test weight · 24684 m · LV 4
+8 The shelter with no beds · 28365 m · LV 5
+9 A coat that changes colour · 32943 m · LV 5
+10 Guest list for a flood · 37740 m · LV 5
+11 No bottle on credit · 44900 m · LV 5
+12 A face behind the glass · 49196 m · LV 6
+13 Chase the blue paint · 56569 m · LV 6
+14 The other corner · 57909 m · LV 6
+15 No return address · 60838 m · LV 6
+16 A duplicate in pink · 62884 m · LV 7
+17 The mayor of the dry lane · 68355 m · LV 7
+18 Below the tide mark · 74891 m · LV 7
+19 A launch without lights · 79324 m · LV 7
+20 Dozens in the dark · 88628 m · LV 7
+21 Second voice · 96758 m · LV 8
+22 Black-market brass · 104207 m · LV 8
+23 Platform zero · 107955 m · LV 8
+24 Unpaid extras · 116002 m · LV 8
+25 A debt in the family · 129830 m · LV 8
+26 The dispatcher’s confession · 138429 m · LV 8
+27 The siren rehearsal · 145409 m · LV 9
+28 Green room · 150859 m · LV 9
+29 The road test · 154925 m · LV 9
+30 One working pump · 164440 m · LV 9
+31 Beds for strangers · 171546 m · LV 9
+32 The torn route · 177216 m · LV 9
+33 The first convoy · 181320 m · LV 10
+34 A mouth under the seat · 186023 m · LV 10
+35 No reserved seats · 191610 m · LV 10
+36 No retakes · 197540 m · LV 10
+37 Night freight · 202687 m · LV 10
+38 A slit for the stairs · 208990 m · LV 10
+39 House lights · 217912 m · LV 11
+40 Permission to speak · 226785 m · LV 11
+41 The woman on the bill · 241753 m · LV 11
+42 Dry shoes · 244363 m · LV 11
+43 Hold the line · 252117 m · LV 11
+44 Eight minutes late · 255516 m · LV 11
+45 The red wheel · 261364 m · LV 11
+46 First bus out · 269609 m · LV 11
+Complete. Saved and reloaded 46 missions.
+{
+  choice: 0,
+  objectives: 155,
+  frames: 336309,
+  inspections: 13,
+  bouts: 9,
+  checks: 18,
+  escapes: 4,
+  lines: 194,
+  decisions: 9,
+  retries: 0,
+  score: 65550,
+  flags: [
+    'public',
+    'credit',
+    'decoy',
+    'guarantee',
+    'workers',
+    'nurses',
+    'redacted',
+    'manual',
+    'cooperative'
+  ]
+}
+1 Eight minutes early · 819 m · LV 2
+2 The woman on channel six · 4267 m · LV 2
+3 Six seconds of silence · 6577 m · LV 3
+4 Three cold glasses · 10476 m · LV 3
+5 The test weight · 12447 m · LV 4
+6 A sleeve full of rain · 15868 m · LV 4
+7 Ringside shelter · 17856 m · LV 4
+8 The shelter with no beds · 22404 m · LV 5
+9 No return address · 26185 m · LV 5
+10 A duplicate in pink · 28231 m · LV 5
+11 The other corner · 30668 m · LV 5
+12 No bottle on credit · 38200 m · LV 6
+13 Guest list for a flood · 43132 m · LV 6
+14 A face behind the glass · 47314 m · LV 6
+15 A coat that changes colour · 54764 m · LV 6
+16 Chase the blue paint · 59332 m · LV 7
+17 The mayor of the dry lane · 63887 m · LV 7
+18 A slit for the stairs · 69429 m · LV 7
+19 House lights · 78351 m · LV 7
+20 Permission to speak · 87224 m · LV 7
+21 The woman on the bill · 95563 m · LV 8
+22 Below the tide mark · 105587 m · LV 8
+23 A launch without lights · 110048 m · LV 8
+24 Black-market brass · 118540 m · LV 8
+25 Platform zero · 122287 m · LV 8
+26 Second voice · 131280 m · LV 9
+27 Unpaid extras · 145443 m · LV 9
+28 Dozens in the dark · 155163 m · LV 9
+29 A debt in the family · 160985 m · LV 9
+30 The dispatcher’s confession · 169582 m · LV 9
+31 The road test · 173305 m · LV 9
+32 Green room · 179031 m · LV 10
+33 Beds for strangers · 186752 m · LV 10
+34 The siren rehearsal · 193443 m · LV 10
+35 One working pump · 200304 m · LV 10
+36 The torn route · 207575 m · LV 10
+37 The first convoy · 211679 m · LV 10
+38 A mouth under the seat · 217590 m · LV 10
+39 No reserved seats · 223798 m · LV 11
+40 Night freight · 228422 m · LV 11
+41 No retakes · 235294 m · LV 11
+42 Dry shoes · 241620 m · LV 11
+43 Hold the line · 249288 m · LV 11
+44 Eight minutes late · 252686 m · LV 11
+45 The red wheel · 257348 m · LV 11
+46 First bus out · 265593 m · LV 12
+Complete. Saved and reloaded 46 missions.
+{
+  choice: 1,
+  objectives: 155,
+  frames: 331436,
+  inspections: 13,
+  bouts: 9,
+  checks: 18,
+  escapes: 4,
+  lines: 194,
+  decisions: 9,
+  retries: 0,
+  score: 67450,
+  flags: [
+    'alias',     'sealed',
+    'deposit',   'courtfile',
+    'survivors', 'generator',
+    'mechanics', 'override',
+    'openline'
+  ]
+}
+renderer: 1.594s
+road [ 320, 10910 ] 14 ms
+line0 [ 365, 29815 ] 21 ms
+line1 [ 112, 23081 ] 26 ms
+line2 [ 299, 18636 ] 14 ms
+line3 [ 107, 23158 ] 24 ms
+line4 [ 142, 45471 ] 25 ms
+line5 [ 111, 23285 ] 24 ms
+line6 [ 292, 18901 ] 13 ms
+line7 [ 98, 21333 ] 23 ms
+line8 [ 233, 26055 ] 17 ms
+line9 [ 106, 22875 ] 23 ms
+line10 [ 144, 45329 ] 24 ms
+street [ 74, 22216 ] 18 ms
+foot [ 86, 35117 ] 19 ms
+talk [ 81, 41722 ] 25 ms
+portrait-meher [ 56, 26459 ] 20 ms
+portrait-spar [ 62, 36060 ] 19 ms
+spar [ 85, 38883 ] 23 ms
+morning [ 103, 51366 ] 26 ms
+morning-two [ 84, 38337 ] 24 ms
+cast-sunita [ 80, 38926 ] 25 ms
+cast-asha [ 83, 32513 ] 32 ms
+cast-damle [ 78, 33936 ] 23 ms
+cast-meher [ 78, 33093 ] 24 ms
+cast-roxy [ 78, 29444 ] 22 ms
+cast-tanya [ 78, 36223 ] 26 ms
+cast-ananya [ 79, 32853 ] 26 ms
+cast-kiara [ 74, 30732 ] 26 ms
+cast-meena [ 81, 35169 ] 23 ms
+cast-sunita-host [ 80, 33023 ] 24 ms

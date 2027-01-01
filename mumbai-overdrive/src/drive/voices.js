@@ -1,3 +1,8 @@
+import bank1 from '../assets/drive/dialogue1.bin?url'
+import bank2 from '../assets/drive/dialogue2.bin?url'
+import bank3 from '../assets/drive/dialogue3.bin?url'
+import bank4 from '../assets/drive/dialogue4.bin?url'
+import bank5 from '../assets/drive/dialogue5.bin?url'
 import url from '../assets/drive/dialogue.bin?url'
 import records from './cast.json'
 import { bytes } from '../game/people'
@@ -5,8 +10,16 @@ import { sound } from '../game/audio'
 
 let unavailable = null
 export const captionsOnly = (line) => !!line && line === unavailable
-let bank,
-  active,
+const files=[url,bank1,bank2,bank3,bank4,bank5]
+const buffers=[]
+function fetchBank(index){
+  if(!buffers[index]) buffers[index]=bytes(files[index]).catch(()=>{
+    buffers[index]=null
+    return null
+  })
+  return buffers[index]
+}
+let active,
   analyser,
   ticket = 0,
   mouth = 0,
@@ -43,8 +56,7 @@ function available() {
 }
 export function prepareVoice() {
   available()
-  bank ??= bytes(url).catch(() => null)
-  return bank
+  return Promise.all(files.map((_,i)=>fetchBank(i)))
 }
 export const speaking = (line) => spoken === line
 export function silence() {
@@ -117,10 +129,12 @@ export async function voice(line, settings) {
   const rec = records.find((r) => r.who === line.who && r.text === line.text)
   if (rec && c && c.state === 'running') {
     try {
-      const all = await prepareVoice()
+      const timeout=new Promise((_,reject)=>{ watchdog=setTimeout(()=>reject(new Error('Voice loading timeout')),10000) })
+      const all=await Promise.race([fetchBank(rec.bank),timeout])
       if (turn !== ticket) return
-      const buffer = await c.decodeAudioData(all.slice(rec.offset, rec.offset + rec.size).buffer)
+      const buffer = await Promise.race([c.decodeAudioData(all.slice(rec.offset, rec.offset + rec.size).buffer),timeout])
       if (turn !== ticket) return
+      clearTimeout(watchdog)
       if (!analyser || analyser.context !== c) {
         analyser = c.createAnalyser()
         analyser.fftSize = 512
@@ -145,6 +159,7 @@ export async function voice(line, settings) {
       return
     } catch {}
   }
+  if(turn===ticket)clearTimeout(watchdog)
   device(line, settings, turn)
 }
 export function amplitude() {

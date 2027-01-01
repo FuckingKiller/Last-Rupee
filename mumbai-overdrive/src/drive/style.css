@@ -2745,3 +2745,6 @@ details p + p {
  .hud.mobile .statusMeter{width:135px;font-size:12px;padding:4px 6px;gap:2px}
  .hud.mobile .guest{right:auto;left:var(--left);top:calc(var(--top) + 152px)}
 }
+.visor{pointer-events:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(55vw,360px);height:min(35vh,206px);display:grid;place-items:center;color:#fff;border:2px solid currentColor;outline:1px solid #1118;box-shadow:0 0 0 110vmax #02091155;font:600 23px/1 var(--display);border-radius:6px}
+.visor.locked{color:#7affc3}
+.shutter{position:absolute;inset:0;background:white;pointer-events:none}

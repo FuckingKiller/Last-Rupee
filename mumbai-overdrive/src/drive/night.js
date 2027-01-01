@@ -854,7 +854,7 @@ lead('aircheck','Permission to speak','sunita','radio','house',
   [ride('press','Get a witnessed transcript of the cash offer.'),
    decide('courts','How will the six witnesses be protected?',
       ['Give the station a cut with the names removed','redacted'],
-      ['File the uncut recording under seal','sealed']),
+      ['File the uncut recording under seal','courtfile']),
    turn('courts','Hand over the sealed master to the clerk.','redacted','radio','Take the anonymous edit to the producer.')],
   'The crew signs the release together. For the first time the booker cannot decide who gets a credit.',
   {chapter:'Second billing'})
@@ -900,7 +900,7 @@ export function ending(s) {
     flag('workers')
       ? 'The night staff buy the first relief bus together.'
       : 'The generator keeps the shelter lit through the next monsoon.',
-    flag('redacted') ? 'Six women hear their evidence on air. The Monsoon Room becomes a night stop.' : flag('sealed') ? 'The judge opens the sealed file. Sunita installs a free night bus bell by the stage.' : '',
+    flag('redacted') ? 'Six women hear their evidence on air. The Monsoon Room becomes a night stop.' : flag('courtfile') ? 'The judge opens the sealed file. Sunita installs a free night bus bell by the stage.' : '',
     flag('credit')
       ? 'Kiara names every extra in the closing credits.'
       : 'The anonymous reel plays free outside the station.',

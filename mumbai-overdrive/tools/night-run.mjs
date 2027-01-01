@@ -1,3 +1,4 @@
+import {walkSite} from './field-bot.mjs'
 // End-to-end campaign walk-through. Import the test bundle built by verify.mjs.
 // Only public game actions and controller inputs here, including retries.
 // No actor placement, checkpoint writes, forced scores or clock manipulation.
@@ -140,13 +141,9 @@ function play() {
     g.choose(choice)
     return
   }
-  if (g.panel === 'test') {
+  if (g.field) {
     checks++
-    for (let k = 0; k < 1200 && g.panel === 'test'; k++) {
-      tick()
-      if (Math.abs(g.challenge.needle - g.challenge.zone) < 0.035) g.strikeNow(g.challenge.side)
-    }
-    assert(g.panel !== 'test', context())
+    walkSite(g,input,dir,tick)
     return
   }
   assert.equal(g.panel, 'play', context())

@@ -95,9 +95,15 @@ await capture('morning')
 g.next()
 await capture('morning-two')
 g.skipScene()
-for (const id of ['asha', 'damle', 'meher', 'roxy', 'tanya', 'ananya', 'kiara', 'meena']) {
+for (const id of ['sunita','asha', 'damle', 'meher', 'roxy', 'tanya', 'ananya', 'kiara', 'meena']) {
   g.say(id, 'On location')
   g.dialog.sequence = 2
   await capture('cast-' + id, 2)
   g.next()
 }
+
+g.s.styles.sunita={outfit:2,hair:1}
+g.say('sunita','Why are you staring?')
+g.dialog.sequence=2
+await capture('cast-sunita-host',2)
+g.next()

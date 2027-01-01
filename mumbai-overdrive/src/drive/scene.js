@@ -1,3 +1,4 @@
+import {equipment} from './equipment'
 import { surfaces } from './roadside'
 import { software } from './raster'
 import { nightSet, direction, exchange } from './stage'
@@ -181,13 +182,13 @@ export function buildMumbai(scene) {
   beams.castShadow = true
   scene.add(beams)
   const props = new Props()
-  for (const p of trees)
-    props.put(p.k > 0.69 ? 'lamp' : p.k > 0.48 ? 'tree' : p.k > 0.25 ? 'palm2' : 'palm', p.x, p.z, {
+  for (const p of trees){
+    p.mesh=props.put(p.k > 0.69 ? 'lamp' : p.k > 0.48 ? (p.k>.59?'tree2':'tree') : p.k > 0.25 ? 'palm2' : 'palm', p.x, p.z, {
       s: p.size,
       y: 0,
       rot: p.h,
-      ghost: true,
     })
+  }
   for (const p of businessSigns) {
     const m = label(p.name, '#134952', '#fff5de', 6.6)
     m.rotation.y = p.h + Math.PI / 2
@@ -351,6 +352,8 @@ export async function webGL(canvas, gl, game) {
   const props = buildMumbai(city),
     stream = streetscape(city, label, cpu)
   const set = nightSet(scene, label)
+  const displayKit=equipment(city)
+  game.propHit=(ob,x,z)=>{if(ob.mesh)props.knock(ob.mesh,x,z)}
   const fill = new T.DirectionalLight('#ffe7ca', 0)
   scene.add(fill, fill.target)
   set.group.visible = false
@@ -445,6 +448,8 @@ export async function webGL(canvas, gl, game) {
     return man
   }
   function render(g, dt) {
+    props.update(dt)
+    displayKit(g.playing?g.field?.at:null)
     const intro = g.panel === 'intro',
       talking = g.panel === 'dialog'
     city.visible = true
@@ -572,6 +577,19 @@ export async function webGL(canvas, gl, game) {
       plate.visible = false
       pool.sync(g.dialog.set ? [set.bus, set.auto] : [], sky.night)
     }
+    if(g.field && !talking){
+      const item=g.field.at
+      if(item.type==='person')actor('client',g.field.kind==='Swim'?'riderf':'riderm',item,0,dir(item,p),'talk',0,dt)
+      if(g.field.aim){
+        const eye=shift(p,g.yaw,.36)
+        cam.position.set(eye.x,1.62,eye.z)
+        const look=shift(eye,g.yaw,12)
+        cam.lookAt(look.x,1.35,look.z)
+        cam.fov=43
+        cam.updateProjectionMatrix()
+        if(cast.has('me'))cast.get('me').body.root.visible=false
+      }
+    }
     const near = g.walkers.filter((w) => gap(w, p) < (cpu ? 25 : 55)).slice(0, talking ? 0 : cpu ? 2 : 6)
     near.forEach((w, i) =>
       actor('ped' + i, ['manf', 'manm', 'riderf', 'riderm'][i % 4], w, 0, w.h, 'move', 1.35, dt),
@@ -596,7 +614,7 @@ export async function webGL(canvas, gl, game) {
           lanes.setMatrixAt(n++, o.matrix)
         }
     }
-    lanes.visible = cones.visible = !talking && !f
+    lanes.visible = cones.visible = !talking && !f && !g.field
     lanes.count = n
     lanes.instanceMatrix.needsUpdate = true
     n = 0
@@ -608,11 +626,14 @@ export async function webGL(canvas, gl, game) {
       }
     cones.count = n
     cones.instanceMatrix.needsUpdate = true
-    marker.visible = rim.visible = ring.visible = !!g.target && !talking && !f
+    marker.visible = rim.visible = ring.visible = !!g.target && !talking && !f && !g.field?.aim
+    marker.scale.setScalar(g.field ? 0.22 : 0.91)
+    rim.scale.setScalar(g.field ? 0.28 : 1)
+    if(g.field)ring.visible=false
     if (g.target) {
       ring.position.set(g.target.x, 1.4, g.target.z)
       rim.position.set(g.target.x, 0.075, g.target.z)
-      marker.position.set(g.target.x, 4.62 + Math.sin(g.time * 2.65) * 0.29, g.target.z)
+      marker.position.set(g.target.x, (g.field ? 2.2 : 4.62) + Math.sin(g.time * 2.65) * 0.29, g.target.z)
       marker.rotation.y = g.time
     }
     if (cpu) scene.userData.shadows = groundShadows(p, talking ? [] : cars, cast, sky.night < 0.68)

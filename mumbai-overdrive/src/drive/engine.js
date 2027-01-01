@@ -1,6 +1,7 @@
+import {fieldStart,fieldAct,fieldNext,fieldStatus} from './field'
 import { reliefBus } from './relief'
 import { enterBout, throwPunch, spar } from './fight'
-import { deckRails, constrainBody, safeExit } from './roadside'
+import { trunkSet, deckRails, constrainBody, safeExit } from './roadside'
 import { resolveLead, aftermath } from './night'
 import { Car, collideCars } from '../game/cars'
 import { input } from '../game/input'
@@ -111,7 +112,7 @@ export class Engine {
     this.zoom = 1
   }
   reset() {
-    this.savedFor = this.damageWait = 0
+    this.flash = this.savedFor = this.damageWait = 0
     this.saveLabel = ''
     this.practice = false
     this.bus = null
@@ -119,7 +120,7 @@ export class Engine {
     this.pin = null
     this.dialog = null
     this.fight = null
-    this.challenge = null
+    this.field = null
     this.traffic = []
     this.cops = []
     this.walkers = []
@@ -171,6 +172,7 @@ export class Engine {
     return this.task?.steps[this.index]
   }
   get target() {
+    if(this.field)return this.field.at
     return this.multi && !this.multi.roam
       ? P[race[this.multi.idx]]
       : this.pin || (this.step ? P[this.step.p] : null)
@@ -183,6 +185,7 @@ export class Engine {
     return gap(n, this.p) < 14 ? n : null
   }
   get here() {
+    if(this.field)return fieldStatus(this).ready
     return (
       this.target &&
       gap(this.p, this.target) < (this.task?.race || this.multi ? 18 : !this.inCar && this.step?.walk ? 17 : 14)
@@ -264,6 +267,7 @@ export class Engine {
       this.index = old.index
       this.checkpoint = old.checkpoint
       this.startStep(old)
+      if(old.field){this.field=old.field;fieldNext(this)}
     } else {
       this.pin = old?.pin ? P[old.pin] : old?.custom ? { ...old.custom, name: 'Dropped pin' } : null
       this.selected = old?.selected || null
@@ -311,6 +315,7 @@ export class Engine {
       p: pos(this.p),
       parked: !this.inCar && !this.fight ? pos(this.car) : null,
       writtenAt: Date.now(),
+      field: this.field,
       task: this.task,
       index: this.index,
       checkpoint: this.checkpoint,
@@ -373,6 +378,7 @@ export class Engine {
     }
   }
   navigate(p) {
+    if(this.field){this.show('play');return this.msg('Finish the work on foot first.')}
     if (!p || this.selected?.from !== p.id) this.selected = null
     this.pin = p
     this.cruise = false
@@ -382,7 +388,7 @@ export class Engine {
   }
   repath() {
     this.gps = this.target
-    this.path = this.gps ? route(this.p, this.gps) : []
+    this.path = this.field ? [this.gps] : this.gps ? route(this.p, this.gps) : []
     this.tickGps = 0.54
     this.routeD = this.path.length ? gap(this.p, this.path[0]) + lengthOf(this.path) : 0
   }
@@ -463,7 +469,7 @@ export class Engine {
     this.pin = null
     this.repath()
     this.fight = null
-    this.challenge = null
+    this.field = null
     this.traffic = this.traffic.filter((t) => !t.rival)
     this.timer =
       old?.timer ??
@@ -577,7 +583,7 @@ export class Engine {
     this.companion = null
     this.board = 0
     this.fight = null
-    this.challenge = null
+    this.field = null
     this.traffic = this.traffic.filter((t) => !t.rival)
     this.stunt = 0
     this.timer = 0
@@ -615,6 +621,7 @@ export class Engine {
   }
   interact() {
     if (this.fight || this.board || this.multi) return
+    if (this.field) return fieldAct(this)
     if (this.pin && this.here) {
       if (this.selected && this.pin?.id === this.selected.from) return this.start(this.selected)
       const custom = !this.pin.id
@@ -632,65 +639,16 @@ export class Engine {
       if (st.buy && !this.s.closet.includes(st.buy)) return this.show('shop')
       if (st.choices) return this.show('decision')
       if (st.test === 'Box') return enterBout(this, st)
-      if (st.test) {
-        this.challenge = {
-          side: Math.random() < 0.5 ? 1 : -1,
-          t: 0,
-          hit: 0,
-          miss: 0,
-          needle: 0,
-          zone: 0.54,
-          round: st.n,
-          kind: st.test,
-        }
-        this.show('test')
-        return
-      }
+      if (st.test) return fieldStart(this, st)
       this.advance()
       return
     }
-    if (this.near) {
-      this.show('venue')
-      return
-    }
+    if (this.near) return this.show('venue')
     if (this.target) return this.msg('Follow the gold route to ' + this.target.name)
     this.show('phone')
   }
-  get twoHands() {
-    return this.challenge?.kind === 'Beat'
-  }
-  strikeNow(side) {
-    const c = this.challenge
-    if (!c || this.panel !== 'test') return
-    if ((!this.twoHands || side === c.side) && Math.abs(c.needle - c.zone) <= this.band) {
-      c.side = Math.random() < 0.5 ? 1 : -1
-      c.hit++
-      sound.gate()
-      this.strike = 0.25
-      c.zone = 0.22 + Math.random() * 0.56
-      if (c.hit >= c.round) {
-        this.advance()
-        return
-      }
-    } else {
-      c.miss++
-      sound.thud()
-      if (c.miss >= 4) {
-        this.fail(
-          this.twoHands
-            ? 'Four misses. Follow the gold button and press A or D in the gold band.'
-            : 'Four misses. Time the moving line inside the gold band.',
-        )
-        return
-      }
-    }
-    c.t = 0
-    this.notify()
-  }
-  get band() {
-    return (this.s.dates.gauri >= 3 ? 0.212 : 0.183) - Math.min(this.lvl - 1, 9) * 0.007
-  }
   vehicle() {
+    if(this.field)return this.msg(fieldStatus(this).hint,1.5)
     if (this.fight) return
     if ((this.multi && !this.multi.roam) || this.board || this.task?.race) return
     if (this.inCar) {
@@ -724,6 +682,7 @@ export class Engine {
     this.save()
   }
   call() {
+    if(this.field)return this.msg(fieldStatus(this).hint,1.5)
     if ((this.multi && !this.multi.roam) || this.heat || this.task?.race || this.step?.stunts) return
     const p = road(this.p).pt
     this.carAt(p, this.car.id, this.target)
@@ -732,6 +691,7 @@ export class Engine {
     this.msg(vehicleNames[this.car.id] + ' ready')
   }
   assist() {
+    if(this.field)return this.msg(fieldStatus(this).hint,1.5)
     if (this.fight) return
     if (this.here && !this.board) return this.interact()
     if (
@@ -812,12 +772,7 @@ export class Engine {
     this.damageWait-=dt
     this.toasting -= dt
     this.strike -= dt
-    if (this.panel === 'test') {
-      const c = this.challenge
-      c.t += dt
-      c.needle = 1 - Math.abs(1 - ((c.t * (1.18 + 0.05 * Math.min(10, this.lvl))) % 2))
-      return
-    }
+    this.flash-=dt
     if (!this.playing) return
     input.poll(dt)
     for (const a of input.drain()) {
@@ -873,8 +828,13 @@ export class Engine {
       else {
         const v = input.move(),
           len = Math.hypot(v.x, v.y)
+        if(this.field?.aim){
+          this.yaw-=v.x*dt*1.82
+          v.x=0
+        }
         this.man.speed = (v.run ? 7 : 3.7) * len
-        if (len > 0.03) {
+        if (this.field?.aim) this.man.speed=3.7*Math.abs(v.y)
+        if (this.man.speed > 0.03) {
           const h = this.yaw - Math.atan2(v.x, v.y)
           this.man.h = dampAngle(this.man.h, h, 17, dt)
           Object.assign(this.man, shift(this.man, h, this.man.speed * dt))
@@ -917,7 +877,7 @@ export class Engine {
         }
       }
     }
-    this.updateTraffic(dt)
+    if(!this.field)this.updateTraffic(dt)
     if(!this.playing)return
     if (this.inCar && !this.cruise)
       constrainBody(
@@ -930,7 +890,7 @@ export class Engine {
     if (this.heat) this.patrol(dt)
     if (!this.playing) return
     if ((this.tickGps <= 0 && !this.cruise) || this.gps !== this.target) this.repath()
-    if (this.target) {
+    if (this.target && !this.field) {
       while (this.path.length > 1 && gap(p, this.path[0]) < (this.cruise ? 1 : 6)) this.path.shift()
       if (this.here && this.board <= 0) {
         this.cruise = false
@@ -1019,12 +979,14 @@ export class Engine {
       (b) => Math.abs(b.x - c.x) < b.w / 2 + 10 && Math.abs(b.z - c.z) < b.d / 2 + 10,
     )
     let impact = 0
+    const trunks=trunkSet(c)
     for (let t = 0; t < dt; t += 1 / 90) {
       c.step(Math.min(dt - t, 1 / 90))
-      impact = Math.max(impact, constrainBody(c, true, solids))
+      impact = Math.max(impact, constrainBody(c,true,solids,deckRails(c),trunks,this.propHit))
     }
     if (impact > 6) {
       this.damage(impact)
+      if(!this.playing)return
       sound.crash(0.38)
       this.trick(35, 'Barrier slide', true)
     }

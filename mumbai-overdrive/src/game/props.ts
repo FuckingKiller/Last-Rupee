@@ -12,10 +12,10 @@ const WOOD = '#8a6242';
 function frond(m: Model, ang: number, len: number, lift: number, x0: number, y0: number, dark: string, light: string) {
   const ca = Math.cos(ang);
   const sa = Math.sin(ang);
-  const n = 5;
+  const n = 9;
   const at = (t: number, side: number) => {
     const d = len * (t - 0.14 * t * t);
-    const w = 0.5 * Math.sin(Math.PI * Math.min(1, 0.14 + t * 0.86)) + 0.02;
+    const w = (0.46 + 0.08*Math.cos(25*t)) * Math.sin(Math.PI * Math.min(1, 0.14 + t * 0.86)) + 0.02;
     const y = y0 + lift * Math.sin(t * 2.1) - t * t * len * 0.46 - Math.abs(side) * w * 0.5;
     return [x0 + ca * d - sa * side * w, y, sa * d + ca * side * w];
   };
@@ -65,11 +65,15 @@ function tree(seed: number, dark: string, light: string) {
   const m = new Model();
   m.cyl(0.2, 0.13, 3.1, '#6b4a35', 0, 1.55, 0, {}, {}, 6);
   m.cyl(0.09, 0.06, 1.6, '#6b4a35', 0.45, 3, 0.1, {}, { rz: -0.7 }, 5);
-  const n = 4;
+  for(let branch=0;branch<6;branch++){
+    const a=branch*TAU/6;
+    m.cyl(.087,.043,1.23,'#725335',.43*Math.cos(a),2.88,.43*Math.sin(a),{},{rz:-.82,ry:-a},7)
+  }
+  const n = 7;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU + r();
-    const d = i === 0 ? 0 : 0.95;
-    m.add(blob(i === 0 ? 1.7 : 1.25 + r() * 0.35, seed + i), dark, { top: light }, { x: Math.cos(a) * d, y: i === 0 ? 4.7 : 3.7 + r() * 0.8, z: Math.sin(a) * d }, 1.1);
+    const d = i === 0 ? 0 : 1.24;
+    m.add(blob(i === 0 ? 1.7 : 1.02 + r() * 0.39, seed + i), i%2 ? dark : '#386034', { top: light }, { x: Math.cos(a) * d, y: i === 0 ? 4.7 : 3.7 + r() * 0.8, z: Math.sin(a) * d }, 1.1);
   }
   return m.build();
 }

@@ -17,6 +17,26 @@ for i in pins:
     for j in [*sorted(pins,key=lambda j:math.dist(N[i],N[j]))[1:8],3413,2513]:
         for a,b in pairwise(paths[j]):G.add_edge(N[a],N[b],**g[a][b])
 landmarks=set(N[i] for i in pins)
+# The route sample used to terminate at six landmarks. Restore OSM loops
+# where the original network includes a return route. Four cut-off fragments
+# get explicitly authored local service lanes instead of a forced U-turn.
+for start in [(20.5,1697.5),(-138.9,2146.6)]:
+    i=N.index(start)
+    walk=g.copy()
+    walk.remove_edges_from(list((i,N.index(q)) for q in G[start]))
+    dist,paths=nx.single_source_dijkstra(walk,i,cutoff=400,weight='cost')
+    j=min((j for j in dist if N[j] in G and math.dist(N[j],start)>53),key=dist.get)
+    for a,b in pairwise(paths[j]):
+        G.add_edge(N[a],N[b],**g[a][b])
+for title,pts in [
+    ('Hill Road Extension',[(-50.3,-902.0),(-19.5,-908.4)]),
+    ('Depot Relief Road',[(961.6,-1111),(949,-1151),(928,-1182),(910,-1201),(896.9,-1230.2)]),
+    ('Juhu Market Lane',[(44.8,-1535.7),(0,-1540),(-28,-1547),(-59.4,-1550.3)]),
+    ('Beach Service Road',[(-172,-1838.6),(-194,-1824),(-219,-1821),(-240,-1836),(-241,-1869),(-227,-1902),(-196,-1932),(-152,-1964),(-107.7,-1979.4)])
+]:
+    assert pts[0] in G and pts[-1] in G
+    D['t'].append(title)
+    for a,b in pairwise(pts):G.add_edge(a,b,w=6,t=len(D['t'])-1,b=False,cost=math.dist(a,b))
 def merge(u,v):
     for x in list(G[v]):
         if x!=u and not G.has_edge(u,x):G.add_edge(u,x,**G[v][x])
@@ -53,6 +73,25 @@ def node():
         G.add_edge(a,b,**paths[store.nearest(l.interpolate(.5,normalized=True))][2])
 simplify();node();simplify();node()
 assert nx.is_connected(G)
+print('street ends',[(p,G.degree(p)) for p in G if G.degree(p)<2])
+# Soften bends with shared tangent points. Retain marked stops and
+# multi-arm junctions at their original surveyed positions.
+for p in list(G):
+    if p in landmarks or G.degree(p)!=2:continue
+    a,b=list(G[p])
+    if G[p][a]['b'] or G[p][b]['b']:continue
+    A,B=math.dist(p,a),math.dist(p,b)
+    v=((a[0]-p[0])*(b[0]-p[0])+(a[1]-p[1])*(b[1]-p[1]))/(A*B)
+    if min(A,B)<22 or v<-.92 or v>.22:continue
+    cut=min(12,.32*A,.32*B)
+    def toward(q):return tuple(round(p[j]+(q[j]-p[j])*cut/math.dist(p,q),3) for j in (0,1))
+    u,w=toward(a),toward(b)
+    ap,bp=G[p][a].copy(),G[p][b].copy()
+    G.remove_node(p)
+    G.add_edge(a,u,**ap);G.add_edge(u,w,**ap);G.add_edge(w,b,**bp)
+node()
+assert nx.is_connected(G)
+assert all(G.degree(p)>=2 for p in G)
 # Resample long segments for traffic, camera, route and proximity queries.
 mapping={};E=[];shapes=[];length=0;names=D['t']
 def key(p):return mapping.setdefault(p,len(mapping))

@@ -18,7 +18,7 @@ await build({
 const { voice, speaking, silence, captionsOnly, opening, story, aftermath, sound } = await import(
   '../.playtest/voice.mjs'
 )
-const bank = await readFile('src/assets/drive/dialogue.bin')
+const banks = await Promise.all(Array.from({length:6},(_,i)=>readFile('src/assets/drive/dialogue'+(i||'')+'.bin')))
 const cast = JSON.parse(await readFile('src/drive/cast.json', 'utf8'))
 const used = new Set()
 let settings = { voices: true, volume: 0.68 },
@@ -57,6 +57,7 @@ sound.c = {
 }
 const lines = [...opening]
 for (const m of story) {
+  for (const [who,text] of aftermath(m,{flags:['decoy','cooperative','manual','redacted']})?.scene||[]) lines.push({who,text})
   for (const [who, text] of [...m.scene, ...(m.exchange || []), ...(aftermath(m, { flags: [] })?.scene || [])])
     lines.push({ who, text })
 }
@@ -65,7 +66,8 @@ for (const line of lines) {
   await voice(line, settings)
   assert(speaking(line))
   if (rec) {
-    used.add(rec.offset)
+    const bank=banks[rec.bank]
+    used.add(rec.bank+'-'+rec.offset)
     assert.equal(clip.buffer.byteLength, rec.size)
     assert(bank.subarray(rec.offset, rec.offset + rec.size).equals(Buffer.from(clip.buffer)))
     clip.onended()
@@ -77,6 +79,8 @@ for (const line of lines) {
   assert(!speaking(line))
 }
 assert.equal(used.size, cast.length)
+assert.equal(new Set(cast.map(r=>r.who)).size,12)
+assert.equal(device,0, 'unrecorded story line')
 console.log(
   'Mocked audio events:',
   started,
@@ -86,28 +90,30 @@ console.log(
   lines.length,
   'completed.',
 )
-await voice(opening[0], settings)
+const sample=[{who:'asha',text:'Independent error test.'},{who:'meena',text:'Independent cancellation test.'}]
+await voice(sample[0], settings)
 const stale = current
-await voice(opening[2], settings)
+await voice(sample[1], settings)
 stale.onend()
-assert(speaking(opening[2]))
+assert(speaking(sample[1]))
 current.onerror()
-assert(!speaking(opening[2]))
-await voice(opening[0], settings)
+assert(!speaking(sample[1]))
+await voice(sample[0], settings)
 silence()
-assert(!speaking(opening[0]))
-await voice(opening[0], { voices: false })
-assert(!speaking(opening[0]))
-await voice(opening[0], settings)
+assert(!speaking(sample[0]))
+await voice(sample[0], { voices: false })
+assert(!speaking(sample[0]))
+await voice(sample[0], settings)
 await new Promise((resolve) => setTimeout(resolve, 2550))
-assert(captionsOnly(opening[0]) && !speaking(opening[0]))
+assert(captionsOnly(sample[0]) && !speaking(sample[0]))
 console.log('Missing device speech startup recovered to subtitles in less than 2.6 seconds.')
 delete globalThis.speechSynthesis
-await voice(opening[0], settings)
-assert(!speaking(opening[0]))
+await voice(sample[0], settings)
+assert(!speaking(sample[0]))
 console.log('Skip, stale event, engine error, no engine and mute checks passed.')
 if (spawnSync('ffmpeg', ['-version']).status === 0) {
   for (const r of cast) {
+    const bank=banks[r.bank]
     const pcm = spawnSync(
       'ffmpeg',
       ['-loglevel', 'error', '-i', 'pipe:0', '-ar', '24000', '-ac', '1', '-f', 's16le', '-'],
@@ -115,7 +121,9 @@ if (spawnSync('ffmpeg', ['-version']).status === 0) {
     )
     assert.equal(pcm.status, 0)
     assert(pcm.stdout.length > 24000)
-    assert(pcm.stdout.some((v) => v > 80))
+    const decoded=new Int16Array(pcm.stdout.buffer,pcm.stdout.byteOffset,pcm.stdout.length/2)
+    assert(Math.abs(decoded.length/24000-r.secs)<.05)
+    assert(decoded.some(v=>Math.abs(v)>1400))
   }
   console.log('FFmpeg decoded every original recording to non-silent PCM.')
 }

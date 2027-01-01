@@ -1,3 +1,4 @@
+import {actionName,fieldStatus} from './field'
 import { TouchControls } from './Touch'
 import React, { useState, useRef, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -204,7 +205,6 @@ function init() {
     if (k === 'escape') {
       if (g.panel === 'intro') return finishFilm()
       if (g.panel === 'dialog') return g.skipScene()
-      if (g.panel === 'test') return g.show('play')
       if (g.panel === 'lobby') return leave()
       if (g.panel === 'result') return g.show('play')
       if (g.panel === 'podium') return leave()
@@ -217,17 +217,10 @@ function init() {
       (k === 'p' && g.panel === 'pause')
     )
       g.show('play')
-    if (g.panel === 'test' && g.twoHands && ['arrowleft', 'a', 'arrowright', 'd'].includes(k)) {
-      e.preventDefault()
-      g.strikeNow(k === 'a' || k === 'arrowleft' ? -1 : 1)
-      return
-    }
     if (!['enter', 'e', ' '].includes(k)) return
-    if (['test', 'intro', 'dialog', 'result', 'fail'].includes(g.panel)) {
+    if (['intro', 'dialog', 'result', 'fail'].includes(g.panel)) {
       e.preventDefault()
-      if (g.panel === 'test') {
-        if (!g.twoHands) g.strikeNow()
-      } else if (g.panel === 'intro') finishFilm()
+if (g.panel === 'intro') finishFilm()
       else if (g.panel === 'dialog') g.next()
       else if (g.panel === 'result') g.show('play')
       else if (g.panel === 'fail') g.quitRun(true)
@@ -260,7 +253,7 @@ function init() {
     if (
       (live || intro) &&
       render &&
-      (intro || g.playing || ['test', 'dialog'].includes(g.panel) || lastKey !== g.panel)
+      (intro || g.playing || ['dialog'].includes(g.panel) || lastKey !== g.panel)
     ) {
       const dpr =
         settings.quality === 'Ultra'
@@ -308,7 +301,7 @@ function init() {
     lastKey = g.panel
     if ((uiT -= dt) < 0 && !title) {
       g.notify()
-      uiT = g.panel === 'test' ? 0.015 : 0.085
+      uiT = 0.085
     }
   }
   requestAnimationFrame(frame)
@@ -393,7 +386,7 @@ function Controls() {
   const list = [
     ['WASD / Arrows', 'Walk or drive. On touch, use the left stick and pedals.'],
     ['Mouse / Swipe', 'Look around. Click to punch on foot. C resets the view and changes zoom.'],
-    ['E / Enter', 'Interact, speak or time a challenge. Use A or D for rhythm. Tap the gold action on touch.'],
+    ['E / Enter', 'Interact or talk. Follow the gold marker on foot. Turn with A/D or swipe to aim.'],
     ['J or X / K', 'Punch in reach. Hold K to guard. Punch after blocking for a counter.'],
     ['F', 'Enter or exit a stopped vehicle. Use your phone to call it back.'],
     ['M', 'Open the city map. Tap a marker or select a destination to follow the gold route.'],
@@ -1025,7 +1018,7 @@ function Hud() {
   useEffect(() => {
     if (mm.current) drawMap(mm.current, g)
   })
-  const text = m
+  const text = g.field ? (g.field.i+1)+'/'+g.field.stops.length+' · '+fieldStatus(g).hint : m
     ? m.roam
       ? m.mode === 'City nights'
         ? taskPoint
@@ -1052,7 +1045,7 @@ function Hud() {
   const level = g.lvl,
     progress = (s.score - startOf(level)) / (startOf(level + 1) - startOf(level))
   const prompt =
-    here && !g.step?.stunts
+    g.field ? (g.here ? g.field.at.name : null) : here && !g.step?.stunts
       ? g.step?.walk && !g.pin
         ? g.inCar
           ? 'Step out'
@@ -1060,7 +1053,7 @@ function Hud() {
         : g.step?.test
           ? g.step.test === 'Box'
             ? 'Enter fight'
-            : 'Start ' + g.step.test
+            : actionName(g.step)
           : g.step?.buy
             ? 'Visit Rangrez'
             : g.step?.choices
@@ -1160,14 +1153,16 @@ function Hud() {
           </button>
         </div>
       </div>
-      {taskPoint && !here && (
+      {g.field?.aim && <div className={'visor '+(here?'locked':'')}>＋</div>}
+      {g.flash>0 && <div className="shutter" style={{opacity:g.flash*3}}/>}
+      {taskPoint && !here && !g.field?.aim && (
         <div className="routepill">
           <Navigation
             size={21}
             fill="currentColor"
             style={{ transform: 'rotate(' + (theta - Math.PI * 0.25) + 'rad)' }}
           />
-          {turnCue(g.path, g.p) || meters(g.routeD || gap(g.p, taskPoint))}
+          {g.field?g.field.at.name:turnCue(g.path, g.p) || meters(g.routeD || gap(g.p, taskPoint))}
         </div>
       )}
       <div className="corner">
@@ -1202,7 +1197,7 @@ function Hud() {
           </div>
         )}
       </div>
-      {g.guest && (
+      {g.guest && !g.field && (
         <div className="guest">
           <Badge id={g.guest} />
           {nameOf(g.guest)}
@@ -1429,7 +1424,7 @@ function Crew({ id }) {
     enough = who[4] <= rep,
     look = s.styles[id] || {}
   const perks = {
-    gauri: 'Wider challenge timing window',
+    gauri: 'Steadier hands when aiming',
     roxy: 'Quicker nitro recharge',
     meher: '200 extra points on story missions',
     kiara: 'Two seconds faster police escape',
@@ -2028,7 +2023,6 @@ function epilogue() {
 function Panels() {
   const a = g.panel,
     t = g.task,
-    c = g.challenge,
     d = g.dialog
   if (a === 'phone') return <Phone />
   if (a === 'map') return <BigMap />
@@ -2083,61 +2077,6 @@ function Panels() {
           </button>
         </div>
       </div>
-    )
-  if (a === 'test')
-    return (
-      <Sheet title={c.kind} kicker={t.title}>
-        <p className="lead">{g.step.t}</p>
-        {t.id === 'make' && (
-          <p className="lyric">
-            ♪{' '}
-            {
-              [
-                'Meter ki roshni mein',
-                'Naam tera padh liya',
-                'Bandra se ghar tak',
-                'Sheher ne sun liya',
-                'Har ghar ki ek awaaz',
-              ][c.hit]
-            }{' '}
-            ♪
-          </p>
-        )}
-        <div className="testart">
-          <Badge id="veer" />
-          <b className={g.strike > 0 ? 'struck' : ''}>
-            {c.hit} / {c.round}
-          </b>
-          <Badge id={t.who} />
-        </div>
-        <div className="track">
-          <i style={{ left: (c.zone - g.band) * 100 + '%', width: g.band * 200 + '%' }} />
-          <b style={{ left: c.needle * 100 + '%' }} />
-        </div>
-        <p>
-          {c.kind === 'Beat'
-            ? 'Play the highlighted beat in the gold zone.'
-            : 'Hit when the white line is inside the gold zone.'}{' '}
-          {4 - c.miss} misses left.
-        </p>
-        {g.twoHands ? (
-          <div className="counter">
-            {[-1, 1].map((side, i) => (
-              <button
-                className={side === c.side ? 'primary' : 'secondary'}
-                key={side}
-                onClick={() => g.strikeNow(side)}
-              >
-                {['Bass', 'Snare'][i]} <kbd>{i ? 'D' : 'A'}</kbd>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <button className="primary" onClick={() => g.strikeNow()}>
-            {c.kind} <kbd>E</kbd>
-          </button>
-        )}
-      </Sheet>
     )
   if (a === 'decision')
     return (

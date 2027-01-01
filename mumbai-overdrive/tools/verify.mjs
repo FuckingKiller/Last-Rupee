@@ -1,3 +1,4 @@
+import {walkSite} from './field-bot.mjs'
 import { build } from 'esbuild'
 import assert from 'node:assert/strict'
 import { writeFile, mkdir } from 'node:fs/promises'
@@ -179,16 +180,13 @@ function simulate(m) {
       g.s.cash -= 400
       g.advance()
     } else if (g.panel === 'decision') g.choose(0)
-    else if (g.panel === 'test') {
-      for (let i = 0; i < s.n; i++) {
-        assert(g.challenge)
-        g.challenge.needle = g.challenge.zone
-        g.strikeNow(g.challenge.side)
-      }
+    else if (g.field) {
+      walkSite(g,input,dir,()=>g.tick(1/30))
+      if(!g.inCar && g.playing)g.call()
     }
   }
   while (g.dialog) g.next()
-  assert(!g.task, m.title)
+  assert(!g.task, m.title+JSON.stringify([g.index,g.here,g.field,g.panel,g.inCar,g.board,g.toast,g.step,g.p.x,g.p.z]))
   assert.equal(g.panel, 'result', m.id)
   g.show('play')
 }

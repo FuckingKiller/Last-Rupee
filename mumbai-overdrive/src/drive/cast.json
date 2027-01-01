@@ -1,37 +1,1690 @@
 [
   {
-    "who": "veer",
-    "text": "And if I lose?",
+    "who": "ananya",
+    "text": "I kept the tape running after the appeal. Listen to the silence.",
+    "bank": 0,
     "offset": 0,
-    "size": 3672,
-    "secs": 1.16
+    "size": 32112,
+    "secs": 5.352
   },
   {
-    "who": "veer",
-    "text": "What does it say?",
-    "offset": 3672,
-    "size": 3456,
-    "secs": 1.08
+    "who": "ananya",
+    "text": "It’s a reversing alarm. Find me somewhere quiet enough to hear the interval.",
+    "bank": 0,
+    "offset": 32112,
+    "size": 31824,
+    "secs": 5.304
   },
   {
-    "who": "veer",
-    "text": "And now?",
-    "offset": 7128,
-    "size": 2520,
-    "secs": 0.78
+    "who": "ananya",
+    "text": "They told me to read the forecast and go home. I’ve got twenty-three messages from people who don’t have a home.",
+    "bank": 0,
+    "offset": 63936,
+    "size": 48672,
+    "secs": 8.112
+  },
+  {
+    "who": "ananya",
+    "text": "In ten seconds. You can leave the engine running.",
+    "bank": 0,
+    "offset": 112608,
+    "size": 23760,
+    "secs": 3.96
+  },
+  {
+    "who": "ananya",
+    "text": "If I play the company jingle backwards they cut my feed. So I wrote a warning in the drum breaks.",
+    "bank": 0,
+    "offset": 136368,
+    "size": 46224,
+    "secs": 7.704
+  },
+  {
+    "who": "ananya",
+    "text": "Let’s find out who’s listening.",
+    "bank": 0,
+    "offset": 182592,
+    "size": 13824,
+    "secs": 2.304
+  },
+  {
+    "who": "asha",
+    "text": "Bandra control calling relief bus twenty-seven. Meena, are you still there?",
+    "bank": 0,
+    "offset": 196416,
+    "size": 30528,
+    "secs": 5.088
+  },
+  {
+    "who": "asha",
+    "text": "Who is this? This channel is for drivers.",
+    "bank": 0,
+    "offset": 226944,
+    "size": 22896,
+    "secs": 3.816
+  },
+  {
+    "who": "asha",
+    "text": "Impossible. I have the arrival slip right here.",
+    "bank": 0,
+    "offset": 249840,
+    "size": 21024,
+    "secs": 3.504
+  },
+  {
+    "who": "asha",
+    "text": "Worli shelter. Twenty-three passengers. All safe. Signed at two fourteen.",
+    "bank": 0,
+    "offset": 270864,
+    "size": 26784,
+    "secs": 4.464
+  },
+  {
+    "who": "asha",
+    "text": "Take the spare radio. Follow the bus across the Sea Link. I’ll get the shelter open.",
+    "bank": 0,
+    "offset": 297648,
+    "size": 38592,
+    "secs": 6.432
+  },
+  {
+    "who": "asha",
+    "text": "Ek minute. Count the yellow coats again.",
+    "bank": 0,
+    "offset": 336240,
+    "size": 18720,
+    "secs": 3.12
+  },
+  {
+    "who": "asha",
+    "text": "That driver is my sister. Meena, can you hear me?",
+    "bank": 0,
+    "offset": 354960,
+    "size": 25632,
+    "secs": 4.272
+  },
+  {
+    "who": "asha",
+    "text": "Find Meher in Bandra. I’ll keep calling.",
+    "bank": 0,
+    "offset": 380592,
+    "size": 19152,
+    "secs": 3.192
+  },
+  {
+    "who": "asha",
+    "text": "A relief bus just signed in eight minutes before it arrived. Follow it across the Sea Link.",
+    "bank": 0,
+    "offset": 399744,
+    "size": 39600,
+    "secs": 6.6
+  },
+  {
+    "who": "asha",
+    "text": "Keep the towers ahead of you. Meet the shelter crew at Worli.",
+    "bank": 0,
+    "offset": 439344,
+    "size": 29520,
+    "secs": 4.92
+  },
+  {
+    "who": "asha",
+    "text": "I told the police Meena had taken the wrong turn. If I admit I sent her, I lose my badge.",
+    "bank": 0,
+    "offset": 468864,
+    "size": 46944,
+    "secs": 7.824
+  },
+  {
+    "who": "asha",
+    "text": "Get me to Andheri. I’ll make the call myself.",
+    "bank": 0,
+    "offset": 515808,
+    "size": 25776,
+    "secs": 4.296
+  },
+  {
+    "who": "asha",
+    "text": "That empty room has been drawing a hundred and twenty meal coupons a night.",
+    "bank": 0,
+    "offset": 541584,
+    "size": 34848,
+    "secs": 5.808
+  },
+  {
+    "who": "asha",
+    "text": "A private coach. Blue stripe on the tyres. Get Roxy to check the paint.",
+    "bank": 0,
+    "offset": 576432,
+    "size": 34704,
+    "secs": 5.784
+  },
+  {
+    "who": "asha",
+    "text": "If a gate can be opened twice with one badge, it can record two arrivals. I have one try left.",
+    "bank": 0,
+    "offset": 611136,
+    "size": 46944,
+    "secs": 7.824
+  },
+  {
+    "who": "asha",
+    "text": "Home is in the catchment. Hand me the torch.",
+    "bank": 0,
+    "offset": 658080,
+    "size": 23328,
+    "secs": 3.888
+  },
+  {
+    "who": "asha",
+    "text": "I have a voice on channel six. She’s asking what I put in her tiffin.",
+    "bank": 0,
+    "offset": 681408,
+    "size": 35424,
+    "secs": 5.904
+  },
+  {
+    "who": "asha",
+    "text": "No. We had a fight on Monday. I didn’t pack one.",
+    "bank": 0,
+    "offset": 716832,
+    "size": 28512,
+    "secs": 4.752
+  },
+  {
+    "who": "asha",
+    "text": "At low tide a blue pipe shows under the Haji Ali wall. It runs inland.",
+    "bank": 0,
+    "offset": 745344,
+    "size": 36000,
+    "secs": 6.0
+  },
+  {
+    "who": "asha",
+    "text": "Only from a pump room. We need its number.",
+    "bank": 0,
+    "offset": 781344,
+    "size": 22752,
+    "secs": 3.792
+  },
+  {
+    "who": "asha",
+    "text": "Listen. There’s a click every eight minutes.",
+    "bank": 0,
+    "offset": 804096,
+    "size": 19440,
+    "secs": 3.24
+  },
+  {
+    "who": "asha",
+    "text": "The gate closes when the pump starts. My badge tells it the yard is empty.",
+    "bank": 0,
+    "offset": 823536,
+    "size": 35424,
+    "secs": 5.904
+  },
+  {
+    "who": "asha",
+    "text": "I took the filming job to see my sister. Meena had stopped speaking to me after the first drill.",
+    "bank": 0,
+    "offset": 858960,
+    "size": 44064,
+    "secs": 7.344
+  },
+  {
+    "who": "asha",
+    "text": "I signed her on. Then I let them print my name on the second bus. I thought it was a camera trick.",
+    "bank": 0,
+    "offset": 903024,
+    "size": 50832,
+    "secs": 8.472
+  },
+  {
+    "who": "asha",
+    "text": "All twelve missing drivers have checked in. One is carrying a man with a blue pass.",
+    "bank": 0,
+    "offset": 953856,
+    "size": 40032,
+    "secs": 6.672
+  },
+  {
+    "who": "asha",
+    "text": "A seat is a seat. Get them home.",
+    "bank": 1,
+    "offset": 0,
+    "size": 21312,
+    "secs": 3.552
+  },
+  {
+    "who": "asha",
+    "text": "My sister’s hand is on the key. If she lets go, the gate drops back.",
+    "bank": 1,
+    "offset": 21312,
+    "size": 36432,
+    "secs": 6.072
+  },
+  {
+    "who": "asha",
+    "text": "Cut the second motor. I’ll take her place.",
+    "bank": 1,
+    "offset": 57744,
+    "size": 21312,
+    "secs": 3.552
+  },
+  {
+    "who": "asha",
+    "text": "Control to Basanti. You’re off duty. Where are you going?",
+    "bank": 1,
+    "offset": 79056,
+    "size": 26496,
+    "secs": 4.416
+  },
+  {
+    "who": "asha",
+    "text": "Then I’ll ride with you. Leave the radio on.",
+    "bank": 1,
+    "offset": 105552,
+    "size": 23328,
+    "secs": 3.888
+  },
+  {
+    "who": "bunty",
+    "text": "Three conductors left their tea here. Look at the rings on the counter. One of them came back.",
+    "bank": 1,
+    "offset": 128880,
+    "size": 47808,
+    "secs": 7.968
+  },
+  {
+    "who": "bunty",
+    "text": "Only if they still owe me money. The tall one paid with this depot token.",
+    "bank": 1,
+    "offset": 176688,
+    "size": 41328,
+    "secs": 6.888
+  },
+  {
+    "who": "bunty",
+    "text": "A man came in with a valve wheel in a flour sack. I gave him the keys to my delivery bike.",
+    "bank": 1,
+    "offset": 218016,
+    "size": 54000,
+    "secs": 9.0
+  },
+  {
+    "who": "bunty",
+    "text": "He asked for directions to my mother’s building. He was trying to warn her.",
+    "bank": 1,
+    "offset": 272016,
+    "size": 40032,
+    "secs": 6.672
+  },
+  {
+    "who": "damle",
+    "text": "Count it. Your father never counted what I gave him.",
+    "bank": 1,
+    "offset": 312048,
+    "size": 27648,
+    "secs": 4.608
+  },
+  {
+    "who": "damle",
+    "text": "Look at the sea wall when the tide goes out. Then tell me who paid for that road.",
+    "bank": 1,
+    "offset": 339696,
+    "size": 42048,
+    "secs": 7.008
+  },
+  {
+    "who": "damle",
+    "text": "When the trains stop, everyone wants a road. I made one. How much for the keys to your auto?",
+    "bank": 1,
+    "offset": 381744,
+    "size": 45504,
+    "secs": 7.584
+  },
+  {
+    "who": "damle",
+    "text": "Seven years ago your father drew my first diversion on the back of a fare card. I’d like to buy the original.",
+    "bank": 1,
+    "offset": 427248,
+    "size": 50256,
+    "secs": 8.376
+  },
+  {
+    "who": "damle",
+    "text": "Use the override once. After that it’s a piece of brass.",
+    "bank": 1,
+    "offset": 477504,
+    "size": 27216,
+    "secs": 4.536
+  },
+  {
+    "who": "damle",
+    "text": "I walked it for fifteen years.",
+    "bank": 1,
+    "offset": 504720,
+    "size": 15840,
+    "secs": 2.64
+  },
+  {
+    "who": "damle",
+    "text": "Keep your tape. Let’s see it turn a wheel.",
+    "bank": 1,
+    "offset": 520560,
+    "size": 22896,
+    "secs": 3.816
+  },
+  {
+    "who": "damle",
+    "text": "I used to drive that bus. I remember lifting a woman out through a window. I built one safe road. Would you have built none?",
+    "bank": 1,
+    "offset": 543456,
+    "size": 58752,
+    "secs": 9.792
+  },
+  {
+    "who": "damle",
+    "text": "Then take the pass. Choose who gets through when it’s your hand on the switch.",
+    "bank": 1,
+    "offset": 602208,
+    "size": 35280,
+    "secs": 5.88
+  },
+  {
+    "who": "damle",
+    "text": "Funny. I remember this bend going left.",
+    "bank": 1,
+    "offset": 637488,
+    "size": 18720,
+    "secs": 3.12
+  },
+  {
+    "who": "gauri",
+    "text": "My gym was the backup shelter. The only people who turned up had company ID and boxing gloves.",
+    "bank": 1,
+    "offset": 656208,
+    "size": 44352,
+    "secs": 7.392
+  },
+  {
+    "who": "gauri",
+    "text": "The door stays shut until you can keep your hands up. Three clean punches. Watch my shoulder.",
+    "bank": 1,
+    "offset": 700560,
+    "size": 40896,
+    "secs": 6.816
+  },
+  {
+    "who": "gauri",
+    "text": "My old coach is running private security for Damle. He thinks he can spot a coward from across a ring.",
+    "bank": 1,
+    "offset": 741456,
+    "size": 46080,
+    "secs": 7.68
+  },
+  {
+    "who": "gauri",
+    "text": "While I check his roster. You can walk away between bouts.",
+    "bank": 1,
+    "offset": 787536,
+    "size": 27648,
+    "secs": 4.608
+  },
+  {
+    "who": "gauri",
+    "text": "A uniform gets me through the gate. It won’t make the guards listen to me.",
+    "bank": 1,
+    "offset": 815184,
+    "size": 35568,
+    "secs": 5.928
+  },
+  {
+    "who": "gauri",
+    "text": "He listens to his students. Let me earn my corner back.",
+    "bank": 1,
+    "offset": 850752,
+    "size": 27072,
+    "secs": 4.512
+  },
+  {
+    "who": "gauri",
+    "text": "Damle’s people are at the docks. My coach is missing. I need your hands.",
+    "bank": 1,
+    "offset": 877824,
+    "size": 34416,
+    "secs": 5.736
+  },
+  {
+    "who": "gauri",
+    "text": "By the crane. Keep them away from the wheel.",
+    "bank": 1,
+    "offset": 912240,
+    "size": 23184,
+    "secs": 3.864
+  },
+  {
+    "who": "kiara",
+    "text": "I was paid to smile at a bus door. They said they’d add a crowd afterwards. Then I saw the news.",
+    "bank": 1,
+    "offset": 935424,
+    "size": 51552,
+    "secs": 8.592
+  },
+  {
+    "who": "kiara",
+    "text": "A hose on a sound stage. The rain was real for someone else.",
+    "bank": 2,
+    "offset": 0,
+    "size": 32112,
+    "secs": 5.352
+  },
+  {
+    "who": "kiara",
+    "text": "The extras in our advert know the fake driver. I’m holding a screening and I want the rain machine running.",
+    "bank": 2,
+    "offset": 32112,
+    "size": 46224,
+    "secs": 7.704
+  },
+  {
+    "who": "kiara",
+    "text": "They asked me to put their names first.",
+    "bank": 2,
+    "offset": 78336,
+    "size": 20592,
+    "secs": 3.432
+  },
+  {
+    "who": "kiara",
+    "text": "We need a reason for people to film the waterline. Stunt shoot, Marine Drive, everyone bring a phone.",
+    "bank": 2,
+    "offset": 98928,
+    "size": 46224,
+    "secs": 7.704
+  },
+  {
+    "who": "kiara",
+    "text": "One. The road will be underwater before we reload.",
+    "bank": 2,
+    "offset": 145152,
+    "size": 26208,
+    "secs": 4.368
+  },
+  {
+    "who": "kiara",
+    "text": "He won’t look into a camera. I know what that feels like.",
+    "bank": 2,
+    "offset": 171360,
+    "size": 32832,
+    "secs": 5.472
+  },
+  {
+    "who": "kiara",
+    "text": "We’ll make a radio picture. You find me a quiet room.",
+    "bank": 2,
+    "offset": 204192,
+    "size": 27216,
+    "secs": 4.536
+  },
+  {
+    "who": "meena",
+    "text": "Control? They’ve locked the gate. There’s water coming in under the seats.",
+    "bank": 2,
+    "offset": 231408,
+    "size": 32544,
+    "secs": 5.424
+  },
+  {
+    "who": "meena",
+    "text": "I locked the gate. I could see headlights below the ramp. If I opened it, both buses would go under.",
+    "bank": 2,
+    "offset": 263952,
+    "size": 48096,
+    "secs": 8.016
+  },
+  {
+    "who": "meena",
+    "text": "I was looking for the man who went under instead. His name is Yusuf.",
+    "bank": 2,
+    "offset": 312048,
+    "size": 33552,
+    "secs": 5.592
+  },
+  {
+    "who": "meena",
+    "text": "Eleven lights. I sent out twenty-three.",
+    "bank": 2,
+    "offset": 345600,
+    "size": 17136,
+    "secs": 2.856
+  },
+  {
+    "who": "meena",
+    "text": "Say that again.",
+    "bank": 2,
+    "offset": 362736,
+    "size": 9792,
+    "secs": 1.632
+  },
+  {
+    "who": "meena",
+    "text": "I just heard you twice. Switch off the radio.",
+    "bank": 2,
+    "offset": 372528,
+    "size": 23184,
+    "secs": 3.864
+  },
+  {
+    "who": "meena",
+    "text": "Take the front. If my headlights go out, don’t stop the line.",
+    "bank": 2,
+    "offset": 395712,
+    "size": 30384,
+    "secs": 5.064
+  },
+  {
+    "who": "meena",
+    "text": "If you stop, twenty-three people stop behind you. Count the lights instead.",
+    "bank": 2,
+    "offset": 426096,
+    "size": 30384,
+    "secs": 5.064
+  },
+  {
+    "who": "meena",
+    "text": "Eight minutes used to be enough to make an entire bus disappear. Let’s see how many we can bring home.",
+    "bank": 2,
+    "offset": 456480,
+    "size": 46080,
+    "secs": 7.68
+  },
+  {
+    "who": "meena",
+    "text": "Count them out loud, Veer.",
+    "bank": 2,
+    "offset": 502560,
+    "size": 14832,
+    "secs": 2.472
+  },
+  {
+    "who": "meena",
+    "text": "Look at the water. That paper cup. Which way is it going?",
+    "bank": 2,
+    "offset": 517392,
+    "size": 32688,
+    "secs": 5.448
+  },
+  {
+    "who": "meena",
+    "text": "Bas. Now you can tell my sister I’m here.",
+    "bank": 2,
+    "offset": 550080,
+    "size": 23760,
+    "secs": 3.96
+  },
+  {
+    "who": "meena",
+    "text": "Bandra station. Everybody out. Except you, meter saab.",
+    "bank": 2,
+    "offset": 573840,
+    "size": 23184,
+    "secs": 3.864
+  },
+  {
+    "who": "meena",
+    "text": "Keep it. Someone just paid for the next ten cups on air.",
+    "bank": 2,
+    "offset": 597024,
+    "size": 29952,
+    "secs": 4.992
+  },
+  {
+    "who": "meena",
+    "text": "Ask them yourself. There’s a queue round the corner.",
+    "bank": 2,
+    "offset": 626976,
+    "size": 23760,
+    "secs": 3.96
+  },
+  {
+    "who": "meena",
+    "text": "Give me the keys, Veer. Aaj main chalaungi. You sit in the back.",
+    "bank": 2,
+    "offset": 650736,
+    "size": 33120,
+    "secs": 5.52
+  },
+  {
+    "who": "meena",
+    "text": "Keep it. First vote of the cooperative. Tea is on the house.",
+    "bank": 2,
+    "offset": 683856,
+    "size": 30528,
+    "secs": 5.088
+  },
+  {
+    "who": "meher",
+    "text": "Give me your hand. Trace this row with your thumb.",
+    "bank": 2,
+    "offset": 714384,
+    "size": 30096,
+    "secs": 5.016
+  },
+  {
+    "who": "meher",
+    "text": "My brother took this route to school. Number thirty-two. They closed it before you were born.",
+    "bank": 2,
+    "offset": 744480,
+    "size": 38304,
+    "secs": 6.384
+  },
+  {
+    "who": "meher",
+    "text": "I stitched twenty-three yellow raincoats for that shift. Someone brought me a twenty-fourth.",
+    "bank": 2,
+    "offset": 782784,
+    "size": 31392,
+    "secs": 5.232
+  },
+  {
+    "who": "meher",
+    "text": "A woman with a split lip. She asked me to keep this part dry.",
+    "bank": 2,
+    "offset": 814176,
+    "size": 33696,
+    "secs": 5.616
+  },
+  {
+    "who": "meher",
+    "text": "So a headlight catches it in the dark. Try it.",
+    "bank": 2,
+    "offset": 847872,
+    "size": 24768,
+    "secs": 4.128
+  },
+  {
+    "who": "meher",
+    "text": "Haan. If it saves someone, I want them to know where to come for another.",
+    "bank": 2,
+    "offset": 872640,
+    "size": 39456,
+    "secs": 6.576
+  },
+  {
+    "who": "meher",
+    "text": "The yellow turns silver under a headlight. My brother says the holes spell “blue”.",
+    "bank": 2,
+    "offset": 912096,
+    "size": 33552,
+    "secs": 5.592
+  },
+  {
+    "who": "meher",
+    "text": "Or a blue route. Help me cut a jacket that lets a driver see the same thing.",
+    "bank": 2,
+    "offset": 945648,
+    "size": 39744,
+    "secs": 6.624
+  },
+  {
+    "who": "meher",
+    "text": "I’m taking the night workers’ uniform order. They asked if I’d put a company logo over my name.",
+    "bank": 3,
+    "offset": 0,
+    "size": 41472,
+    "secs": 6.912
+  },
+  {
+    "who": "meher",
+    "text": "I doubled the price and stitched the evacuation route into the lining.",
+    "bank": 3,
+    "offset": 41472,
+    "size": 28800,
+    "secs": 4.8
+  },
+  {
+    "who": "meher",
+    "text": "Open the back of your jacket. A street’s missing.",
+    "bank": 3,
+    "offset": 70272,
+    "size": 24768,
+    "secs": 4.128
+  },
+  {
+    "who": "meher",
+    "text": "Good. Now I know how to get a bus through there.",
+    "bank": 3,
+    "offset": 95040,
+    "size": 27216,
+    "secs": 4.536
+  },
+  {
+    "who": "meher",
+    "text": "Thirty drivers, thirty lengths of cloth. If a light goes out, hold the next strip until you feel it move.",
+    "bank": 3,
+    "offset": 122256,
+    "size": 47520,
+    "secs": 7.92
+  },
+  {
+    "who": "meher",
+    "text": "My last order for Sagar Transit. The invoice is going to be enormous.",
+    "bank": 3,
+    "offset": 169776,
+    "size": 31536,
+    "secs": 5.256
+  },
+  {
+    "who": "meher",
+    "text": "Braille. My brother reads it. Listen to the pattern.",
+    "bank": 3,
+    "offset": 201312,
+    "size": 23904,
+    "secs": 3.984
+  },
+  {
+    "who": "roxy",
+    "text": "The axle on the second bus has never carried a full load. I need a moving weight to calibrate my scales.",
+    "bank": 3,
+    "offset": 225216,
+    "size": 50544,
+    "secs": 8.424
+  },
+  {
+    "who": "roxy",
+    "text": "I can prove a bus was empty when the contractor billed us for twenty-three people. Take Basanti over both pads.",
+    "bank": 3,
+    "offset": 275760,
+    "size": 45936,
+    "secs": 7.656
+  },
+  {
+    "who": "roxy",
+    "text": "Somebody wired my load sensor to blow its fuse. I can build a second one with a nitrous regulator.",
+    "bank": 3,
+    "offset": 321696,
+    "size": 44208,
+    "secs": 7.368
+  },
+  {
+    "who": "roxy",
+    "text": "You get it when we’ve actually bolted it in. I don’t do imaginary horsepower.",
+    "bank": 3,
+    "offset": 365904,
+    "size": 33120,
+    "secs": 5.52
+  },
+  {
+    "who": "roxy",
+    "text": "Take Nitro. The tyres leave a chalk trace on treated tarmac. Bring me a sample before the next shower.",
+    "bank": 3,
+    "offset": 399024,
+    "size": 45504,
+    "secs": 7.584
+  },
+  {
+    "who": "roxy",
+    "text": "It washes off. We do another lap. You can keep the keys if it works.",
+    "bank": 3,
+    "offset": 444528,
+    "size": 36720,
+    "secs": 6.12
+  },
+  {
+    "who": "roxy",
+    "text": "There’s one slow local left. Race it south and get to the parcel desk before the bag goes back north.",
+    "bank": 3,
+    "offset": 481248,
+    "size": 45792,
+    "secs": 7.632
+  },
+  {
+    "who": "roxy",
+    "text": "Someone on it has orders to throw the bag out if they see us.",
+    "bank": 3,
+    "offset": 527040,
+    "size": 33120,
+    "secs": 5.52
+  },
+  {
+    "who": "roxy",
+    "text": "We have enough battery for one pump and a windshield wiper. Choose the pump.",
+    "bank": 3,
+    "offset": 560160,
+    "size": 33840,
+    "secs": 5.64
+  },
+  {
+    "who": "roxy",
+    "text": "Only when you can’t see my taillights.",
+    "bank": 3,
+    "offset": 594000,
+    "size": 18432,
+    "secs": 3.072
+  },
+  {
+    "who": "roxy",
+    "text": "The spare radio’s been transmitting even with the switch off. Someone’s heard every stop we picked.",
+    "bank": 3,
+    "offset": 612432,
+    "size": 38304,
+    "secs": 6.384
+  },
+  {
+    "who": "roxy",
+    "text": "Then let’s give them a very convincing wrong turn.",
+    "bank": 3,
+    "offset": 650736,
+    "size": 22752,
+    "secs": 3.792
+  },
+  {
+    "who": "sunita",
+    "text": "You can start the meter again now.",
+    "bank": 3,
+    "offset": 673488,
+    "size": 19872,
+    "secs": 3.312
+  },
+  {
+    "who": "sunita",
+    "text": "I know. I’m hiring you for tomorrow. I want a receipt.",
+    "bank": 3,
+    "offset": 693360,
+    "size": 28512,
+    "secs": 4.752
+  },
+  {
+    "who": "sunita",
+    "text": "Bunty said you know how to take a fare without putting the address on the radio.",
+    "bank": 3,
+    "offset": 721872,
+    "size": 36864,
+    "secs": 6.144
+  },
+  {
+    "who": "sunita",
+    "text": "My aunt is waiting at the market. My husband hit me again. I already have a bag there.",
+    "bank": 3,
+    "offset": 758736,
+    "size": 42912,
+    "secs": 7.152
+  },
+  {
+    "who": "sunita",
+    "text": "I used to do the books here. Look. Two dozen bus tickets, billed as dancers. The dressing room holds six.",
+    "bank": 3,
+    "offset": 801648,
+    "size": 49104,
+    "secs": 8.184
+  },
+  {
+    "who": "sunita",
+    "text": "I asked. He paid the same six women three times and somebody pocketed the fourth fee.",
+    "bank": 3,
+    "offset": 850752,
+    "size": 38160,
+    "secs": 6.36
+  },
+  {
+    "who": "sunita",
+    "text": "Why are you staring?",
+    "bank": 3,
+    "offset": 888912,
+    "size": 11808,
+    "secs": 1.968
+  },
+  {
+    "who": "sunita",
+    "text": "Seven years getting dancers off a stage. You learn.",
+    "bank": 3,
+    "offset": 900720,
+    "size": 23616,
+    "secs": 3.936
+  },
+  {
+    "who": "sunita",
+    "text": "Tanya wants me on the mic at the Monsoon Room. I told her a stage manager belongs in the wings.",
+    "bank": 3,
+    "offset": 924336,
+    "size": 46224,
+    "secs": 7.704
+  },
+  {
+    "who": "sunita",
+    "text": "Wine red, bare shoulders and a slit so I can run up the stairs. I said yes before I could talk myself out of it.",
+    "bank": 4,
+    "offset": 0,
+    "size": 57888,
+    "secs": 9.648
+  },
+  {
+    "who": "sunita",
+    "text": "My husband came for my wages. The staff kept him outside. But the sound desk is gone.",
+    "bank": 4,
+    "offset": 57888,
+    "size": 41040,
+    "secs": 6.84
+  },
+  {
+    "who": "sunita",
+    "text": "He sold it to pay off a loan. Roxy saw the serial number on a crate at the docks.",
+    "bank": 4,
+    "offset": 98928,
+    "size": 46368,
+    "secs": 7.728
+  },
+  {
+    "who": "sunita",
+    "text": "The tape would put the booker in court. It would also put six women’s real names on the radio.",
+    "bank": 4,
+    "offset": 145296,
+    "size": 44208,
+    "secs": 7.368
+  },
+  {
+    "who": "sunita",
+    "text": "Every word. They want the names kept off air. We can redact it, or file the original under seal.",
+    "bank": 4,
+    "offset": 189504,
+    "size": 46080,
+    "secs": 7.68
+  },
+  {
+    "who": "sunita",
+    "text": "The court sent a summons to the booking agent.",
+    "bank": 4,
+    "offset": 235584,
+    "size": 22464,
+    "secs": 3.744
+  },
+  {
+    "who": "sunita",
+    "text": "Good. I’ve only done the clean half of the set.",
+    "bank": 4,
+    "offset": 258048,
+    "size": 25488,
+    "secs": 4.248
+  },
+  {
+    "who": "sunita",
+    "text": "The phones didn’t stop ringing after the broadcast.",
+    "bank": 4,
+    "offset": 283536,
+    "size": 20448,
+    "secs": 3.408
+  },
+  {
+    "who": "sunita",
+    "text": "I filed for separation today. I thought I would cry on the train. I spent the entire ride writing jokes.",
+    "bank": 4,
+    "offset": 303984,
+    "size": 46944,
+    "secs": 7.824
+  },
+  {
+    "who": "sunita",
+    "text": "All of them. Come on. You’re taking the long way. I need a rehearsal.",
+    "bank": 4,
+    "offset": 350928,
+    "size": 35280,
+    "secs": 5.88
+  },
+  {
+    "who": "tanya",
+    "text": "My brother rented out Saffron as an emergency dormitory. We were still serving dessert.",
+    "bank": 4,
+    "offset": 386208,
+    "size": 38448,
+    "secs": 6.408
+  },
+  {
+    "who": "tanya",
+    "text": "Get the photographer out before his boss sees you. Then you can have it.",
+    "bank": 4,
+    "offset": 424656,
+    "size": 33408,
+    "secs": 5.568
+  },
+  {
+    "who": "tanya",
+    "text": "I found the ledger for our shelter beds. My signature is right there.",
+    "bank": 4,
+    "offset": 458064,
+    "size": 31536,
+    "secs": 5.256
+  },
+  {
+    "who": "tanya",
+    "text": "I signed a blank invoice to cover wages. I want the people whose names they added to hear me say that.",
+    "bank": 4,
+    "offset": 489600,
+    "size": 47664,
+    "secs": 7.944
+  },
+  {
+    "who": "tanya",
+    "text": "I’ve been asking people what their rooms cost. I should have asked how many could fit inside.",
+    "bank": 4,
+    "offset": 537264,
+    "size": 39600,
+    "secs": 6.6
+  },
+  {
+    "who": "tanya",
+    "text": "You tell me. There are more names than beds.",
+    "bank": 4,
+    "offset": 576864,
+    "size": 23184,
+    "secs": 3.864
   },
   {
     "who": "veer",
     "text": "Are we on air?",
-    "offset": 9648,
-    "size": 3456,
-    "secs": 1.09
+    "bank": 4,
+    "offset": 600048,
+    "size": 13968,
+    "secs": 2.328
+  },
+  {
+    "who": "veer",
+    "text": "Veer Salvi. Black and yellow auto. Your bus just went past me with its lights off.",
+    "bank": 4,
+    "offset": 614016,
+    "size": 38736,
+    "secs": 6.456
+  },
+  {
+    "who": "veer",
+    "text": "What does it say?",
+    "bank": 4,
+    "offset": 652752,
+    "size": 6912,
+    "secs": 1.152
+  },
+  {
+    "who": "veer",
+    "text": "Asha, it’s two oh six.",
+    "bank": 4,
+    "offset": 659664,
+    "size": 15120,
+    "secs": 2.52
+  },
+  {
+    "who": "veer",
+    "text": "And now?",
+    "bank": 4,
+    "offset": 674784,
+    "size": 4896,
+    "secs": 0.816
+  },
+  {
+    "who": "veer",
+    "text": "Twenty-two. The driver went back down the ramp.",
+    "bank": 4,
+    "offset": 679680,
+    "size": 23040,
+    "secs": 3.84
+  },
+  {
+    "who": "veer",
+    "text": "The radio’s here on the ground. There’s a name sewn into the strap. Rangrez.",
+    "bank": 4,
+    "offset": 702720,
+    "size": 34560,
+    "secs": 5.76
+  },
+  {
+    "who": "veer",
+    "text": "I’m carrying your spare radio. Tell me where to turn.",
+    "bank": 4,
+    "offset": 737280,
+    "size": 25344,
+    "secs": 4.224
+  },
+  {
+    "who": "veer",
+    "text": "Three dots. A gap. Two more.",
+    "bank": 4,
+    "offset": 762624,
+    "size": 17568,
+    "secs": 2.928
+  },
+  {
+    "who": "veer",
+    "text": "Then why is there fresh rain in the fold?",
+    "bank": 4,
+    "offset": 780192,
+    "size": 22176,
+    "secs": 3.696
+  },
+  {
+    "who": "veer",
+    "text": "The sleeve’s still warm. Who brought it?",
+    "bank": 4,
+    "offset": 802368,
+    "size": 19296,
+    "secs": 3.216
+  },
+  {
+    "who": "veer",
+    "text": "You keep every glass till they return?",
+    "bank": 4,
+    "offset": 821664,
+    "size": 18000,
+    "secs": 3.0
+  },
+  {
+    "who": "veer",
+    "text": "If you don’t, they stop looking for her.",
+    "bank": 4,
+    "offset": 839664,
+    "size": 20592,
+    "secs": 3.432
+  },
+  {
+    "who": "veer",
+    "text": "Will your regulars recognise them?",
+    "bank": 4,
+    "offset": 860256,
+    "size": 13968,
+    "secs": 2.328
+  },
+  {
+    "who": "veer",
+    "text": "That little bell? My father used to ring one like that before his last round.",
+    "bank": 4,
+    "offset": 874224,
+    "size": 35568,
+    "secs": 5.928
+  },
+  {
+    "who": "veer",
+    "text": "That looks like a row of tiny windows.",
+    "bank": 4,
+    "offset": 909792,
+    "size": 21888,
+    "secs": 3.648
+  },
+  {
+    "who": "veer",
+    "text": "You think it’s an address?",
+    "bank": 4,
+    "offset": 931680,
+    "size": 14112,
+    "secs": 2.352
   },
   {
     "who": "veer",
     "text": "What’s it for?",
-    "offset": 13104,
-    "size": 3168,
-    "secs": 1.01
+    "bank": 4,
+    "offset": 945792,
+    "size": 8496,
+    "secs": 1.416
+  },
+  {
+    "who": "veer",
+    "text": "Someone must be collecting them.",
+    "bank": 4,
+    "offset": 954288,
+    "size": 13392,
+    "secs": 2.232
+  },
+  {
+    "who": "veer",
+    "text": "You could hand the badge back and go home.",
+    "bank": 4,
+    "offset": 967680,
+    "size": 22032,
+    "secs": 3.672
+  },
+  {
+    "who": "veer",
+    "text": "You left the hem outside.",
+    "bank": 5,
+    "offset": 0,
+    "size": 13392,
+    "secs": 2.232
+  },
+  {
+    "who": "veer",
+    "text": "Meher Qureshi. You stitched your own name in there.",
+    "bank": 5,
+    "offset": 13392,
+    "size": 22896,
+    "secs": 3.816
+  },
+  {
+    "who": "veer",
+    "text": "A blue bus?",
+    "bank": 5,
+    "offset": 36288,
+    "size": 9360,
+    "secs": 1.56
+  },
+  {
+    "who": "veer",
+    "text": "I need the guest list.",
+    "bank": 5,
+    "offset": 45648,
+    "size": 13824,
+    "secs": 2.304
+  },
+  {
+    "who": "veer",
+    "text": "And the rest of the kit?",
+    "bank": 5,
+    "offset": 59472,
+    "size": 15984,
+    "secs": 2.664
+  },
+  {
+    "who": "veer",
+    "text": "I’ve seen the advert. You were standing in the rain.",
+    "bank": 5,
+    "offset": 75456,
+    "size": 24912,
+    "secs": 4.152
+  },
+  {
+    "who": "veer",
+    "text": "And if I lose?",
+    "bank": 5,
+    "offset": 100368,
+    "size": 11376,
+    "secs": 1.896
+  },
+  {
+    "who": "veer",
+    "text": "And you want him looking at me.",
+    "bank": 5,
+    "offset": 111744,
+    "size": 17712,
+    "secs": 2.952
+  },
+  {
+    "who": "veer",
+    "text": "It was off before you got in.",
+    "bank": 5,
+    "offset": 129456,
+    "size": 17856,
+    "secs": 2.976
+  },
+  {
+    "who": "veer",
+    "text": "I can switch it off. Where to?",
+    "bank": 5,
+    "offset": 147312,
+    "size": 19008,
+    "secs": 3.168
+  },
+  {
+    "who": "veer",
+    "text": "Could the manager have hired a second company?",
+    "bank": 5,
+    "offset": 166320,
+    "size": 20160,
+    "secs": 3.36
+  },
+  {
+    "who": "veer",
+    "text": "He drew it on the way to a hospital. His arrows go uphill. Yours come down.",
+    "bank": 5,
+    "offset": 186480,
+    "size": 38880,
+    "secs": 6.48
+  },
+  {
+    "who": "veer",
+    "text": "You could afford a whole fleet. Why mine?",
+    "bank": 5,
+    "offset": 225360,
+    "size": 20880,
+    "secs": 3.48
+  },
+  {
+    "who": "veer",
+    "text": "Is that some sort of code?",
+    "bank": 5,
+    "offset": 246240,
+    "size": 17856,
+    "secs": 2.976
+  },
+  {
+    "who": "veer",
+    "text": "Asha. Tell her you’ll bring it to the docks.",
+    "bank": 5,
+    "offset": 264096,
+    "size": 23184,
+    "secs": 3.864
+  },
+  {
+    "who": "veer",
+    "text": "Can you stop it?",
+    "bank": 5,
+    "offset": 287280,
+    "size": 11952,
+    "secs": 1.992
+  },
+  {
+    "who": "veer",
+    "text": "They’ve been looking for you for days.",
+    "bank": 5,
+    "offset": 299232,
+    "size": 18432,
+    "secs": 3.072
+  },
+  {
+    "who": "veer",
+    "text": "What did you say?",
+    "bank": 5,
+    "offset": 317664,
+    "size": 11952,
+    "secs": 1.992
+  },
+  {
+    "who": "veer",
+    "text": "You gave a stranger your bike?",
+    "bank": 5,
+    "offset": 329616,
+    "size": 16272,
+    "secs": 2.712
+  },
+  {
+    "who": "veer",
+    "text": "Why not take the train?",
+    "bank": 5,
+    "offset": 345888,
+    "size": 13536,
+    "secs": 2.256
+  },
+  {
+    "who": "veer",
+    "text": "Can they bear to watch it?",
+    "bank": 5,
+    "offset": 359424,
+    "size": 16128,
+    "secs": 2.688
+  },
+  {
+    "who": "veer",
+    "text": "You signed it?",
+    "bank": 5,
+    "offset": 375552,
+    "size": 9792,
+    "secs": 1.632
+  },
+  {
+    "who": "veer",
+    "text": "Same as the arrival slip.",
+    "bank": 5,
+    "offset": 385344,
+    "size": 14112,
+    "secs": 2.352
+  },
+  {
+    "who": "veer",
+    "text": "So the people on that bus were never supposed to arrive.",
+    "bank": 5,
+    "offset": 399456,
+    "size": 27072,
+    "secs": 4.512
+  },
+  {
+    "who": "veer",
+    "text": "You got her back on the route.",
+    "bank": 5,
+    "offset": 426528,
+    "size": 18144,
+    "secs": 3.024
+  },
+  {
+    "who": "veer",
+    "text": "I can get a beat to every auto in Mahim.",
+    "bank": 5,
+    "offset": 444672,
+    "size": 24624,
+    "secs": 4.104
+  },
+  {
+    "who": "veer",
+    "text": "Your old coach will.",
+    "bank": 5,
+    "offset": 469296,
+    "size": 11808,
+    "secs": 1.968
+  },
+  {
+    "who": "veer",
+    "text": "How many takes?",
+    "bank": 5,
+    "offset": 481104,
+    "size": 9792,
+    "secs": 1.632
+  },
+  {
+    "who": "veer",
+    "text": "Should I worry about the wiper?",
+    "bank": 5,
+    "offset": 490896,
+    "size": 16272,
+    "secs": 2.712
+  },
+  {
+    "who": "veer",
+    "text": "Who’s on the list?",
+    "bank": 5,
+    "offset": 507168,
+    "size": 12096,
+    "secs": 2.016
+  },
+  {
+    "who": "veer",
+    "text": "I caught it on a nail.",
+    "bank": 5,
+    "offset": 519264,
+    "size": 15696,
+    "secs": 2.616
+  },
+  {
+    "who": "veer",
+    "text": "I didn’t tell anyone which turn we were taking.",
+    "bank": 5,
+    "offset": 534960,
+    "size": 22464,
+    "secs": 3.744
+  },
+  {
+    "who": "veer",
+    "text": "I didn’t tell anyone.",
+    "bank": 5,
+    "offset": 557424,
+    "size": 12096,
+    "secs": 2.016
+  },
+  {
+    "who": "veer",
+    "text": "I’m not leaving you in there again.",
+    "bank": 5,
+    "offset": 569520,
+    "size": 18432,
+    "secs": 3.072
+  },
+  {
+    "who": "veer",
+    "text": "That radio was in my auto the whole time.",
+    "bank": 5,
+    "offset": 587952,
+    "size": 23904,
+    "secs": 3.984
+  },
+  {
+    "who": "veer",
+    "text": "What did you tell him?",
+    "bank": 5,
+    "offset": 611856,
+    "size": 13680,
+    "secs": 2.28
+  },
+  {
+    "who": "veer",
+    "text": "Then take the camera away.",
+    "bank": 5,
+    "offset": 625536,
+    "size": 13968,
+    "secs": 2.328
+  },
+  {
+    "who": "veer",
+    "text": "Tell me where.",
+    "bank": 5,
+    "offset": 639504,
+    "size": 9648,
+    "secs": 1.608
+  },
+  {
+    "who": "veer",
+    "text": "I didn’t know you could whistle like that.",
+    "bank": 5,
+    "offset": 649152,
+    "size": 20304,
+    "secs": 3.384
+  },
+  {
+    "who": "veer",
+    "text": "And what did you tell Meher?",
+    "bank": 5,
+    "offset": 669456,
+    "size": 15408,
+    "secs": 2.568
+  },
+  {
+    "who": "veer",
+    "text": "The one with the recorder on it?",
+    "bank": 5,
+    "offset": 684864,
+    "size": 18576,
+    "secs": 3.096
+  },
+  {
+    "who": "veer",
+    "text": "How much of it have they heard?",
+    "bank": 5,
+    "offset": 703440,
+    "size": 17856,
+    "secs": 2.976
+  },
+  {
+    "who": "veer",
+    "text": "They want you back out there.",
+    "bank": 5,
+    "offset": 721296,
+    "size": 15264,
+    "secs": 2.544
+  },
+  {
+    "who": "veer",
+    "text": "Do any of them involve a certain auto driver?",
+    "bank": 5,
+    "offset": 736560,
+    "size": 22464,
+    "secs": 3.744
+  },
+  {
+    "who": "veer",
+    "text": "You know the road back to the depot?",
+    "bank": 5,
+    "offset": 759024,
+    "size": 20304,
+    "secs": 3.384
+  },
+  {
+    "who": "veer",
+    "text": "Then walk it with the rest of us.",
+    "bank": 5,
+    "offset": 779328,
+    "size": 20592,
+    "secs": 3.432
+  },
+  {
+    "who": "veer",
+    "text": "You flooded the people who couldn’t buy a ticket.",
+    "bank": 5,
+    "offset": 799920,
+    "size": 22464,
+    "secs": 3.744
+  },
+  {
+    "who": "veer",
+    "text": "You’re stitching the whole street together.",
+    "bank": 5,
+    "offset": 822384,
+    "size": 16128,
+    "secs": 2.688
+  },
+  {
+    "who": "veer",
+    "text": "I’ll keep the radio open.",
+    "bank": 5,
+    "offset": 838512,
+    "size": 14112,
+    "secs": 2.352
+  },
+  {
+    "who": "veer",
+    "text": "The wheel’s stuck. Meena, let go of the key.",
+    "bank": 5,
+    "offset": 852624,
+    "size": 24192,
+    "secs": 4.032
+  },
+  {
+    "who": "veer",
+    "text": "Out. It’s going out.",
+    "bank": 5,
+    "offset": 876816,
+    "size": 12960,
+    "secs": 2.16
+  },
+  {
+    "who": "veer",
+    "text": "The needle’s moving the wrong way.",
+    "bank": 5,
+    "offset": 889776,
+    "size": 15840,
+    "secs": 2.64
+  },
+  {
+    "who": "veer",
+    "text": "I owe you for the tea. Let me find a rupee.",
+    "bank": 5,
+    "offset": 905616,
+    "size": 27216,
+    "secs": 4.536
+  },
+  {
+    "who": "veer",
+    "text": "How many people got home?",
+    "bank": 5,
+    "offset": 932832,
+    "size": 13968,
+    "secs": 2.328
+  },
+  {
+    "who": "veer",
+    "text": "Control, this is Basanti. Ready for the next call.",
+    "bank": 5,
+    "offset": 946800,
+    "size": 25776,
+    "secs": 4.296
+  },
+  {
+    "who": "veer",
+    "text": "Somebody has to pick up the people who worked through the rain.",
+    "bank": 5,
+    "offset": 972576,
+    "size": 14976,
+    "secs": 2.496
   }
 ]
