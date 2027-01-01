@@ -1,0 +1,76 @@
+1406 connected directed pairs
+Throttle distance 19.28559154946976
+Campaign 46 missions, 196163 metres in legs, 197501 rupees
+Outings { meher: 3, ananya: 3, gauri: 3, roxy: 3, tanya: 3, kiara: 3 } jobs 10 score 92400 level 14
+Race finish verified. Save slots verified.
+1 Eight minutes early · 819 m · LV 2
+2 A sleeve full of rain · 4704 m · LV 2
+3 Three cold glasses · 8342 m · LV 3
+4 The woman on channel six · 13168 m · LV 3
+5 Ringside shelter · 16865 m · LV 4
+6 Six seconds of silence · 22773 m · LV 4
+7 The test weight · 24918 m · LV 4
+8 The shelter with no beds · 29893 m · LV 5
+9 A coat that changes colour · 34455 m · LV 5
+10 Guest list for a flood · 39249 m · LV 5
+11 No bottle on credit · 46636 m · LV 5
+12 A face behind the glass · 50925 m · LV 6
+13 Chase the blue paint · 58757 m · LV 6
+14 The other corner · 60098 m · LV 6
+15 No return address · 63041 m · LV 6
+16 A duplicate in pink · 65090 m · LV 7
+17 The mayor of the dry lane · 70932 m · LV 7
+18 Below the tide mark · 77446 m · LV 7
+19 A launch without lights · 81903 m · LV 7
+20 Dozens in the dark · 91253 m · LV 7
+21 Second voice · 99365 m · LV 8
+22 Black-market brass · 106910 m · LV 8
+23 Platform zero · 110668 m · LV 8
+24 Unpaid extras · 118721 m · LV 8
+25 A debt in the family · 132567 m · LV 8
+26 The dispatcher’s confession · 141764 m · LV 8
+27 The siren rehearsal · 148753 m · LV 9
+28 Green room · 154263 m · LV 9
+29 The road test · 158319 m · LV 9
+30 One working pump · 167806 m · LV 9
+31 Beds for strangers · 174933 m · LV 9
+32 The torn route · 180747 m · LV 9
+33 The first convoy · 184845 m · LV 10
+34 A mouth under the seat · 189551 m · LV 10
+35 No reserved seats · 195146 m · LV 10
+36 No retakes · 201110 m · LV 10
+37 Night freight · 206298 m · LV 10
+38 A slit for the stairs · 212615 m · LV 10
+39 House lights · 221535 m · LV 11
+40 Permission to speak · 230459 m · LV 11
+41 The woman on the bill · 245503 m · LV 11
+42 Dry shoes · 248127 m · LV 11
+43 Hold the line · 255902 m · LV 11
+44 Eight minutes late · 259307 m · LV 11
+45 The red wheel · 265146 m · LV 11
+46 First bus out · 273429 m · LV 12
+Complete. Saved and reloaded 46 missions.
+{
+  choice: 0,
+  objectives: 155,
+  frames: 340674,
+  inspections: 13,
+  bouts: 9,
+  checks: 18,
+  escapes: 4,
+  lines: 194,
+  decisions: 9,
+  retries: 0,
+  score: 66900,
+  flags: [
+    'public',
+    'credit',
+    'decoy',
+    'guarantee',
+    'workers',
+    'nurses',
+    'redacted',
+    'manual',
+    'cooperative'
+  ]
+}

@@ -126,7 +126,7 @@ assert(g.heat && g.cool === 0 && start.r > 20)
 input.touch.gas = 1
 for (let i = 0; i < 460 && g.heat; i++) g.tick(1 / 30)
 input.reset()
-assert(!g.heat && g.s.score >= 250, 'Police zone')
+assert(!g.heat && g.s.score === 0, 'Police zone')
 g.begin(null, true)
 g.vehicle()
 assert(!g.inCar)

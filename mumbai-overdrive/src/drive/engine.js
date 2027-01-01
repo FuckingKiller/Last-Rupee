@@ -63,6 +63,8 @@ export function fresh() {
     cash: 1,
     score: 0,
     rep: 0,
+    hp: 100,
+    condition: {},
     day: 1,
     hour: 2.1,
     done: [],
@@ -109,6 +111,8 @@ export class Engine {
     this.zoom = 1
   }
   reset() {
+    this.savedFor = this.damageWait = 0
+    this.saveLabel = ''
     this.practice = false
     this.bus = null
     this.task = null
@@ -222,6 +226,11 @@ export class Engine {
     this.reset()
     const old = slot && load(slot)
     this.s = old?.s || fresh()
+    for (const state of [this.s, old?.checkpoint?.s]) {
+      if (!state) continue
+      state.hp ??= 100
+      state.condition ??= {}
+    }
     if (old && old.roads !== 2) {
       // A previous release used different junctions. Preserve progression
       // and move any orphaned positions onto a driveable street.
@@ -239,8 +248,17 @@ export class Engine {
       return
     }
     const p = old?.p || P.sea
-    this.carAt(p, old?.task?.loan ? 'sport' : old?.task?.auto ? 'rani' : this.s.car, P.span)
+    if(old?.task && !old.task.job && !old.task.date){
+      const updated=story.find(m=>m.id===old.task.id)
+      if(updated && updated.steps.length===old.task.steps.length) old.task=resolveLead(updated,this.s)
+    }
+    this.carAt(old?.parked || p, old?.task?.loan ? 'sport' : old?.task?.auto ? 'rani' : this.s.car, P.span)
     if (old?.p?.h != null) this.yaw = this.car.h = old.p.h
+    if (old?.parked) {
+      this.inCar=false
+      this.car.h=old.parked.h
+      this.man={...old.p,speed:0}
+    }
     if (old?.task) {
       this.task = old.task
       this.index = old.index
@@ -291,6 +309,8 @@ export class Engine {
       roads: 2,
       s: this.s,
       p: pos(this.p),
+      parked: !this.inCar && !this.fight ? pos(this.car) : null,
+      writtenAt: Date.now(),
       task: this.task,
       index: this.index,
       checkpoint: this.checkpoint,
@@ -305,6 +325,11 @@ export class Engine {
       shield: this.shield,
       label: this.task?.title || closest(this.p).name,
     })
+    if (ok) {
+      this.saveLabel=slot==='auto'?'Autosaved':'Slot '+slot+' saved'
+      this.savedFor=3.4
+      this.lastAuto=0
+    } else this.saveLabel=''
     if (!ok) this.msg('Storage is unavailable. Keep this tab open.')
     return ok
   }
@@ -318,9 +343,11 @@ export class Engine {
     )
       return this.msg('Finish your run and lose any wanted stars first.')
     this.pass(6)
+    this.s.hp=100
+    this.s.condition[this.car.id]=Math.min(100,this.condition+20)
     this.show('play')
     this.save('auto')
-    if (this.save(slot)) this.msg('Six hours later   ·   Saved to slot ' + slot)
+    if (this.save(slot)) this.msg('Rested • Full health • Slot ' + slot)
   }
   pass(hours) {
     this.s.hour += hours
@@ -522,15 +549,21 @@ export class Engine {
     if (t.job && t.id !== 'visit') s.gigs++
     s.rep += t.job ? 2 : t.date ? 3 : 5
     s.xp[t.who] = Math.min(100, (s.xp[t.who] || 0) + (t.date ? 23 : t.job ? 3 : 12))
-    const pts = t.job ? 500 : t.date ? 650 : this.s.dates.meher >= 3 ? 1400 : 1200
+    // Only completed work banks points. Respect opens leads, and protecting
+    // passengers or completing several legs increases the contract grade.
+    const loyalty = Math.min(5,Math.floor(s.rep / 30))
+    const safe = t.steps.some(st=>st.board) && this.condition>=85
+    const bonus = t.job ? 0 : (safe?150:0) + 50*loyalty + Math.max(0,t.steps.length-3)*75
+    const pts = (t.job ? 500 : t.date ? 650 : this.s.dates.meher >= 3 ? 1400 : 1200)+bonus
+    if(safe) s.rep++
     this.add(pts)
     this.clearRun()
     if (t.date || t.id === 'visit') this.companion = this.guest = t.who
     this.pass(0.55)
-    if (t.final) this.s.hour = 6.45
+    if (t.final) this.pass((6.45-this.s.hour+24)%24)
     this.save()
     sound.win()
-    this.result = { t, earned, pts }
+    this.result = { t, earned, pts, bonus, safe, gain: s.rep-(this.checkpoint?.s.rep??0) }
     const scene = aftermath(t, s)
     if (scene) this.conversation(scene, () => this.show('result'))
     else this.show('result')
@@ -730,17 +763,40 @@ export class Engine {
     this.arrest = 0
     this.cruise = false
   }
+  get condition() {
+    return this.s.condition?.[this.car?.id] ?? 100
+  }
+  damage(speed) {
+    if(this.multi || this.practice || this.damageWait>0 || speed<7) return
+    this.damageWait=1.15
+    const hit=Math.min(31,Math.round((speed-5)*.93))
+    this.s.condition[this.car.id]=Math.max(0,this.condition-hit)
+    if(speed>14) this.s.hp=Math.max(0,this.s.hp-Math.ceil((speed-14)*.47))
+    if(this.condition>0 && this.s.hp>0) return
+    if(this.task) return this.fail(!this.s.hp?'Veer was injured. Retry from the start of this run.':'Vehicle disabled. Retry from the original start or visit Roxy’s workshop.')
+    const injured=!this.s.hp
+    this.s.condition[this.car.id]=55
+    this.s.hp=Math.max(70,this.s.hp)
+    this.heat=this.pending=0
+    this.cops=[]
+    this.pass(2)
+    this.carAt(injured?P.home:P.garage,this.car.id,this.target)
+    this.repath()
+    this.save()
+    this.msg(injured?'Recovered at home · two hours later':'Free tow to Roxy’s · vehicle patched up')
+  }
   trick(n, label, crime = false) {
     if (this.multi || this.stun > 0) return
+    if (!crime && !this.step?.stunts) return
     this.stun = 0.55
-    this.combo = Math.min(5, this.combo + 1)
-    this.chain = 4
-    const factor = this.step?.stunts ? 1 : 0.22
-    const pts = Math.round(n * factor * (1 + 0.22 * (this.combo - 1)))
-    this.add(pts)
-    this.msg(label + '   +' + pts, 1.15)
-    sound.combo(this.combo)
-    if (this.step?.stunts) this.stunt += pts
+    if (this.step?.stunts) {
+      this.combo = Math.min(5, this.combo + 1)
+      this.chain = 4
+      const pts = Math.round(n * (1 + 0.22 * (this.combo - 1)))
+      this.msg(label+'   +'+pts+' reel',1.15)
+      sound.combo(this.combo)
+      this.stunt += pts
+    }
     if (crime) {
       this.pending += this.step?.stunts ? 0.12 : 0.22
       this.s.record += 0.06
@@ -752,6 +808,8 @@ export class Engine {
   }
   tick(dt) {
     this.time += dt
+    this.savedFor-=dt
+    this.damageWait-=dt
     this.toasting -= dt
     this.strike -= dt
     if (this.panel === 'test') {
@@ -811,7 +869,7 @@ export class Engine {
     input.pinch = 1
     const prev = pos(this.p)
     if (!wait) {
-      if (this.inCar) this.drive(dt)
+      if (this.inCar) { this.drive(dt); if (!this.playing)return }
       else {
         const v = input.move(),
           len = Math.hypot(v.x, v.y)
@@ -853,12 +911,14 @@ export class Engine {
       if (this.inCar && !this.cruise && gap(this.car, this.bus.car) < 9) {
         const impact = collideCars(this.car, this.bus.car)
         if (impact > 3 && this.stun <= 0) {
+          this.damage(impact)
           sound.crash(0.32)
           this.stun = 0.8
         }
       }
     }
     this.updateTraffic(dt)
+    if(!this.playing)return
     if (this.inCar && !this.cruise)
       constrainBody(
         c,
@@ -907,7 +967,7 @@ export class Engine {
       return
     }
     if (!this.multi) {
-      this.pass(dt / 160)
+      this.pass(dt / 45)
       if (this.lastAuto >= 35 && !this.heat && !this.task?.race) {
         this.save()
         this.lastAuto = 0
@@ -964,6 +1024,7 @@ export class Engine {
       impact = Math.max(impact, constrainBody(c, true, solids))
     }
     if (impact > 6) {
+      this.damage(impact)
       sound.crash(0.38)
       this.trick(35, 'Barrier slide', true)
     }
@@ -1066,6 +1127,7 @@ export class Engine {
           this.car.vz = before[1] + (this.car.vz - before[1]) * strength
           this.car.r *= 0.43
           sound.crash(Math.min(1, impact / 17))
+          if(speed>4) this.damage(impact*0.68)
           if (speed > 4) this.trick(115, 'Traffic hit', impact > 6)
         }
       }
@@ -1124,7 +1186,7 @@ export class Engine {
       this.save()
     }
     if (this.cool >= (this.s.dates.kiara >= 3 ? 4 : 6)) {
-      this.add(250 * this.heat)
+      // Surviving a pursuit is an objective, never an infinite XP source.
       this.cops = []
       this.heat = 0
       this.cool = 0

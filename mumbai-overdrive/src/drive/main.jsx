@@ -1119,6 +1119,14 @@ function Hud() {
             </>
           )}
         </div>
+        {!m && <div className="statusMeter">
+          <header><time>D{s.day} · {clock(s.hour)}</time><b>REP {s.rep}</b></header>
+          {[[s.hp,'Veer'],[g.condition,vehicleNames[g.car.id]]].map(([v,label],i)=>
+            <div key={i} className={'meter '+(v<30?'critical':i?'vehicle':'')}>
+              <span>{label}</span><progress aria-label={label+' health'} max="100" value={v}/><b>{Math.ceil(v)}</b>
+            </div>)}
+          {g.savedFor>0 && <small role="status">✓ {g.saveLabel}</small>}
+        </div>}
         <div className="quick">
           {g.touched && (
             <button aria-label="Camera" className="round" onClick={() => input.press('camera')}>
@@ -1858,7 +1866,8 @@ function Venue() {
               onClick={() => g.start(makeJob(id))}
             />
           ))}
-      {asset && !own && free && (
+      {k==='room' && !s.done.includes('encore') && <p className="lead">The sound desk opens for investment after The woman on the bill.</p>}
+      {asset && !own && free && (k!=='room'||s.done.includes('encore')) && (
         <Row
           icon={Home}
           label={'Buy ' + asset[0]}
@@ -1873,7 +1882,7 @@ function Venue() {
       {house && own && free && (
         <>
           <p className="lead">
-            Rest six hours and write to a manual slot. The autosave is separate. No story leads expire.
+            Rest six hours for full health and 20 vehicle condition. Choose a manual slot. The autosave is separate. No story leads expire.
           </p>
           {['1', '2', '3'].map((n) => (
             <Row
@@ -1891,6 +1900,9 @@ function Venue() {
       {k === 'garage' && free && (
         <>
           <h3 className="minor">Workshop</h3>
+          <Row icon={CarFront} label={'Repair '+vehicleNames[g.car.id]} detail={'Condition '+g.condition+'% · Full service'} disabled={g.condition>=100}
+            end={cash((100-g.condition)*6)}
+            onClick={()=>g.shop('Repairs complete',(100-g.condition)*6,()=>{s.condition[g.car.id]=100})}/>
           {['engine', 'tires', 'nitro'].map((v, i) => (
             <Row
               key={v}
@@ -2166,9 +2178,11 @@ function Panels() {
         <div className="rewards">
           <b>+{points(pts)} pts</b>
           <b>{cash(earned)}</b>
-          <b>Rep {g.s.rep}</b>
+          <b>+{g.result.gain} rep</b>
         </div>
-        {t.look && <p>{nameOf(t.look)} has a new style. Check in through Crew to continue her story.</p>}
+        {g.result.bonus>0 && <p>Includes {g.result.bonus} bonus points for {g.result.safe?'passenger safety, ':''}route length and reputation.</p>}
+        <p role="status" className="saveResult">{g.saveLabel ? '✓ '+g.saveLabel+' · '+clock(g.s.hour) : 'Save unavailable · Check browser storage'}</p>
+        {t.look && t.look!=='sunita' && <p>{nameOf(t.look)} has a new style. Check in through Crew to continue her story.</p>}
         <button className="primary" onClick={() => g.show('phone')}>
           <Smartphone />
           Open phone · {g.available.length || 'No active'} leads

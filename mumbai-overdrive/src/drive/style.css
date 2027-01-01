@@ -2715,3 +2715,33 @@ details p + p {
   font-size: 12px;
   margin-top: 5px;
 }
+
+/* Drive instruments stay in the cash column, clear of both thumbs. */
+.hud .statusMeter {
+  width:184px; margin-top:4px; padding:6px 9px; background:#0c151ef2; border-radius:6px;
+  font:700 14px/1.05 var(--display);color:#f7f4ec; font-variant-numeric:tabular-nums;
+  display:grid;gap:4px; pointer-events:none;align-self:flex-end
+}
+.statusMeter header,.meter {display:flex;align-items:center;justify-content:space-between;gap:5px}
+.statusMeter header b {color:#fed274}
+.meter span {width:40px}
+.meter b {min-width:18px;text-align:right}
+.meter progress {display:block; appearance:none; background:#435261; border:none; border-radius:3px; height:6px;flex:1;width:0;overflow:hidden;--tone:#76dfa1}
+.meter.vehicle progress {--tone:#6acaef}
+.meter.critical progress {--tone:#ff7252}
+.meter progress::-webkit-progress-bar{background:#435261}
+.meter progress::-webkit-progress-value{background:var(--tone)}
+.meter progress::-moz-progress-bar {background:var(--tone)}
+.statusMeter small,.saveResult {color:#90efbe;font-weight:700;letter-spacing:.025em}
+.hud.mobile .statusMeter{order:-1;margin-top:0;width:154px;font-size:13px}
+.hud.mobile .guest{top:calc(var(--top) + 164px)}
+@media(orientation:portrait){
+ .hud.mobile .statusMeter{width:98px;font-size:12px;padding:5px;gap:4px}
+ .hud.mobile .meter span{width:29px}
+ .hud.mobile .meter{gap:3px}
+ .hud.mobile .guest{top:calc(var(--top) + 228px)}
+}
+@media(max-height:460px) and (orientation:landscape) {
+ .hud.mobile .statusMeter{width:135px;font-size:12px;padding:4px 6px;gap:2px}
+ .hud.mobile .guest{right:auto;left:var(--left);top:calc(var(--top) + 152px)}
+}

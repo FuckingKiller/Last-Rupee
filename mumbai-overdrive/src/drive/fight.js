@@ -14,7 +14,7 @@ export function enterBout(g, step) {
     h,
     foe,
     id,
-    hp: 100,
+    hp: g.s.hp,
     enemy: 100,
     damage: 100 / step.n + 0.01,
     danger: Math.min(1, (step.n - 2) * 0.15 + g.lvl * 0.025),
@@ -125,7 +125,7 @@ export function spar(g, dt) {
         f.wait += 0.29
         sound.thud()
       } else {
-        f.hp = Math.max(0, f.hp - 13 - f.danger * 13)
+        f.hp = g.s.hp = Math.max(0, f.hp - 13 - f.danger * 13)
         f.hit = 0.22
         Object.assign(m, shift(m, m.h, -0.36))
         note('Hit taken')
