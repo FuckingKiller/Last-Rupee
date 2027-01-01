@@ -1,3 +1,4 @@
+import {deckRails,constrainBody,safeExit} from './roadside'
 import cast from './cast.json'
 import { Car, collideCars } from '../game/cars'
 import { input } from '../game/input'
@@ -672,7 +673,9 @@ export class Engine {
     if (this.inCar) {
       if (this.car.speed > 3) return this.msg('Brake before stepping out.')
       this.cruise = false
-      this.man = { ...shift(this.car, this.car.h, 0, -1.85), h: this.car.h, speed: 0 }
+      const outside=safeExit(this.car)
+      if(!outside)return this.msg('Park with a little room to step out.')
+      this.man={...outside,h:this.car.h,speed:0}
       this.car.put(this.car.x, this.car.z, this.car.h)
       this.inCar = false
     } else {
@@ -833,45 +836,24 @@ export class Engine {
     }
     const p = this.p
     this.road = road(p)
-    const maxD = this.road.e.w + (this.road.e.bridge ? -0.45 : this.inCar ? 3 : 7)
-    if (this.road.d > maxD && !this.cruise) {
-      const fixed = mix(this.road.pt, p, maxD / this.road.d)
-      Object.assign(p, fixed)
-      if (this.inCar) {
-        const dx = (p.x - this.road.pt.x) / maxD,
-          dz = (p.z - this.road.pt.z) / maxD
-        const impact = c.vx * dx + c.vz * dz
-        if (impact > 0) {
-          c.vx -= impact * dx * 1.17
-          c.vz -= impact * dz * 1.17
-          c.r *= 0.6
-        }
-        if (impact > 6) {
-          sound.crash(0.4)
-          this.trick(35, 'Barrier slide', true)
+    if(!this.cruise){
+      // At an exit the merged road can extend beyond either branch. Never
+      // pull the player sideways just because its nearest edge changed.
+      const maxD=this.road.e.w+(this.road.e.bridge?1.65:this.inCar?3.3:6)
+      if(this.road.d>maxD){
+        const normal=1/this.road.d
+        const x=(p.x-this.road.pt.x)*normal,z=(p.z-this.road.pt.z)*normal
+        p.x=this.road.pt.x+x*maxD;p.z=this.road.pt.z+z*maxD
+        if(this.inCar){
+          const away=Math.max(0,p.vx*x+p.vz*z)
+          p.vx-=away*x;p.vz-=away*z
         }
       }
-    }
-    // Street edges are driveable. Buildings and their recessed shops are solid.
-    if (!this.cruise) {
-      for (const b of nearby(p, 22, 'blocks')) {
-        const dx = p.x - b.x,
-          dz = p.z - b.z,
-          r = this.inCar ? 1.32 : 0.43
-        const sx = b.w / 2 + r - Math.abs(dx),
-          sz = b.d / 2 + r - Math.abs(dz)
-        if (sx <= 0 || sz <= 0) continue
-        if (sx < sz) {
-          p.x += Math.sign(dx || 1) * sx
-          if (this.inCar) c.vx *= -0.17
-        } else {
-          p.z += Math.sign(dz || 1) * sz
-          if (this.inCar) c.vz *= -0.17
-        }
-      }
+      if(!this.inCar)constrainBody(p,false,nearby(p,22,'blocks'))
     }
     this.s.distance += gap(prev, p)
     this.updateTraffic(dt)
+    if(this.inCar&&!this.cruise)constrainBody(c,true,nearby(c,26,'blocks').filter(b=>Math.abs(b.x-c.x)<b.w/2+5&&Math.abs(b.z-c.z)<b.d/2+5))
     if (this.heat) this.patrol(dt)
     if (!this.playing) return
     if ((this.tickGps <= 0 && !this.cruise) || this.gps !== this.target) this.repath()
@@ -955,7 +937,13 @@ export class Engine {
     c.str = v.str
     c.boost = v.boost && this.canBoost && this.boost > 0.035
     this.boost = clamp(this.boost + dt * (c.boost ? -0.29 : this.s.dates.roxy >= 3 ? 0.12 : 0.075), 0, 1)
-    for (let t = 0; t < dt; t += 1 / 90) c.step(Math.min(dt - t, 1 / 90))
+    const solids=nearby(c,32,'blocks').filter(b=>Math.abs(b.x-c.x)<b.w/2+10&&Math.abs(b.z-c.z)<b.d/2+10)
+    let impact=0
+    for (let t = 0; t < dt; t += 1 / 90){
+      c.step(Math.min(dt-t,1/90))
+      impact=Math.max(impact,constrainBody(c,true,solids))
+    }
+    if(impact>6){sound.crash(.38);this.trick(35,'Barrier slide',true)}
     if (this.step?.stunts) {
       for (const cone of this.cones)
         if (cone.on && gap(cone, c) < 2.6 && c.speed > 3) {
@@ -1036,6 +1024,7 @@ export class Engine {
         c.vx = Math.sin(forward) * t.pace
         c.vz = Math.cos(forward) * t.pace
       }
+      if(deckRails(c))constrainBody(c)
       c.spin += (dt * t.pace) / 0.3
       c.lights = 1
       const d = gap(c, p)

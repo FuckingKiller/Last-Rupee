@@ -1,38 +1,37 @@
+import {rails} from './roadside'
 import { nearby, edges, shift, seaLink, gap, road, mix, places as P } from './world'
 export const bridge = []
 const add = (a, b, ya, yb, w, c) => bridge.push({ a, b, ya, yb, w, c, mid: mix(a, b, 0.5) })
-for (const e of edges.filter((e) => e.bridge)) {
-  const k = e.w - 0.1
-  for (const side of [-1, 1]) {
-    const a = shift(e.a, e.h, -0.5, k * side),
-      b = shift(e.b, e.h, 0.5, k * side)
-    add(a, b, 0.27, 0.27, 0.55, '#b3aaa2')
-    add(a, b, 0.86, 0.86, 0.1, '#ded8c5')
-    add(a, b, 0.63, 0.63, 0.06, '#7e8182')
-    for (let i = 0; i < e.d; i += 4) {
-      const p = shift(a, e.h, i)
-      add(p, p, 0.29, 0.91, 0.11, '#4c5055')
-      if (i === 0) {
-        add(p, p, 0, 7, 0.115, '#3c4551')
-        const arm = shift(p, e.h, 0, -1.9 * side)
-        add(p, arm, 6.9, 7.45, 0.115, '#39464e')
-        add(arm, shift(arm, e.h, 0, -0.75 * side), 7.45, 7.45, 0.23, '#ffd793')
-      }
-    }
+for (const {a,b,d,h} of rails) {
+  add(a,b,.27,.27,.54,'#b3aaa2')
+  add(a,b,.86,.86,.10,'#ded8c5')
+  add(a,b,.63,.63,.06,'#7e8182')
+  for(let i=0;i<d;i+=4){
+    const p=shift(a,h,i)
+    add(p,p,.29,.91,.11,'#4c5055')
+  }
+  if(d>14){
+    const p=shift(a,h,d/2)
+    add(p,p,0,7,.115,'#3c4551')
+    const arm=mix(p,road(p).pt,.20)
+    add(p,arm,6.9,7.45,.115,'#39464e')
+    add(arm,mix(arm,road(p).pt,.09),7.45,7.45,.23,'#ffd793')
   }
 }
-for (const i of [1, 10, 16, 22]) {
-  const e = seaLink[i === 1 ? 0 : i - 1]
+// Only the long, straight, unobstructed section can have cable anchors.
+const towers=seaLink.filter(e=>e.mid.z > -469 && e.mid.z < -137 && e.bridge)
+for (const i of [2, Math.floor(towers.length*.5),towers.length-3]) {
+  const e=towers[i]
   if (!e) continue
   for (const side of [-1, 1]) {
-    const foot = shift(e.mid, e.h, 0, side * 10.1),
+    const foot = shift(e.mid, e.h, 0, side * 10.86),
       top = shift(e.mid, e.h, 0, side * 3)
     add(foot, top, -2, 42, 1.65, '#e4d0b8')
     add(shift(foot, e.h, 0, side * 0.53), shift(top, e.h, 0, side * 0.53), 0, 42, 0.24, '#b2917c')
     add(top, top, 42, 42.6, 0.38, '#f44b29')
     for (const d of [-1, 1])
       for (let k = 2; k <= 14; k++) {
-        const end = shift(foot, e.h, d * k * (i === 1 ? 1.5 : 4.8))
+        const end = shift(foot, e.h, d * k * 4.25)
         add(mix(foot, top, (25 + k * 1.17) / 42), end, 25 + k * 1.17, 0.54, 0.068, '#adb2b4')
       }
   }
@@ -55,7 +54,7 @@ export function camera(g) {
     }
   }
   const tilt = g.pitch
-  const h = (g.inCar ? 2.72 : 1.92) + d * Math.max(-0.14, tilt * 0.9)
+  const h = (g.inCar ? 2.88 : 1.94) + d * Math.max(-0.14, tilt * 0.9)
   const eye = shift(g.p, look, -d)
   return { eye, yaw: look, h, d, tilt, fov: 60 + Math.min(11, g.car.speed * 0.26) }
 }

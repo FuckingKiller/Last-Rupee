@@ -1,3 +1,4 @@
+import {surfaces} from './roadside'
 import { software } from './raster'
 import { setForHotel, direction } from './stage'
 import { streetscape } from './streetscape'
@@ -94,25 +95,40 @@ export function buildMumbai(scene) {
   const asphalt = chunks(),
     line = chunks(),
     wall = chunks()
-  for (const e of edges) {
-    const a = asphalt.at(e.mid),
-      g = line.at(e.mid),
-      h = e.h
-    ribbon(g, shift(e.a, h, -1.8), h, e.d + 3.6, e.w + (e.bridge ? 0.35 : 1.72), -0.055, '#b0aba0')
-    ribbon(a, shift(e.a, h, -2.3), h, e.d + 4.6, e.w, -0.015, '#b2b2b2')
-    const i = e.a.links.length > 2 ? 6 : 0,
-      stop = e.d - (e.b.links.length > 2 ? 6 : 0)
-    if (stop <= i) continue
-    for (const side of [-1, 1]) {
-      ribbon(g, shift(e.a, h, i), h, stop - i, 0.052, 0.008, '#ffc953', side * 0.13)
-      ribbon(g, shift(e.a, h, i), h, stop - i, 0.075, 0.008, '#eee4d6', side * (e.w - 0.51))
-      if (e.w > 6)
-        for (let j = i; j < stop; j += 8)
-          ribbon(g, shift(e.a, h, j), h, Math.min(3.8, stop - j), 0.069, 0.008, '#f0ede3', side * e.w * 0.5)
+  // Build a connected triangle surface with city-space UVs. No two roads
+  // share a patch of asphalt, including the multi-arm junctions at Worli.
+  const pavement=([points,ids],target,height,hex)=>{
+    const col=rgb(hex)
+    for(let i=0;i<ids.length;i+=3){
+      const [x,z]=points[ids[i]],g=target.at({x,z})
+      const idx=g.p.length/3
+      for(let j=0;j<3;j++){
+        const [u,v]=points[ids[i+j]]
+        g.p.push(u,height,v);g.c.push(...col);g.n.push(0,1,0)
+        g.u.push(u/7,v/7);g.f.push(0,0)
+      }
+      g.i.push(idx,idx+1,idx+2)
     }
-    if (i && stop > 9)
-      for (let j = 1 - e.w; j < e.w - 1; j += 1.4)
-        ribbon(g, shift(e.a, h, 6), h, 2.05, 0.34, 0.012, '#ded5c6', j)
+  }
+  pavement(surfaces.paving,asphalt,-.015,'#b2b2b2')
+  pavement(surfaces.walk,line,-.058,'#b0aba0')
+  for(const [x,z,u,v] of surfaces.marks){
+    const a={x,z},b={x:u,z:v}
+    ribbon(line.at(a),a,dir(a,b),gap(a,b)+.018,.075,.008,'#eee4d6')
+  }
+  for(const e of edges){
+    const g=line.at(e.mid),h=e.h
+    const [start,end]=surfaces.trims[e.id]
+    const stop=e.d-end
+    if(stop-start<1)continue
+    for(const side of [-1,1]){
+      ribbon(g,shift(e.a,h,start),h,stop-start,.052,.008,'#ffc953',side*.13)
+      if(e.w>6)for(let j=start+1;j<stop;j+=8)
+        ribbon(g,shift(e.a,h,j),h,Math.min(3.8,stop-j),.069,.008,'#f0ede3',side*e.w*.5)
+    }
+    if(start>0&&!e.bridge&&stop-start>9)
+      for(let j=1-e.w;j<e.w-1;j+=1.4)
+        ribbon(g,shift(e.a,h,start+.2),h,1.9,.34,.012,'#ded5c6',j)
   }
   const asphaltMat = groundMat(plainAsphalt(), 0.52, { side: T.DoubleSide })
   asphaltMat.userData.asphalt = true
@@ -470,12 +486,12 @@ export async function webGL(canvas, gl, game) {
         cast.delete(key)
       }
     let n = 0
-    for (let i = 1; i < g.path.length && n < 98; i++) {
-      const a = g.path[i - 1],
+    for (let i = 0; i < g.path.length && n < 98; i++) {
+      const a = i===0?p:g.path[i - 1],
         b = g.path[i],
         h = dir(a, b)
       if (gap(p, a) > 180) break
-      for (let j = 3; j < gap(a, b) && n < 98; j += 9)
+      for (let j = i===0 ? (gap(a,b)%9)+4 : 3; j < gap(a, b) && n < 98; j += 9)
         for (const side of [-1, 1]) {
           const q = shift(a, h, j, side * 0.68)
           o.position.set(q.x, 0.079, q.z)

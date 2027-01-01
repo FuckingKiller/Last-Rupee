@@ -1,0 +1,27 @@
+Connected paving, 6128 triangles, 258 barrier segments. All centrelines unobstructed.
+1332 connected directed pairs
+Throttle distance 19.28559154946976
+Campaign 24 missions, 70140 metres in legs, 88108 rupees
+Outings { meher: 3, ananya: 3, gauri: 3, roxy: 3, tanya: 3, kiara: 3 } jobs 10 score 47160 level 10
+Race finish verified. Save slots verified.
+Drove meter at LV 2 · 818 m cumulative
+Drove gear at LV 11 · 2323 m cumulative
+Drove pink at LV 11 · 4205 m cumulative
+Drove red at LV 11 · 7441 m cumulative
+Drove run at LV 11 · 11669 m cumulative
+72 legs · 115715 frames · 69114 m with steering, throttle and brake
+Escape circle, touch stick, running, jumping, enter and exit verified
+Taxi remained in the scene and regained its lane after impact
+renderer: 1.589s
+road [ 311, 9123 ] 17 ms
+line0 [ 20, 30483 ] 21 ms
+line2 [ 27, 38128 ] 23 ms
+line3 [ 24, 15851 ] 14 ms
+line4 [ 27, 35642 ] 19 ms
+line5 [ 25, 19094 ] 17 ms
+line7 [ 25, 18721 ] 15 ms
+line9 [ 63, 26790 ] 27 ms
+line10 [ 62, 21842 ] 20 ms
+street [ 79, 20597 ] 19 ms
+foot [ 95, 32044 ] 18 ms
+talk [ 62, 28762 ] 20 ms
