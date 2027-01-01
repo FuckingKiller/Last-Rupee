@@ -12,7 +12,7 @@ import { groundShadows } from './shadows'
 import { Car, CarPool } from '../game/cars'
 import { Human, LOOKS, starLook, veerLook } from '../game/humans'
 import { loadPeople } from '../game/people'
-import { shift, all, gap, dir, nearby, palette, edges, shore, buildings, trees, signs } from './world'
+import { shift, all, mix, gap, dir, nearby, palette, edges, shore, buildings, trees, signs } from './world'
 import { camera, bridge, businessSigns } from './scenery'
 import { settings } from './engine'
 
@@ -327,6 +327,9 @@ export async function webGL(canvas, gl, game) {
   marker.add(outline)
   marker.scale.set(0.86, 1.36, 0.86)
   city.add(lanes, cones, marker)
+  const mat=new T.Mesh(new T.RingGeometry(3.04,3.105,72),new T.MeshBasicMaterial({color:'#ffe591',side:T.DoubleSide}))
+  mat.rotation.x=-Math.PI/2
+  city.add(mat)
   let previousShotLocation=null
   const plate = label('BASANTI', '#ecab21', '#241912', 0.53)
   city.add(plate)
@@ -348,8 +351,15 @@ export async function webGL(canvas, gl, game) {
     const man = a.body
     man.root.position.set(p.x, y - (pose === 'sit' ? man.body.hip * man.root.scale.y : 0), p.z)
     man.root.rotation.y = h
+    man.root.rotation.x=0
+    const f=game.fight
+    if(f&&key==='fighter'){
+       if(f.swing>.46&&man.punching<0)man.punch(f.turn)
+       man.root.rotation.x=f.ending&&!f.enemy?-.78:f.stagger?-.13:f.wind?.12:0
+    }
+    if(f&&key==='me')man.root.rotation.x=f.hit?-.16:f.guard?.1:0
     man.root.visible = true
-    if (key === 'me' && game.strike > 0.28 && man.punching < 0) man.punch(Math.floor(game.time * 3))
+    if (key === 'me' && game.strike > 0.43 && man.punching < 0) man.punch(Math.floor(game.time * 3))
     const speaking =
       (key === 'talk' || key === 'scene-' + id) &&
       id === (game.panel === 'intro' ? game.shot?.who : game.dialog?.who)
@@ -363,7 +373,7 @@ export async function webGL(canvas, gl, game) {
       talking = g.panel === 'dialog'
     city.visible=true
     set.group.visible=intro
-    fill.intensity=intro?2.35:talking?1.9:0
+    fill.intensity=intro?2.35:talking||g.fight?1.9:0
     if(intro){
       if(!g.shot)return
       characters.clear()
@@ -377,7 +387,7 @@ export async function webGL(canvas, gl, game) {
         previousShotLocation=origin
       }
       pool.sync([set.auto,set.bus],1)
-      lanes.visible=plate.visible=cones.visible=ring.visible=rim.visible=marker.visible=false
+      mat.visible=lanes.visible=plate.visible=cones.visible=ring.visible=rim.visible=marker.visible=false
       fill.position.copy(cam.position);fill.position.y+=.35;fill.target.position.set(origin.x,1.5,origin.z)
       for(const [key,a] of cast)a.body.root.visible=characters.has(key)
       if(cpu)scene.userData.shadows=groundShadows(origin,[set.auto,set.bus],cast,false)
@@ -426,11 +436,26 @@ export async function webGL(canvas, gl, game) {
         g.inCar ? shift(c, c.h, 0.09) : p,
         g.inCar ? 0.68 : g.jumping > 0 ? Math.sin((g.jumping / 0.65) * Math.PI) * 0.66 : 0,
         p.h,
-        g.inCar ? 'sit' : g.jumping > 0 ? 'air' : 'move',
+        g.inCar ? 'sit' : g.jumping > 0 ? 'air' : g.fight||g.guarding ? 'guard':'move',
         g.inCar ? 0 : p.speed,
         dt,
       )
-    if (!talking && g.guest && !(g.panel === 'dialog' && g.dialog?.who === g.guest)) {
+    const f=g.fight
+    mat.visible=!!f&&!talking
+    if(f&&!talking){
+      mat.position.set(f.origin.x,.089,f.origin.z)
+      const center=mix(g.man,f.foe,.5)
+      const back=Math.max(3.45,(gap(g.man,f.foe)*.7+1.12)/Math.max(.35,cam.aspect))
+      const eye=shift(center,g.yaw,-back)
+      cam.position.set(eye.x,1.65+back*.17,eye.z)
+      cam.fov=54
+      cam.lookAt(center.x,.92,center.z)
+      cam.updateProjectionMatrix()
+      actor('fighter',f.id,f.foe,0,f.foe.h,'guard',0,dt)
+      fill.position.copy(cam.position)
+      fill.target.position.set(center.x,1.3,center.z)
+    }
+    if (!f && !talking && g.guest && !(g.panel === 'dialog' && g.dialog?.who === g.guest)) {
       const walking = g.board > 0.24 || !g.inCar,
         q = walking ? shift(p, p.h, -0.8, 1 + g.board * 1.05) : shift(c, c.h, -0.83, 0.19)
       if (walking || c.id === 'rani')
@@ -452,7 +477,7 @@ export async function webGL(canvas, gl, game) {
       const q=exchange(g,cam,actor,dt)
       fill.position.copy(cam.position);fill.position.y+=.35;fill.target.position.set(q.x,1.5,q.z)
       plate.visible=false
-      pool.sync([c],sky.night)
+      pool.sync([],sky.night)
     }
     const near = g.walkers.filter((w) => gap(w, p) < (cpu ? 25 : 55)).slice(0, talking ? 0 : cpu ? 2 : 6)
     near.forEach((w, i) =>
@@ -478,7 +503,7 @@ export async function webGL(canvas, gl, game) {
           lanes.setMatrixAt(n++, o.matrix)
         }
     }
-    lanes.visible = cones.visible = !talking
+    lanes.visible = cones.visible = !talking&&!f
     lanes.count = n
     lanes.instanceMatrix.needsUpdate = true
     n = 0
@@ -490,14 +515,14 @@ export async function webGL(canvas, gl, game) {
       }
     cones.count = n
     cones.instanceMatrix.needsUpdate = true
-    marker.visible = rim.visible = ring.visible = !!g.target && !talking
+    marker.visible = rim.visible = ring.visible = !!g.target && !talking&&!f
     if (g.target) {
       ring.position.set(g.target.x, 1.4, g.target.z)
       rim.position.set(g.target.x, 0.075, g.target.z)
       marker.position.set(g.target.x, 4.62 + Math.sin(g.time * 2.65) * 0.29, g.target.z)
       marker.rotation.y = g.time
     }
-    if (cpu) scene.userData.shadows = groundShadows(p, cars, cast, sky.night < 0.68)
+    if (cpu) scene.userData.shadows = groundShadows(p, talking?[]:cars, cast, sky.night < 0.68)
     return renderer.render(scene, cam)
   }
 

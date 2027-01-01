@@ -160,6 +160,14 @@ function simulate(m) {
     }
     if(s.walk && g.inCar)g.vehicle()
     g.interact()
+    if(g.fight){
+      for(let j=0; j<2200&&g.fight; j++){
+        input.touch.block=!!g.fight.wind
+        if(!input.touch.block&&j%9===0)input.press('punch')
+        g.tick(1/60)
+      }
+      assert(!g.fight&&g.panel!=='fail','3D fight '+m.id)
+    }
     if(s.walk&&!g.inCar)g.vehicle()
     if (g.panel === 'shop') {
       assert.equal(s.buy, 'clean')

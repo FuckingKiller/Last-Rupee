@@ -61,7 +61,7 @@ export function drawMap(canvas, game, full = false, opt = {}) {
     let [x, y] = xy(q)
     if (pin && !full) {
       const a = Math.atan2(y - h / 2, x - w / 2),
-        d = Math.min(w * 0.442, Math.hypot(y - h / 2, x - w / 2))
+        d = Math.min(Math.min(w,h) * 0.429, Math.hypot(y - h / 2, x - w / 2))
       x = w / 2 + Math.cos(a) * d
       y = h / 2 + Math.sin(a) * d
     }

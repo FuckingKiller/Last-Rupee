@@ -107,7 +107,7 @@ class Input {
     );
     const up = (e: PointerEvent) => {
       this.drag.delete(e.pointerId);
-      if (e.type === 'pointerup' && downAt && this.live && performance.now() - downAt[2] < 220 && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 6) void el.requestPointerLock?.()?.catch?.(() => undefined);
+      if (e.type === 'pointerup' && downAt && this.live && performance.now() - downAt[2] < 220 && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 6) this.press('punch');
       downAt = null;
     };
     el.addEventListener('pointerup', up);
@@ -184,8 +184,8 @@ class Input {
   drive() {
     const t = this.touch;
     return {
-      thr: clamp(+this.on('KeyW', 'ArrowUp') + Math.max(t.gas,t.brake?0:Math.max(0,(t.y-.08)/.92)) + this.btn(7), 0, 1),
-      brk: clamp(+this.on('KeyS', 'ArrowDown') + Math.max(t.brake,t.gas?0:Math.max(0,(-t.y-.13)/.87)) + this.btn(6), 0, 1),
+      thr: clamp(+this.on('KeyW', 'ArrowUp') + t.gas + this.btn(7), 0, 1),
+      brk: clamp(+this.on('KeyS', 'ArrowDown') + t.brake + this.btn(6), 0, 1),
       str: clamp(+this.on('KeyD', 'ArrowRight') - +this.on('KeyA', 'ArrowLeft') + t.x + this.axis(0), -1, 1),
       hand: this.on('Space') || t.hand || this.btn(0) > 0.5,
       boost: this.on('ShiftLeft', 'ShiftRight', 'KeyN') || t.boost || this.btn(5) > 0.5,

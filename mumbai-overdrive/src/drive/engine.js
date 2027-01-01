@@ -1,3 +1,4 @@
+import {enterBout,throwPunch,spar} from './fight'
 import {deckRails,constrainBody,safeExit} from './roadside'
 import {resolveLead} from './night'
 import { Car, collideCars } from '../game/cars'
@@ -111,6 +112,7 @@ export class Engine {
     this.task = null
     this.pin = null
     this.dialog = null
+    this.fight=null
     this.challenge = null
     this.traffic = []
     this.cops = []
@@ -175,7 +177,7 @@ export class Engine {
     return gap(n, this.p) < 14 ? n : null
   }
   get here() {
-    return this.target && gap(this.p, this.target) < (this.task?.race || this.multi ? 18 : 14)
+    return this.target && gap(this.p, this.target) < (this.task?.race || this.multi ? 18 : !this.inCar && this.step?.walk ? 17 : 14)
   }
   get touched() {
     return settings.touch === 'on' || (settings.touch === 'auto' && this.touch)
@@ -416,6 +418,7 @@ export class Engine {
     const st = this.step
     this.pin = null
     this.repath()
+    this.fight=null
     this.challenge = null
     this.traffic = this.traffic.filter((t) => !t.rival)
     this.timer =
@@ -520,6 +523,7 @@ export class Engine {
     this.guest = null
     this.companion = null
     this.board = 0
+    this.fight=null
     this.challenge = null
     this.traffic = this.traffic.filter((t) => !t.rival)
     this.stunt = 0
@@ -557,7 +561,7 @@ export class Engine {
     this.show('fail')
   }
   interact() {
-    if (this.board || this.multi) return
+    if (this.fight || this.board || this.multi) return
     if (this.pin && this.here) {
       if (this.selected && this.pin?.id === this.selected.from) return this.start(this.selected)
       const custom = !this.pin.id
@@ -574,6 +578,7 @@ export class Engine {
         return this.msg('Get back in Basanti first.')
       if (st.buy && !this.s.closet.includes(st.buy)) return this.show('shop')
       if (st.choices) return this.show('decision')
+      if(st.test==='Box')return enterBout(this,st)
       if (st.test) {
         this.challenge = {
           side: Math.random() < 0.5 ? 1 : -1,
@@ -599,7 +604,7 @@ export class Engine {
     this.show('phone')
   }
   get twoHands() {
-    return this.challenge?.kind === 'Box' || this.challenge?.kind === 'Beat'
+    return this.challenge?.kind === 'Beat'
   }
   strikeNow(side) {
     const c = this.challenge
@@ -633,6 +638,7 @@ export class Engine {
     return (this.s.dates.gauri >= 3 ? 0.212 : 0.183) - Math.min(this.lvl - 1, 9) * 0.007
   }
   vehicle() {
+    if(this.fight)return
     if ((this.multi && !this.multi.roam) || this.board || this.task?.race) return
     if (this.inCar) {
       if (this.car.speed > 3) return this.msg('Brake before stepping out.')
@@ -736,6 +742,7 @@ export class Engine {
     if (!this.playing) return
     input.poll(dt)
     for (const a of input.drain()) {
+      if(this.fight&&!['pause','jump','punch'].includes(a))continue
       if (a === 'interact') this.interact()
       else if (a === 'vehicle') this.vehicle()
       else if (
@@ -756,11 +763,12 @@ export class Engine {
         this.jumping = 0.65
         sound.jump()
       } else if (a === 'punch' && !this.inCar) {
-        this.strike = 0.4
-        sound.swish()
+        throwPunch(this)
       }
       if (!this.playing) return
     }
+    this.guarding=!this.inCar&&input.block()
+    if(this.fight)return spar(this,dt)
     this.stun -= dt
     if (!this.heat) this.pending = Math.max(0, this.pending - dt * 0.016)
     this.jumping -= dt
@@ -965,10 +973,11 @@ export class Engine {
       }
       t.t += (dt * t.pace) / gap(t.a, t.b)
       if (t.t >= 1) {
-        t.t = 0
+        const extra=(t.t-1)*gap(t.a,t.b)
         const next = nextStreet(t.a, t.b, c.h)
         t.a = t.b
         t.b = next
+        t.t=extra/gap(t.a,t.b)
       }
       const forward = dir(t.a, t.b)
       c.h = dampAngle(c.h, forward, 10, dt)

@@ -84,12 +84,13 @@ export function road(p) {
 }
 // A* on the same connected street graph used by traffic, maps and navigation.
 export function route(p, q) {
-  const a = nearest(p),
-    b = nearest(q),
-    open = new Set([a]),
-    prev = new Map(),
-    cost = new Map([[a, 0]]),
-    f = new Map([[a, gap(a, b)]])
+  const {e}=road(p),b=nearest(q),a=nearest(p)
+  const open=new Set(gap(a,p)<.1?[a]:[e.a,e.b])
+  const prev=new Map(),cost=new Map(),f=new Map()
+  for(const n of open){
+    cost.set(n,gap(n,p))
+    f.set(n,gap(n,p)+gap(n,b))
+  }
   while (open.size) {
     let head,
       score = Infinity
@@ -117,14 +118,6 @@ export function route(p, q) {
     out.push(n)
   }
   out.reverse()
-  if (out.length > 1) {
-    const e = road(p).e
-    if (
-      ((e.a === out[0] && e.b === out[1]) || (e.b === out[0] && e.a === out[1])) &&
-      gap(out[1], p) < gap(out[0], out[1])
-    )
-      out.shift()
-  }
   return out
 }
 export const lengthOf = (a) => a.reduce((v, n, i) => (i ? v + gap(a[i - 1], n) : 0), 0)

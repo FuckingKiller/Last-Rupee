@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 globalThis.document = { createElement: () => createCanvas(128, 128), exitPointerLock() {} }
 globalThis.localStorage = { getItem: () => null, setItem() {} }
 globalThis.Image = Image
-const { webGL, Engine, places: P, scenes, input } = await import('../.playtest/render.mjs')
+const { webGL, Engine, places: P, shots, input } = await import('../.playtest/render.mjs')
 let seed = 423
 Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 const g = new Engine()
@@ -17,10 +17,12 @@ const fps = 24,
   rate = 24000,
   samples = rate / fps
 const bin = await readFile('src/assets/drive/dialogue.bin')
-const takes = [2, 3, 5, 7, 9, 10].map((i) => {
-  const line = scenes.intro[i]
+const records=JSON.parse(await readFile('src/drive/cast.json','utf8'))
+const takes = shots.map(shot => {
+  const line = {...shot,...records.find(r=>r.who===shot.who&&r.text===shot.text),secs:shot.secs}
   const n = Math.ceil((line.secs + 0.56) * fps)
   const pcm = Buffer.alloc(n * samples * 2)
+  if(!line.size)return {line,n,pcm}
   const clip = spawnSync(
     'ffmpeg',
     ['-loglevel', 'error', '-i', 'pipe:0', '-f', 's16le', '-ar', String(rate), '-ac', '1', '-'],
@@ -149,14 +151,14 @@ for (let i = 0; i < fps * 5; i++) {
     input.idleLook = 0
     g.yaw = h - 1.65 * Math.cos((i / (fps * 1.6)) * Math.PI * 0.5)
   }
-  if (i > fps * 0.55) input.touch.y = 1
+  if (i > fps * 0.55) input.touch.gas = 1
   g.tick(dt)
   await frame('BANDRA     /     BASANTI')
 }
 console.log('Bandra', g.car.speed)
 input.reset()
 g.begin()
-input.touch.y = 1
+input.touch.gas = 1
 for (let i = 0; i < fps * 6; i++) {
   g.tick(dt)
   await frame('BANDRA–WORLI SEA LINK     /     THE LAST FARE')

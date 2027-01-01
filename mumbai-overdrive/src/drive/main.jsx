@@ -1,3 +1,4 @@
+import {TouchControls} from './Touch'
 import React, { useState, useRef, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -386,12 +387,13 @@ function Controls() {
     ['WASD / Arrows', 'Walk or drive. On touch, use the left stick and pedals.'],
     [
       'Mouse / Swipe',
-      'Look around. Click the street once to lock the mouse. C resets the view and changes zoom.',
+      'Look around. Click to punch on foot. C resets the view and changes zoom.',
     ],
     [
       'E / Enter',
-      'Interact, speak or time a challenge. Use A or D for boxing and music. Tap the gold action on touch.',
+      'Interact, speak or time a challenge. Use A or D for rhythm. Tap the gold action on touch.',
     ],
+    ['J or X / K', 'Punch in reach. Hold K to guard. Punch after blocking for a counter.'],
     ['F', 'Enter or exit a stopped vehicle. Use your phone to call it back.'],
     ['M', 'Open the city map. Tap a marker or select a destination to follow the gold route.'],
     ['Q / Tab', 'Phone with missions, jobs, the crew and your log.'],
@@ -912,7 +914,7 @@ function App() {
         {!g.view ? (
           <div className="loading">Loading 3D city…</div>
         ) : a === 'play' ? (
-          <Hud />
+          g.fight?<Brawl/>:<Hud />
         ) : a === 'podium' ? (
           <Podium />
         ) : (
@@ -924,100 +926,26 @@ function App() {
   )
 }
 createRoot(document.getElementById('root')).render(<App />)
-function Touch() {
-  const drag = useRef(null),
-    stick = useRef(null)
-  const hold = (k, v) => (e) => {
-    e.preventDefault()
-    if (v) e.currentTarget.setPointerCapture(e.pointerId)
-    input.touch[k] = ['x', 'gas', 'brake'].includes(k) ? Number(v) : !!v
-  }
-  const press = (k, v = 1) => ({
-    onPointerDown: hold(k, v),
-    onPointerUp: hold(k, 0),
-    onLostPointerCapture: hold(k, 0),
-    onPointerCancel: hold(k, 0),
-  })
-  const move = (e) => {
-    if (drag.current !== e.pointerId) return
-    const r = e.currentTarget.getBoundingClientRect(),
-      dx = ((e.clientX - r.left) / r.width) * 2 - 1,
-      dy = ((e.clientY - r.top) / r.height) * 2 - 1
-    const d = Math.max(1, Math.hypot(dx, dy))
-    const raw = dx / d
-    input.touch.x = g.inCar ? (Math.abs(raw) < 0.07 ? 0 : Math.sign(raw) * Math.pow(Math.abs(raw), 1.28)) : raw
-    input.touch.y = -dy / d
-    stick.current.style.transform = 'translate(' + (dx / d) * 72 + '%,' + (dy / d) * 72 + '%)'
-  }
-  const stop = () => {
-    drag.current = null
-    input.touch.x = input.touch.y = 0
-    if (stick.current) stick.current.style.transform = ''
-  }
-  return (
-    <>
-      <div className="touch steering">
-        <div
-          className="stick"
-          aria-label={g.inCar ? 'Drive joystick' : 'Walk joystick'}
-          onPointerDown={(e) => {
-            drag.current = e.pointerId
-            e.currentTarget.setPointerCapture(e.pointerId)
-            move(e)
-          }}
-          onPointerMove={move}
-          onPointerUp={stop}
-          onLostPointerCapture={stop}
-          onPointerCancel={stop}
-        >
-          <i ref={stick} />
-        </div>
-      </div>
-      <div className="touch pedals">
-        {g.inCar ? (
-          <>
-            <div className="smalls">
-              {g.canBoost && <button {...press('boost')}>NOS</button>}
-              <button {...press('hand')}>Drift</button>
-              {g.multi && !g.multi.roam ? (
-                <button onClick={() => g.resetGate()}>Reset</button>
-              ) : (
-                !g.task?.race && (
-                  <button aria-label="Step out" onClick={() => g.vehicle()}>
-                    <Footprints />
-                  </button>
-                )
-              )}
-            </div>
-            <button aria-label="Brake or reverse" {...press('brake')}>
-              <ChevronsDown />
-            </button>
-            <button className="gas" aria-label="Accelerate" {...press('gas')}>
-              <ChevronsUp />
-            </button>
-          </>
-        ) : (
-          <>
-            <div className="smalls">
-              <button aria-label="Recenter camera" onClick={() => input.press('camera')}>
-                <Camera />
-              </button>
-              <button onClick={() => input.press('punch')}>Hit</button>
-              <button {...press('run')}>Run</button>
-            </div>
-            <button onClick={() => input.press('jump')}>Jump</button>
-            <button
-              className="gas"
-              aria-label="Return to vehicle"
-              onClick={() => (gap(g.p, g.car) > 5 ? g.call() : g.vehicle())}
-            >
-              {gap(g.p, g.car) > 5 ? 'Call' : <CarFront />}
-            </button>
-          </>
-        )}
-      </div>
-    </>
-  )
+function Touch(){
+ const race=g.multi&&!g.multi.roam,far=!g.inCar&&gap(g.p,g.car)>5
+ return <>
+  <TouchControls inCar={g.inCar} kit={g.canBoost?1:0} nitro={g.boost}/>
+  {!g.fight&&!g.task?.race&&!g.board&&<button className="doorButton" aria-label={race?'Reset at gate':g.inCar?'Step out':far?'Call vehicle':'Enter vehicle'} onClick={()=>race?g.resetGate():far?g.call():g.vehicle()}>
+  {race?<RotateCcw size={20}/>:g.inCar?<Footprints size={20}/>:<CarFront size={20}/>}
+  <span>{race?'Reset':g.inCar?'Exit':far?'Call':'Drive'}</span>
+  </button>}
+ </>
+}
+function Brawl(){
+ const f=g.fight
+ const message=f.ending?f.hp?'Bout won':'Down':f.wind?'Block now':f.linger?f.feedback:f.guard?'Guard up':g.touched?'Close in · tap Punch':'Move with WASD  ·  J punches  ·  Hold K to guard'
+ const bar=(name,v)=><div><b>{name}</b><span><i style={{width:v+'%'}}/></span></div>
+ return <div className={'hud sparring '+(g.touched?'mobile':'')}>
+  <div className="fighters">{bar('Veer',f.hp)}{bar(f.id==='gauri'?'Gauri':g.step.p==='gym'?'Akhara':'Collector',f.enemy)}</div>
+  <button className="round pauseFight" aria-label="Pause" onClick={()=>g.show('pause')}><Pause size={18}/></button>
+  <b className={'fHint '+(f.wind?'warning':'')}>{message}</b>
+  {g.touched&&<Touch/>}
+ </div>
 }
 function turnCue(path, p) {
   let d = 0,
@@ -1093,7 +1021,7 @@ function Hud() {
   const tip =
     g.introTip > 0 &&
     (g.touched
-      ? 'Push stick up to drive, down to brake. Swipe to look.'
+      ? 'Steer left. Hold GO to drive. Swipe to look.'
       : 'WASD to drive   ·   Follow the gold line   ·   V for cruise')
   return (
     <div className={'hud ' + (g.touched ? 'mobile' : '')}>
@@ -1135,15 +1063,17 @@ function Hud() {
           )}
         </div>
         <div className="quick">
+          {g.touched&&<button aria-label="Camera" className="round" onClick={()=>input.press('camera')}><Camera size={19}/></button>}
+          {g.touched&&!m&&<button aria-label="Radio" className="round" onClick={()=>input.press('radio')}>{settings.music?<Radio size={19}/>:<VolumeX size={19}/>}</button>}
           {m?.roam && (
             <button className="phonebtn" onClick={() => g.show('map')}>
               <Users size={19} /> Crew
             </button>
           )}
           {!m && (
-            <button className="phonebtn" onClick={() => g.show('phone')}>
+            <button className="phonebtn" aria-label="Phone" onClick={() => g.show('phone')}>
               <Smartphone size={20} />
-              Phone {!g.touched && <kbd>Q</kbd>}
+              {g.touched?<small>Phone</small>:<>Phone <kbd>Q</kbd></>}
             </button>
           )}
           <button className="round" aria-label="Pause" onClick={() => g.show('pause')}>
@@ -1163,7 +1093,7 @@ function Hud() {
       )}
       <div className="corner">
         <button aria-label="Open city map" className="mini" onClick={() => g.show('map')}>
-          <canvas width="334" height="334" ref={mm} />
+          <canvas width="334" height={g.touched?263:334} ref={mm} />
           <span>
             <Map size={15} />
             {!g.touched && ' M'}
@@ -1692,7 +1622,7 @@ function Outfit() {
       <p className="lead">
         Meher checks the fit.{' '}
         {needed
-          ? 'Choose the white shirt to find the pocket in Baba’s coat.'
+          ? 'Try the white shirt while I unpick the ticket from the cuff.'
           : 'Your purchases stay in your wardrobe.'}
       </p>
       {Object.entries({
@@ -2013,7 +1943,7 @@ function Panels() {
     )
   if (a === 'dialog')
     return (
-      <div className="dialogue film" onClick={()=>g.next()}>
+      <div className="dialogue film">
         <div className="location">{d.caption}</div>
         <button className="skip" onClick={e=>{e.stopPropagation();g.skipScene()}}>Skip scene</button>
         <div className="speak" key={d.sequence}>
@@ -2031,7 +1961,7 @@ function Panels() {
     )
   if (a === 'test')
     return (
-      <Sheet title={c.kind === 'Box' ? 'Akhara bout' : c.kind} kicker={t.title}>
+      <Sheet title={c.kind} kicker={t.title}>
         <p className="lead">{g.step.t}</p>
         {t.id === 'make' && (
           <p className="lyric">
@@ -2060,9 +1990,7 @@ function Panels() {
           <b style={{ left: c.needle * 100 + '%' }} />
         </div>
         <p>
-          {c.kind === 'Box'
-            ? 'Counter from the highlighted side in the gold zone.'
-            : c.kind === 'Beat'
+          {c.kind === 'Beat'
               ? 'Play the highlighted beat in the gold zone.'
               : 'Hit when the white line is inside the gold zone.'}{' '}
           {4 - c.miss} misses left.
@@ -2075,7 +2003,7 @@ function Panels() {
                 key={side}
                 onClick={() => g.strikeNow(side)}
               >
-                {c.kind === 'Box' ? ['Left hook', 'Right jab'][i] : ['Bass', 'Snare'][i]}{' '}
+                {['Bass', 'Snare'][i]}{' '}
                 <kbd>{i ? 'D' : 'A'}</kbd>
               </button>
             ))}

@@ -73,3 +73,17 @@ g.vehicle()
 await capture('foot')
 g.say('meher', 'hello')
 await capture('talk')
+canvas.width=396
+canvas.height=866
+await capture('portrait-meher',3)
+g.next()
+g.carAt(P.gym,'rani',P.tea)
+g.task={id:'test-spar',steps:[{p:'gym',test:'Box',n:3}]}
+g.index=0
+g.interact()
+assert(g.fight)
+g.strike=.63
+await capture('portrait-spar',4)
+canvas.width=896
+canvas.height=504
+await capture('spar',3)
