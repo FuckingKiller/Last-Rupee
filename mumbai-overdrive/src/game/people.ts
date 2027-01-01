@@ -1,3 +1,4 @@
+import {sculpt,costume} from './roles'
 import * as THREE from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
 import binUrl from '../assets/people/people.bin?url';
@@ -220,6 +221,7 @@ export interface Wear {
   puff?: number;
 }
 export interface Look {
+  role?: string;
   shape: string;
   /** face texture, when it is not the shape's own */
   face?: string;
@@ -435,7 +437,7 @@ const SPH = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.5);
 let headVerts: Uint8Array | null = null;
 
 export function buildBody(l: Look): Body {
-  const V = shape(l.shape);
+  const V = sculpt(shape(l.shape),l.role);
   const S = M.shapes[l.shape];
   const fem = S.g === 'female';
   const root = new THREE.Group();
@@ -712,6 +714,8 @@ export function buildBody(l: Look): Body {
     hb.add(e);
     return e;
   });
+
+  costume(l.role,eyes,bones,at,J,own);
 
   /* small metal things that need no fitting */
   const gold = new THREE.MeshStandardMaterial({ color: '#f0c063', metalness: 1, roughness: 0.2, envMap: env, envMapIntensity: 1.2 });

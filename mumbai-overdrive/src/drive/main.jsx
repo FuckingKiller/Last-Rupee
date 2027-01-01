@@ -1,4 +1,4 @@
-import {TouchControls} from './Touch'
+import { TouchControls } from './Touch'
 import React, { useState, useRef, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -71,8 +71,8 @@ import { clamp, wrapAngle, cash, mmss } from '../game/util'
 import { points, bestScore, startOf } from '../game/score'
 import { Convoy, modes, rescue, calls } from './convoy'
 import { drawMap } from './map'
-import {opening,ending,aftermath} from './night'
-import { amplitude, prepareVoice, voice, silence, speaking } from './voices'
+import { opening, ending, aftermath } from './night'
+import { amplitude, prepareVoice, voice, silence, speaking, captionsOnly } from './voices'
 import { webGL } from './scene'
 import { guidePoint } from './scenery'
 import './style.css'
@@ -162,14 +162,20 @@ function init() {
   }
   input.attach(root)
   const clear = () => {
-    if(g.playingLine){silence();g.playingLine=null}
+    if (g.playingLine) {
+      silence()
+      g.playingLine = null
+    }
     input.reset()
     sound.suspend(true)
     if (g.playing && !g.multi) g.show('pause')
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clear()
-    else {sound.suspend(false); g.playingLine=null}
+    else {
+      sound.suspend(false)
+      g.playingLine = null
+    }
   })
   window.addEventListener('pagehide', () => {
     if (g.playing && !g.multi && !g.heat) g.save()
@@ -197,7 +203,7 @@ function init() {
     if (g.panel === 'title') return
     if (k === 'escape') {
       if (g.panel === 'intro') return finishFilm()
-      if(g.panel==='dialog')return g.skipScene()
+      if (g.panel === 'dialog') return g.skipScene()
       if (g.panel === 'test') return g.show('play')
       if (g.panel === 'lobby') return leave()
       if (g.panel === 'result') return g.show('play')
@@ -250,7 +256,7 @@ function init() {
       else silence()
     }
     const track = g.heat || g.multi || g.task?.race ? 'chase' : 'night'
-    sound.play(track, g.panel === 'dialog' || intro ? 0.23 : g.playing ? 0.61 : 1, dt)
+    sound.play(track, g.panel === 'dialog' || (intro && g.shot) ? 0.23 : g.playing ? 0.61 : 1, dt)
     if (
       (live || intro) &&
       render &&
@@ -386,14 +392,8 @@ function Row({ icon: Icon, face: id, label, detail, end, onClick, disabled, acti
 function Controls() {
   const list = [
     ['WASD / Arrows', 'Walk or drive. On touch, use the left stick and pedals.'],
-    [
-      'Mouse / Swipe',
-      'Look around. Click to punch on foot. C resets the view and changes zoom.',
-    ],
-    [
-      'E / Enter',
-      'Interact, speak or time a challenge. Use A or D for rhythm. Tap the gold action on touch.',
-    ],
+    ['Mouse / Swipe', 'Look around. Click to punch on foot. C resets the view and changes zoom.'],
+    ['E / Enter', 'Interact, speak or time a challenge. Use A or D for rhythm. Tap the gold action on touch.'],
     ['J or X / K', 'Punch in reach. Hold K to guard. Punch after blocking for a counter.'],
     ['F', 'Enter or exit a stopped vehicle. Use your phone to call it back.'],
     ['M', 'Open the city map. Tap a marker or select a destination to follow the gold route.'],
@@ -647,8 +647,8 @@ function Title() {
           {sheet === 'help' ? (
             <>
               <p className="lead">
-                Find relief bus 27. Take Basanti across the Sea Link. Then pick a gold exclamation mark on the map
-                or explore Mumbai freely.
+                Find relief bus 27. Take Basanti across the Sea Link. Then pick a gold exclamation mark on the
+                map or explore Mumbai freely.
               </p>
               <Controls />
             </>
@@ -697,18 +697,23 @@ function Intro() {
   useEffect(() => {
     let cancel = false,
       handle
-    let last = performance.now(), elapsed=0
+    let last = performance.now(),
+      elapsed = 0
+    const resume = () => {
+      last = performance.now()
+    }
+    document.addEventListener('visibilitychange', resume)
     const next = (now) => {
       if (cancel || g.panel !== 'intro') return
-      if(!document.hidden)elapsed+=Math.min(150,now-last)
-      last=now
-      if (!line && (!g.models || elapsed < 2250)) {
+      if (!document.hidden) elapsed += Math.max(0, now - last)
+      last = now
+      if (!line && (!g.models || elapsed < 2820)) {
         handle = requestAnimationFrame(next)
         return
       }
       const duration = (line?.secs || 0) * 1000 + 560
       g.progress = Math.min(1, elapsed / duration)
-      if (!line || (elapsed >= duration && g.playingLine===line && !speaking(line))) {
+      if (!line || (elapsed >= duration && g.playingLine === line && !speaking(line))) {
         if (index === opening.length - 1) return finishFilm()
         g.shot = opening[index + 1]
         g.progress = 0
@@ -718,6 +723,7 @@ function Intro() {
     handle = requestAnimationFrame(next)
     return () => {
       cancel = true
+      document.removeEventListener('visibilitychange', resume)
       cancelAnimationFrame(handle)
     }
   }, [index])
@@ -725,8 +731,12 @@ function Intro() {
     <section className={'intro ' + (line ? 'film' : '')}>
       {!line ? (
         <div className="ident">
+          <svg className="signal" viewBox="0 0 620 90" aria-hidden="true">
+            <path d="M4 76H134L229 28L327 76L425 28L520 76H616" />
+            <path d="M4 76H615M167 76L229 28L267 76M208 76L229 6L251 76M361 76L425 28L490 76M404 76L425 6L447 76" />
+            <path d="M9 82H613" />
+          </svg>
           <Logo />
-          <div />
           <small>AN ABHISHEK GUPTA GAME</small>
         </div>
       ) : (
@@ -737,6 +747,7 @@ function Intro() {
           <div key={index} className="caption">
             <b>{line.who === 'guard' ? 'Doorman' : name(line.who)}</b>
             <p>{line.text}</p>
+            {captionsOnly(line) && <small>Subtitles · Device voice unavailable</small>}
           </div>
         </>
       )}
@@ -915,7 +926,11 @@ function App() {
         {!g.view ? (
           <div className="loading">Loading 3D city…</div>
         ) : a === 'play' ? (
-          g.fight?<Brawl/>:<Hud />
+          g.fight ? (
+            <Brawl />
+          ) : (
+            <Hud />
+          )
         ) : a === 'podium' ? (
           <Podium />
         ) : (
@@ -927,26 +942,61 @@ function App() {
   )
 }
 createRoot(document.getElementById('root')).render(<App />)
-function Touch(){
- const race=g.multi&&!g.multi.roam,far=!g.inCar&&gap(g.p,g.car)>5
- return <>
-  <TouchControls inCar={g.inCar} kit={g.canBoost?1:0} nitro={g.boost}/>
-  {!g.fight&&!g.task?.race&&!g.board&&<button className="doorButton" aria-label={race?'Reset at gate':g.inCar?'Step out':far?'Call vehicle':'Enter vehicle'} onClick={()=>race?g.resetGate():far?g.call():g.vehicle()}>
-  {race?<RotateCcw size={20}/>:g.inCar?<Footprints size={20}/>:<CarFront size={20}/>}
-  <span>{race?'Reset':g.inCar?'Exit':far?'Call':'Drive'}</span>
-  </button>}
- </>
+function Touch() {
+  const race = g.multi && !g.multi.roam,
+    far = !g.inCar && gap(g.p, g.car) > 5
+  return (
+    <>
+      <TouchControls inCar={g.inCar} kit={g.canBoost ? 1 : 0} nitro={g.boost} />
+      {!g.fight && !g.task?.race && !g.board && (
+        <button
+          className="doorButton"
+          aria-label={race ? 'Reset at gate' : g.inCar ? 'Step out' : far ? 'Call vehicle' : 'Enter vehicle'}
+          onClick={() => (race ? g.resetGate() : far ? g.call() : g.vehicle())}
+        >
+          {race ? <RotateCcw size={20} /> : g.inCar ? <Footprints size={20} /> : <CarFront size={20} />}
+          <span>{race ? 'Reset' : g.inCar ? 'Exit' : far ? 'Call' : 'Drive'}</span>
+        </button>
+      )}
+    </>
+  )
 }
-function Brawl(){
- const f=g.fight
- const message=f.ending?f.hp?'Bout won':'Down':f.wind?'Block now':f.linger?f.feedback:f.guard?'Guard up':g.touched?'Close in · tap Punch':'Move with WASD  ·  J punches  ·  Hold K to guard'
- const bar=(name,v)=><div><b>{name}</b><span><i style={{width:v+'%'}}/></span></div>
- return <div className={'hud sparring '+(g.touched?'mobile':'')}>
-  <div className="fighters">{bar('Veer',f.hp)}{bar(f.id==='gauri'?'Gauri':g.step.p==='gym'?'Akhara':'Collector',f.enemy)}</div>
-  <button className="round pauseFight" aria-label="Pause" onClick={()=>g.show('pause')}><Pause size={18}/></button>
-  <b className={'fHint '+(f.wind?'warning':'')}>{message}</b>
-  {g.touched&&<Touch/>}
- </div>
+function Brawl() {
+  const f = g.fight
+  const message = f.ending
+    ? f.hp
+      ? 'Bout won'
+      : 'Down'
+    : f.wind
+      ? 'Block now'
+      : f.linger
+        ? f.feedback
+        : f.guard
+          ? 'Guard up'
+          : g.touched
+            ? 'Close in · tap Punch'
+            : 'Move with WASD  ·  J punches  ·  Hold K to guard'
+  const bar = (name, v) => (
+    <div>
+      <b>{name}</b>
+      <span>
+        <i style={{ width: v + '%' }} />
+      </span>
+    </div>
+  )
+  return (
+    <div className={'hud sparring ' + (g.touched ? 'mobile' : '')}>
+      <div className="fighters">
+        {bar('Veer', f.hp)}
+        {bar(f.id === 'gauri' ? 'Gauri' : g.step.p === 'gym' ? 'Akhara' : 'Collector', f.enemy)}
+      </div>
+      <button className="round pauseFight" aria-label="Pause" onClick={() => g.show('pause')}>
+        <Pause size={18} />
+      </button>
+      <b className={'fHint ' + (f.wind ? 'warning' : '')}>{message}</b>
+      {g.touched && <Touch />}
+    </div>
+  )
 }
 function turnCue(path, p) {
   let d = 0,
@@ -1003,19 +1053,25 @@ function Hud() {
     progress = (s.score - startOf(level)) / (startOf(level + 1) - startOf(level))
   const prompt =
     here && !g.step?.stunts
-      ? g.step?.walk&&!g.pin ? (g.inCar?'Step out':'Inspect') : g.step?.test
-        ? g.step.test==='Box'?'Enter fight':'Start ' + g.step.test
-        : g.step?.buy
-          ? 'Visit Rangrez'
-          : g.step?.choices
-            ? 'Make a choice'
-            : g.pin
-              ? g.selected
-                ? 'Start ' + g.selected.title
-                : g.pin.id
-                  ? 'Visit ' + g.pin.name
-                  : 'Clear pin'
-              : 'Interact'
+      ? g.step?.walk && !g.pin
+        ? g.inCar
+          ? 'Step out'
+          : 'Inspect'
+        : g.step?.test
+          ? g.step.test === 'Box'
+            ? 'Enter fight'
+            : 'Start ' + g.step.test
+          : g.step?.buy
+            ? 'Visit Rangrez'
+            : g.step?.choices
+              ? 'Make a choice'
+              : g.pin
+                ? g.selected
+                  ? 'Start ' + g.selected.title
+                  : g.pin.id
+                    ? 'Visit ' + g.pin.name
+                    : 'Clear pin'
+                : 'Interact'
       : !t && !taskPoint && g.near
         ? 'Visit ' + g.near.name
         : null
@@ -1064,8 +1120,16 @@ function Hud() {
           )}
         </div>
         <div className="quick">
-          {g.touched&&<button aria-label="Camera" className="round" onClick={()=>input.press('camera')}><Camera size={19}/></button>}
-          {g.touched&&!m&&<button aria-label="Radio" className="round" onClick={()=>input.press('radio')}>{settings.music?<Radio size={19}/>:<VolumeX size={19}/>}</button>}
+          {g.touched && (
+            <button aria-label="Camera" className="round" onClick={() => input.press('camera')}>
+              <Camera size={19} />
+            </button>
+          )}
+          {g.touched && !m && (
+            <button aria-label="Radio" className="round" onClick={() => input.press('radio')}>
+              {settings.music ? <Radio size={19} /> : <VolumeX size={19} />}
+            </button>
+          )}
           {m?.roam && (
             <button className="phonebtn" onClick={() => g.show('map')}>
               <Users size={19} /> Crew
@@ -1074,7 +1138,13 @@ function Hud() {
           {!m && (
             <button className="phonebtn" aria-label="Phone" onClick={() => g.show('phone')}>
               <Smartphone size={20} />
-              {g.touched?<small>Phone</small>:<>Phone <kbd>Q</kbd></>}
+              {g.touched ? (
+                <small>Phone</small>
+              ) : (
+                <>
+                  Phone <kbd>Q</kbd>
+                </>
+              )}
             </button>
           )}
           <button className="round" aria-label="Pause" onClick={() => g.show('pause')}>
@@ -1094,7 +1164,7 @@ function Hud() {
       )}
       <div className="corner">
         <button aria-label="Open city map" className="mini" onClick={() => g.show('map')}>
-          <canvas width="334" height={g.touched?263:334} ref={mm} />
+          <canvas width="334" height={g.touched ? 263 : 334} ref={mm} />
           <span>
             <Map size={15} />
             {!g.touched && ' M'}
@@ -1133,7 +1203,10 @@ function Hud() {
       {m && Date.now() < m.start && <div className="countdown">{Math.ceil((m.start - Date.now()) / 1000)}</div>}
       <div className="hints">
         {prompt && !m && !g.board ? (
-          <button className="act" onClick={() => g.step?.walk&&g.inCar&&!g.pin?g.vehicle():g.interact()}>
+          <button
+            className="act"
+            onClick={() => (g.step?.walk && g.inCar && !g.pin ? g.vehicle() : g.interact())}
+          >
             {!g.touched && <kbd>E</kbd>}
             {prompt}
           </button>
@@ -1607,7 +1680,14 @@ function Phone() {
                 <details key={k}>
                   <summary>{m.title}</summary>
                   <p>{m.closing}</p>
-                  {aftermath(m,s)&&<button className="secondary" onClick={()=>g.conversation(aftermath(m,s),()=>g.show("phone"))}>Replay conversation</button>}
+                  {aftermath(m, s) && (
+                    <button
+                      className="secondary"
+                      onClick={() => g.conversation(aftermath(m, s), () => g.show('phone'))}
+                    >
+                      Replay conversation
+                    </button>
+                  )}
                 </details>
               )
             })}
@@ -1926,8 +2006,12 @@ function Venue() {
     </Sheet>
   )
 }
-function epilogue(){
-  return ending(g.s)+' '+(g.s.partner?together[g.s.partner]:'Veer takes the empty seat beside his driver for once.')
+function epilogue() {
+  return (
+    ending(g.s) +
+    ' ' +
+    (g.s.partner ? together[g.s.partner] : 'Veer takes the empty seat beside his driver for once.')
+  )
 }
 function Panels() {
   const a = g.panel,
@@ -1945,17 +2029,44 @@ function Panels() {
     )
   if (a === 'dialog')
     return (
-      <div className="dialogue film" onKeyDown={e=>{if(e.target.tagName==="BUTTON"&&e.key==="Enter")e.stopPropagation()}}>
+      <div
+        className="dialogue film"
+        onKeyDown={(e) => {
+          if (e.target.tagName === 'BUTTON' && e.key === 'Enter') e.stopPropagation()
+        }}
+      >
         <div className="location">{d.caption}</div>
-        <button className="skip" onClick={e=>{e.stopPropagation();g.skipScene()}}>Skip scene</button>
+        <button
+          className="skip"
+          onClick={(e) => {
+            e.stopPropagation()
+            g.skipScene()
+          }}
+        >
+          Skip scene
+        </button>
         <div className="speak" key={d.sequence}>
           <div>
-            <small>{d.sequence?d.sequence+" / "+d.count:""}</small>
+            <small>{d.sequence ? d.sequence + ' / ' + d.count : ''}</small>
             <h3>{name(d.who)}</h3>
             <p>{d.text}</p>
+            {captionsOnly(d) && <span className="speechNote">Device voice unavailable</span>}
           </div>
-          <button className="replayVoice" onClick={e=>{e.stopPropagation();voice(d,settings)}}>Replay</button>
-          <button onClick={(e)=>{e.stopPropagation();g.next()}}>
+          <button
+            className="replayVoice"
+            onClick={(e) => {
+              e.stopPropagation()
+              voice(d, settings)
+            }}
+          >
+            Replay
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              g.next()
+            }}
+          >
             {d.remaining ? 'Next' : 'Continue'} <kbd>E</kbd>
           </button>
         </div>
@@ -1993,8 +2104,8 @@ function Panels() {
         </div>
         <p>
           {c.kind === 'Beat'
-              ? 'Play the highlighted beat in the gold zone.'
-              : 'Hit when the white line is inside the gold zone.'}{' '}
+            ? 'Play the highlighted beat in the gold zone.'
+            : 'Hit when the white line is inside the gold zone.'}{' '}
           {4 - c.miss} misses left.
         </p>
         {g.twoHands ? (
@@ -2005,8 +2116,7 @@ function Panels() {
                 key={side}
                 onClick={() => g.strikeNow(side)}
               >
-                {['Bass', 'Snare'][i]}{' '}
-                <kbd>{i ? 'D' : 'A'}</kbd>
+                {['Bass', 'Snare'][i]} <kbd>{i ? 'D' : 'A'}</kbd>
               </button>
             ))}
           </div>

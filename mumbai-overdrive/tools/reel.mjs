@@ -17,12 +17,12 @@ const fps = 24,
   rate = 24000,
   samples = rate / fps
 const bin = await readFile('src/assets/drive/dialogue.bin')
-const records=JSON.parse(await readFile('src/drive/cast.json','utf8'))
-const takes = shots.map(shot => {
-  const line = {...shot,...records.find(r=>r.who===shot.who&&r.text===shot.text),secs:shot.secs}
+const records = JSON.parse(await readFile('src/drive/cast.json', 'utf8'))
+const takes = shots.map((shot) => {
+  const line = { ...shot, ...records.find((r) => r.who === shot.who && r.text === shot.text), secs: shot.secs }
   const n = Math.ceil((line.secs + 0.56) * fps)
   const pcm = Buffer.alloc(n * samples * 2)
-  if(!line.size)return {line,n,pcm}
+  if (!line.size) return { line, n, pcm }
   const clip = spawnSync(
     'ffmpeg',
     ['-loglevel', 'error', '-i', 'pipe:0', '-f', 's16le', '-ar', String(rate), '-ac', '1', '-'],

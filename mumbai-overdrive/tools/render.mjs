@@ -35,7 +35,7 @@ await build({
     },
   ],
 })
-const { webGL, Engine, places: P, shots,aftermath } = await import('../.playtest/render.mjs')
+const { webGL, Engine, places: P, shots, aftermath } = await import('../.playtest/render.mjs')
 const g = new Engine(),
   canvas = createCanvas(896, 504)
 g.begin()
@@ -60,7 +60,7 @@ async function capture(name, n = 5) {
 }
 await capture('road')
 g.show('intro')
-for (const idx of [0,1,2,3,4,5,6,7,8,9,10]) {
+for (const idx of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
   g.shot = shots[idx]
   g.progress = 0.3
   g.amp = 0.4
@@ -73,24 +73,31 @@ g.vehicle()
 await capture('foot')
 g.say('meher', 'hello')
 await capture('talk')
-canvas.width=396
-canvas.height=866
-await capture('portrait-meher',3)
+canvas.width = 396
+canvas.height = 866
+await capture('portrait-meher', 3)
 g.next()
-g.carAt(P.gym,'rani',P.tea)
-g.task={id:'test-spar',steps:[{p:'gym',test:'Box',n:3}]}
-g.index=0
+g.carAt(P.gym, 'rani', P.tea)
+g.task = { id: 'test-spar', steps: [{ p: 'gym', test: 'Box', n: 3 }] }
+g.index = 0
 g.interact()
 assert(g.fight)
-g.strike=.63
-await capture('portrait-spar',4)
-canvas.width=896
-canvas.height=504
-await capture('spar',3)
+g.strike = 0.63
+await capture('portrait-spar', 4)
+canvas.width = 896
+canvas.height = 504
+await capture('spar', 3)
 g.clearRun()
-g.s.hour=6.45
-g.carAt(P.station,'rani',P.tea)
-g.conversation(aftermath({id:'end',final:true},g.s),()=>{})
+g.s.hour = 6.45
+g.carAt(P.station, 'rani', P.tea)
+g.conversation(aftermath({ id: 'end', final: true }, g.s), () => {})
 await capture('morning')
 g.next()
 await capture('morning-two')
+g.skipScene()
+for (const id of ['asha', 'damle', 'meher', 'roxy', 'tanya', 'ananya', 'kiara', 'meena']) {
+  g.say(id, 'On location')
+  g.dialog.sequence = 2
+  await capture('cast-' + id, 2)
+  g.next()
+}

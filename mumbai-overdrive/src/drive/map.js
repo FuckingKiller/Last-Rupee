@@ -61,7 +61,7 @@ export function drawMap(canvas, game, full = false, opt = {}) {
     let [x, y] = xy(q)
     if (pin && !full) {
       const a = Math.atan2(y - h / 2, x - w / 2),
-        d = Math.min(Math.min(w,h) * 0.429, Math.hypot(y - h / 2, x - w / 2))
+        d = Math.min(Math.min(w, h) * 0.429, Math.hypot(y - h / 2, x - w / 2))
       x = w / 2 + Math.cos(a) * d
       y = h / 2 + Math.sin(a) * d
     }
@@ -88,29 +88,47 @@ export function drawMap(canvas, game, full = false, opt = {}) {
   g.scale(scale / k, scale / k)
   g.drawImage(base(), (left - center.x) * k, (top - center.z) * k)
   g.restore()
-  if (full && scale <= .28) {
+  if (full && scale <= 0.28) {
     // At city scale, draw the through routes and put district names beside
     // the narrow peninsula, clear of the lead and player markers.
-    g.lineCap='round'
-    g.strokeStyle='#7896a2';g.lineWidth=1.6
+    g.lineCap = 'round'
+    g.strokeStyle = '#7896a2'
+    g.lineWidth = 1.6
     g.beginPath()
-    for(const e of edges){
+    for (const e of edges) {
       g.moveTo(...xy(e.a))
       g.lineTo(...xy(e.b))
     }
     g.stroke()
-    g.font='700 20px "Barlow Condensed",sans-serif'
-    const names={Andheri:-1,Juhu:-1,Bandra:-1,Mahim:1,Worli:-1,Byculla:1,'Marine Drive':-1,Colaba:1}
-    for(const d of districtList){
-      const side=names[d.name]
-      if(!side)continue
-      const [x,y]=xy(d)
-      if(x<0||x>w||y<10||y>h-9)continue
-      const tx=side<0?Math.max(109,x-77):Math.min(w-100,x+68)
-      g.textAlign=side<0?'right':'left'
-      g.beginPath();g.moveTo(x,y);g.lineTo(tx-side*7,y);g.strokeStyle='#cfe5e38c';g.lineWidth=1.3;g.stroke()
-      g.strokeStyle='#0b2332';g.lineWidth=4;g.strokeText(d.name,tx,y+6)
-      g.fillStyle='#e1f2ef';g.fillText(d.name,tx,y+6)
+    g.font = '700 20px "Barlow Condensed",sans-serif'
+    const names = {
+      Andheri: -1,
+      Juhu: -1,
+      Bandra: -1,
+      Mahim: 1,
+      Worli: -1,
+      Byculla: 1,
+      'Marine Drive': -1,
+      Colaba: 1,
+    }
+    for (const d of districtList) {
+      const side = names[d.name]
+      if (!side) continue
+      const [x, y] = xy(d)
+      if (x < 0 || x > w || y < 10 || y > h - 9) continue
+      const tx = side < 0 ? Math.max(109, x - 77) : Math.min(w - 100, x + 68)
+      g.textAlign = side < 0 ? 'right' : 'left'
+      g.beginPath()
+      g.moveTo(x, y)
+      g.lineTo(tx - side * 7, y)
+      g.strokeStyle = '#cfe5e38c'
+      g.lineWidth = 1.3
+      g.stroke()
+      g.strokeStyle = '#0b2332'
+      g.lineWidth = 4
+      g.strokeText(d.name, tx, y + 6)
+      g.fillStyle = '#e1f2ef'
+      g.fillText(d.name, tx, y + 6)
     }
   }
   if (full && scale > 0.28) {

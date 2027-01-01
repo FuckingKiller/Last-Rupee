@@ -84,12 +84,16 @@ export function road(p) {
 }
 // A* on the same connected street graph used by traffic, maps and navigation.
 export function route(p, q) {
-  const {e}=road(p),b=nearest(q),a=nearest(p)
-  const open=new Set(gap(a,p)<.1?[a]:[e.a,e.b])
-  const prev=new Map(),cost=new Map(),f=new Map()
-  for(const n of open){
-    cost.set(n,gap(n,p))
-    f.set(n,gap(n,p)+gap(n,b))
+  const { e } = road(p),
+    b = nearest(q),
+    a = nearest(p)
+  const open = new Set(gap(a, p) < 0.1 ? [a] : [e.a, e.b])
+  const prev = new Map(),
+    cost = new Map(),
+    f = new Map()
+  for (const n of open) {
+    cost.set(n, gap(n, p))
+    f.set(n, gap(n, p) + gap(n, b))
   }
   while (open.size) {
     let head,

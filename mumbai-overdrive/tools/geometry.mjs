@@ -75,12 +75,12 @@ console.log(
 await loadPeople(null, () => {})
 const kit = ['sports', 'swim', 'evening']
 let n = 0
-for (const id of ['veer', 'bunty', 'meher', 'roxy', 'tanya', 'gauri', 'ananya', 'kiara', 'rohan', 'dada']) {
-  const extra = ['veer', 'bunty', 'rohan', 'dada'].includes(id) ? 0 : 3
+for (const id of ['asha','meena','damle','veer', 'bunty', 'meher', 'roxy', 'tanya', 'gauri', 'ananya', 'kiara', 'rohan', 'dada']) {
+  const extra = ['asha','meena','damle','veer', 'bunty', 'rohan', 'dada'].includes(id) ? 0 : 3
   for (let i = 0; i <= extra; i++) {
     g.s.styles[id] = { outfit: i, kit: kit[i - 1], hair: i % 3, ink: 1, pierce: 1 }
     const a = new Human(model(id, g.s))
-    for (const pose of ['move', 'sit', 'talk']) a.pose(0.03, pose, 1, 0.7)
+    for (const pose of ['move', 'sit', 'talk','guard']) a.pose(0.03, pose, 1, 0.7)
     a.root.traverse(scan)
     n++
     a.dispose()

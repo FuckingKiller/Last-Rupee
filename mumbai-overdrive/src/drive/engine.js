@@ -1,6 +1,7 @@
-import {enterBout,throwPunch,spar} from './fight'
-import {deckRails,constrainBody,safeExit} from './roadside'
-import {resolveLead,aftermath} from './night'
+import { reliefBus } from './relief'
+import { enterBout, throwPunch, spar } from './fight'
+import { deckRails, constrainBody, safeExit } from './roadside'
+import { resolveLead, aftermath } from './night'
 import { Car, collideCars } from '../game/cars'
 import { input } from '../game/input'
 import { sound } from '../game/audio'
@@ -109,10 +110,11 @@ export class Engine {
   }
   reset() {
     this.practice = false
+    this.bus = null
     this.task = null
     this.pin = null
     this.dialog = null
-    this.fight=null
+    this.fight = null
     this.challenge = null
     this.traffic = []
     this.cops = []
@@ -177,7 +179,10 @@ export class Engine {
     return gap(n, this.p) < 14 ? n : null
   }
   get here() {
-    return this.target && gap(this.p, this.target) < (this.task?.race || this.multi ? 18 : !this.inCar && this.step?.walk ? 17 : 14)
+    return (
+      this.target &&
+      gap(this.p, this.target) < (this.task?.race || this.multi ? 18 : !this.inCar && this.step?.walk ? 17 : 14)
+    )
   }
   get touched() {
     return settings.touch === 'on' || (settings.touch === 'auto' && this.touch)
@@ -360,19 +365,26 @@ export class Engine {
     this.show('dialog')
   }
   conversation(m, after) {
-    const script=m.scene?[...m.scene,...(m.exchange||[])]:[[m.who,m.pitch]]
-    let index=0
-    const speak=()=>{
-      if(index===script.length)return after()
-      const [who,text]=script[index++]
-      this.say(who,text,speak,m.title)
-      Object.assign(this.dialog,{set:m.set,partner:m.who,remaining:script.length-index,sequence:index,count:script.length,chapter:m.chapter})
+    const script = m.scene ? [...m.scene, ...(m.exchange || [])] : [[m.who, m.pitch]]
+    let index = 0
+    const speak = () => {
+      if (index === script.length) return after()
+      const [who, text] = script[index++]
+      this.say(who, text, speak, m.title)
+      Object.assign(this.dialog, {
+        set: m.set,
+        partner: m.who,
+        remaining: script.length - index,
+        sequence: index,
+        count: script.length,
+        chapter: m.chapter,
+      })
     }
     speak()
   }
-  skipScene(){
-    if(this.panel!=='dialog')return
-    for(let n=0;n<20&&this.dialog;n++)this.next()
+  skipScene() {
+    if (this.panel !== 'dialog') return
+    for (let n = 0; n < 20 && this.dialog; n++) this.next()
   }
   next() {
     const d = this.dialog
@@ -389,7 +401,7 @@ export class Engine {
     }
     if (this.s.done.includes(m.id)) return
     this.selected = null
-    this.task = resolveLead(m,this.s)
+    this.task = resolveLead(m, this.s)
     this.pin = null
     this.index = 0
     this.guest = null
@@ -416,9 +428,13 @@ export class Engine {
   }
   startStep(old) {
     const st = this.step
+    if (this.task.id === 'rain' && !this.bus) {
+      this.bus = reliefBus()
+      this.bus.update(this.car)
+    }
     this.pin = null
     this.repath()
-    this.fight=null
+    this.fight = null
     this.challenge = null
     this.traffic = this.traffic.filter((t) => !t.rival)
     this.timer =
@@ -510,22 +526,23 @@ export class Engine {
     this.clearRun()
     if (t.date || t.id === 'visit') this.companion = this.guest = t.who
     this.pass(0.55)
-    if(t.final)this.s.hour=6.45
+    if (t.final) this.s.hour = 6.45
     this.save()
     sound.win()
     this.result = { t, earned, pts }
-    const scene=aftermath(t,s)
-    if(scene)this.conversation(scene,()=>this.show('result'))
+    const scene = aftermath(t, s)
+    if (scene) this.conversation(scene, () => this.show('result'))
     else this.show('result')
   }
   clearRun() {
+    this.bus = null
     this.task = null
     this.pin = null
     this.selected = null
     this.guest = null
     this.companion = null
     this.board = 0
-    this.fight=null
+    this.fight = null
     this.challenge = null
     this.traffic = this.traffic.filter((t) => !t.rival)
     this.stunt = 0
@@ -575,12 +592,12 @@ export class Engine {
       const st = this.step
       if (st.stunts) return this.msg('Drive, drift, clip cones and pass traffic.')
       if (st.heat && this.heat) return this.msg('Break away from the police, then come back.')
-      if(st.walk&&this.inCar)return this.msg('Stop and get out to inspect the marker.')
-      if (this.task.auto && ((!this.inCar&&!st.walk) || this.car.id !== 'rani'))
+      if (st.walk && this.inCar) return this.msg('Stop and get out to inspect the marker.')
+      if (this.task.auto && ((!this.inCar && !st.walk) || this.car.id !== 'rani'))
         return this.msg('Get back in Basanti first.')
       if (st.buy && !this.s.closet.includes(st.buy)) return this.show('shop')
       if (st.choices) return this.show('decision')
-      if(st.test==='Box')return enterBout(this,st)
+      if (st.test === 'Box') return enterBout(this, st)
       if (st.test) {
         this.challenge = {
           side: Math.random() < 0.5 ? 1 : -1,
@@ -640,14 +657,14 @@ export class Engine {
     return (this.s.dates.gauri >= 3 ? 0.212 : 0.183) - Math.min(this.lvl - 1, 9) * 0.007
   }
   vehicle() {
-    if(this.fight)return
+    if (this.fight) return
     if ((this.multi && !this.multi.roam) || this.board || this.task?.race) return
     if (this.inCar) {
       if (this.car.speed > 3) return this.msg('Brake before stepping out.')
       this.cruise = false
-      const outside=safeExit(this.car)
-      if(!outside)return this.msg('Park with a little room to step out.')
-      this.man={...outside,h:this.car.h,speed:0}
+      const outside = safeExit(this.car)
+      if (!outside) return this.msg('Park with a little room to step out.')
+      this.man = { ...outside, h: this.car.h, speed: 0 }
       this.car.put(this.car.x, this.car.z, this.car.h)
       this.inCar = false
     } else {
@@ -681,6 +698,7 @@ export class Engine {
     this.msg(vehicleNames[this.car.id] + ' ready')
   }
   assist() {
+    if (this.fight) return
     if (this.here && !this.board) return this.interact()
     if (
       !this.inCar ||
@@ -744,7 +762,7 @@ export class Engine {
     if (!this.playing) return
     input.poll(dt)
     for (const a of input.drain()) {
-      if(this.fight&&!['pause','jump','punch'].includes(a))continue
+      if (this.fight && !['pause', 'jump', 'punch'].includes(a)) continue
       if (a === 'interact') this.interact()
       else if (a === 'vehicle') this.vehicle()
       else if (
@@ -769,8 +787,8 @@ export class Engine {
       }
       if (!this.playing) return
     }
-    this.guarding=!this.inCar&&input.block()
-    if(this.fight)return spar(this,dt)
+    this.guarding = !this.inCar && input.block()
+    if (this.fight) return spar(this, dt)
     this.stun -= dt
     if (!this.heat) this.pending = Math.max(0, this.pending - dt * 0.016)
     this.jumping -= dt
@@ -810,24 +828,44 @@ export class Engine {
     }
     const p = this.p
     this.road = road(p)
-    if(!this.cruise){
+    if (!this.cruise) {
       // At an exit the merged road can extend beyond either branch. Never
       // pull the player sideways just because its nearest edge changed.
-      const maxD=this.road.e.w+(this.road.e.bridge?1.65:this.inCar?3.3:6)
-      if(this.road.d>maxD){
-        const normal=1/this.road.d
-        const x=(p.x-this.road.pt.x)*normal,z=(p.z-this.road.pt.z)*normal
-        p.x=this.road.pt.x+x*maxD;p.z=this.road.pt.z+z*maxD
-        if(this.inCar){
-          const away=Math.max(0,p.vx*x+p.vz*z)
-          p.vx-=away*x;p.vz-=away*z
+      const maxD = this.road.e.w + (this.road.e.bridge ? 1.65 : this.inCar ? 3.3 : 6)
+      if (this.road.d > maxD) {
+        const normal = 1 / this.road.d
+        const x = (p.x - this.road.pt.x) * normal,
+          z = (p.z - this.road.pt.z) * normal
+        p.x = this.road.pt.x + x * maxD
+        p.z = this.road.pt.z + z * maxD
+        if (this.inCar) {
+          const away = Math.max(0, p.vx * x + p.vz * z)
+          p.vx -= away * x
+          p.vz -= away * z
         }
       }
-      if(!this.inCar)constrainBody(p,false,nearby(p,22,'blocks'))
+      if (!this.inCar) constrainBody(p, false, nearby(p, 22, 'blocks'))
     }
     this.s.distance += gap(prev, p)
+    if (this.bus) {
+      this.bus.update(this.car, dt)
+      if (this.inCar && !this.cruise && gap(this.car, this.bus.car) < 9) {
+        const impact = collideCars(this.car, this.bus.car)
+        if (impact > 3 && this.stun <= 0) {
+          sound.crash(0.32)
+          this.stun = 0.8
+        }
+      }
+    }
     this.updateTraffic(dt)
-    if(this.inCar&&!this.cruise)constrainBody(c,true,nearby(c,26,'blocks').filter(b=>Math.abs(b.x-c.x)<b.w/2+5&&Math.abs(b.z-c.z)<b.d/2+5))
+    if (this.inCar && !this.cruise)
+      constrainBody(
+        c,
+        true,
+        nearby(c, 26, 'blocks').filter(
+          (b) => Math.abs(b.x - c.x) < b.w / 2 + 5 && Math.abs(b.z - c.z) < b.d / 2 + 5,
+        ),
+      )
     if (this.heat) this.patrol(dt)
     if (!this.playing) return
     if ((this.tickGps <= 0 && !this.cruise) || this.gps !== this.target) this.repath()
@@ -845,7 +883,12 @@ export class Engine {
           this.task &&
           !this.step.stunts &&
           (this.step.race ||
-            (!this.step.walk && !this.step.heat && !this.step.choices && !this.step.test && !this.step.buy && this.inCar))
+            (!this.step.walk &&
+              !this.step.heat &&
+              !this.step.choices &&
+              !this.step.test &&
+              !this.step.buy &&
+              this.inCar))
         ) {
           this.advance()
           return
@@ -911,13 +954,18 @@ export class Engine {
     c.str = v.str
     c.boost = v.boost && this.canBoost && this.boost > 0.035
     this.boost = clamp(this.boost + dt * (c.boost ? -0.29 : this.s.dates.roxy >= 3 ? 0.12 : 0.075), 0, 1)
-    const solids=nearby(c,32,'blocks').filter(b=>Math.abs(b.x-c.x)<b.w/2+10&&Math.abs(b.z-c.z)<b.d/2+10)
-    let impact=0
-    for (let t = 0; t < dt; t += 1 / 90){
-      c.step(Math.min(dt-t,1/90))
-      impact=Math.max(impact,constrainBody(c,true,solids))
+    const solids = nearby(c, 32, 'blocks').filter(
+      (b) => Math.abs(b.x - c.x) < b.w / 2 + 10 && Math.abs(b.z - c.z) < b.d / 2 + 10,
+    )
+    let impact = 0
+    for (let t = 0; t < dt; t += 1 / 90) {
+      c.step(Math.min(dt - t, 1 / 90))
+      impact = Math.max(impact, constrainBody(c, true, solids))
     }
-    if(impact>6){sound.crash(.38);this.trick(35,'Barrier slide',true)}
+    if (impact > 6) {
+      sound.crash(0.38)
+      this.trick(35, 'Barrier slide', true)
+    }
     if (this.step?.stunts) {
       for (const cone of this.cones)
         if (cone.on && gap(cone, c) < 2.6 && c.speed > 3) {
@@ -975,11 +1023,11 @@ export class Engine {
       }
       t.t += (dt * t.pace) / gap(t.a, t.b)
       if (t.t >= 1) {
-        const extra=(t.t-1)*gap(t.a,t.b)
+        const extra = (t.t - 1) * gap(t.a, t.b)
         const next = nextStreet(t.a, t.b, c.h)
         t.a = t.b
         t.b = next
-        t.t=extra/gap(t.a,t.b)
+        t.t = extra / gap(t.a, t.b)
       }
       const forward = dir(t.a, t.b)
       c.h = dampAngle(c.h, forward, 10, dt)
@@ -999,7 +1047,7 @@ export class Engine {
         c.vx = Math.sin(forward) * t.pace
         c.vz = Math.cos(forward) * t.pace
       }
-      if(deckRails(c))constrainBody(c)
+      if (deckRails(c)) constrainBody(c)
       c.spin += (dt * t.pace) / 0.3
       c.lights = 1
       const d = gap(c, p)

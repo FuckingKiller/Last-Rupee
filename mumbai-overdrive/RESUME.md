@@ -11,3 +11,7 @@ Read qa/ and run npm ci, npm run typecheck, npm test and npm run build. Regenera
 ## Further verification
 
 Test sustained WebGL gameplay and speech with real devices in portrait and landscape. Verify multi-device play across networks with and without relay restrictions. The automated tests cover scripted, local multiplayer clients. They cannot measure these conditions.
+
+## Release checkpoint
+
+The closing scenes and the restored controls are implemented. The red relief bus now leads the first drive. All 40 missions were completed in two continuous simulation runs with opposing choices. See qa/07-release-checks.txt and qa/08-browser.md for scope and remaining device checks. The earlier 24-mission and 120-line reports are retained for history. The latest application is the folder containing this file. A fresh session should read GitHub history before editing any source.

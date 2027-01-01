@@ -1,27 +1,27 @@
-import {rails} from './roadside'
+import { rails } from './roadside'
 import { nearby, edges, shift, seaLink, gap, road, mix, places as P } from './world'
 export const bridge = []
 const add = (a, b, ya, yb, w, c) => bridge.push({ a, b, ya, yb, w, c, mid: mix(a, b, 0.5) })
-for (const {a,b,d,h} of rails) {
-  add(a,b,.27,.27,.54,'#b3aaa2')
-  add(a,b,.86,.86,.10,'#ded8c5')
-  add(a,b,.63,.63,.06,'#7e8182')
-  for(let i=0;i<d;i+=4){
-    const p=shift(a,h,i)
-    add(p,p,.29,.91,.11,'#4c5055')
+for (const { a, b, d, h } of rails) {
+  add(a, b, 0.27, 0.27, 0.54, '#b3aaa2')
+  add(a, b, 0.86, 0.86, 0.1, '#ded8c5')
+  add(a, b, 0.63, 0.63, 0.06, '#7e8182')
+  for (let i = 0; i < d; i += 4) {
+    const p = shift(a, h, i)
+    add(p, p, 0.29, 0.91, 0.11, '#4c5055')
   }
-  if(d>14){
-    const p=shift(a,h,d/2)
-    add(p,p,0,7,.115,'#3c4551')
-    const arm=mix(p,road(p).pt,.20)
-    add(p,arm,6.9,7.45,.115,'#39464e')
-    add(arm,mix(arm,road(p).pt,.09),7.45,7.45,.23,'#ffd793')
+  if (d > 14) {
+    const p = shift(a, h, d / 2)
+    add(p, p, 0, 7, 0.115, '#3c4551')
+    const arm = mix(p, road(p).pt, 0.2)
+    add(p, arm, 6.9, 7.45, 0.115, '#39464e')
+    add(arm, mix(arm, road(p).pt, 0.09), 7.45, 7.45, 0.23, '#ffd793')
   }
 }
 // Only the long, straight, unobstructed section can have cable anchors.
-const towers=seaLink.filter(e=>e.mid.z > -469 && e.mid.z < -137 && e.bridge)
-for (const i of [2, Math.floor(towers.length*.5),towers.length-3]) {
-  const e=towers[i]
+const towers = seaLink.filter((e) => e.mid.z > -469 && e.mid.z < -137 && e.bridge)
+for (const i of [2, Math.floor(towers.length * 0.5), towers.length - 3]) {
+  const e = towers[i]
   if (!e) continue
   for (const side of [-1, 1]) {
     const foot = shift(e.mid, e.h, 0, side * 10.86),

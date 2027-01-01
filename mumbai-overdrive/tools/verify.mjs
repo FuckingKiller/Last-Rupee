@@ -49,6 +49,7 @@ for (const a of all)
     }
 console.log(paths, 'connected directed pairs')
 g.begin()
+assert(g.bus && gap(g.car, g.bus.car) > 15)
 assert.equal(g.car.id, 'rani')
 assert(!g.canBoost)
 assert(!g.save('1'))
@@ -67,8 +68,9 @@ for (let i = 0; i < 2; i++) {
   while (g.cruise && num++ < 2200) g.tick(0.033)
   assert(!g.cruise, 'first drive not progressing')
 }
-assert.equal(g.dialog?.set,'shelter')
-while(g.dialog)g.next()
+assert(!g.bus)
+assert.equal(g.dialog?.set, 'shelter')
+while (g.dialog) g.next()
 assert.equal(g.panel, 'result')
 assert.equal(g.s.cash, 851)
 assert.equal(g.s.rep, 5)
@@ -160,17 +162,17 @@ function simulate(m) {
       g.tick(0.033)
       continue
     }
-    if(s.walk && g.inCar)g.vehicle()
+    if (s.walk && g.inCar) g.vehicle()
     g.interact()
-    if(g.fight){
-      for(let j=0; j<2200&&g.fight; j++){
-        input.touch.block=!!g.fight.wind
-        if(!input.touch.block&&j%9===0)input.press('punch')
-        g.tick(1/60)
+    if (g.fight) {
+      for (let j = 0; j < 2200 && g.fight; j++) {
+        input.touch.block = !!g.fight.wind
+        if (!input.touch.block && j % 9 === 0) input.press('punch')
+        g.tick(1 / 60)
       }
-      assert(!g.fight&&g.panel!=='fail','3D fight '+m.id)
+      assert(!g.fight && g.panel !== 'fail', '3D fight ' + m.id)
     }
-    if(s.walk&&!g.inCar)g.vehicle()
+    if (s.walk && !g.inCar) g.vehicle()
     if (g.panel === 'shop') {
       assert.equal(s.buy, 'clean')
       g.s.closet.push('clean')
@@ -185,7 +187,7 @@ function simulate(m) {
       }
     }
   }
-  while(g.dialog)g.next()
+  while (g.dialog) g.next()
   assert(!g.task, m.title)
   assert.equal(g.panel, 'result', m.id)
   g.show('play')

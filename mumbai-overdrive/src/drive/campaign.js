@@ -3,9 +3,9 @@
 export const people = {
   veer: ['Veer Salvi', 25, 'Driver'],
   bunty: ['Bunty', 25, 'Tea stall owner'],
-  asha:['Asha D’Souza',32,'Night dispatcher'],
-  damle:['Vikram Damle',54,'Sagar Transit'],
-  meena:['Meena Naik',36,'Relief driver'],
+  asha: ['Asha D’Souza', 32, 'Night dispatcher'],
+  damle: ['Vikram Damle', 54, 'Sagar Transit'],
+  meena: ['Meena Naik', 36, 'Relief driver'],
   dada: ['Dada Shinde', 52, 'Debt collector'],
   rohan: ['Rohan Khurana', 30, 'Khurana Group'],
   meher: [
@@ -78,7 +78,7 @@ const run = (p, t) => go(p, t, { race: true })
 const ride = (p, t) => go(p, t, { board: true })
 const heat = (p, t) => go(p, t, { heat: 2 })
 const m = mission
-export {story} from './night'
+export { story } from './night'
 export const outings = {
   meher: [
     [

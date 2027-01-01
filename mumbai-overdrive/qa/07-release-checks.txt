@@ -1,0 +1,315 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> mumbai-overdrive@0.3.0 typecheck
+> tsc --noEmit
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> mumbai-overdrive@0.3.0 test
+> node tools/verify.mjs && node tools/geometry.mjs && node tools/impact.mjs && node tools/voices.mjs && node tools/drive.mjs && node tools/night-run.mjs && node tools/night-run.mjs 1 && node tools/rooms.mjs && node tools/render.mjs
+
+1332 connected directed pairs
+Throttle distance 19.28559154946976
+Campaign 40 missions, 163278 metres in legs, 149293 rupees
+Outings { meher: 3, ananya: 3, gauri: 3, roxy: 3, tanya: 3, kiara: 3 } jobs 10 score 68020 level 12
+Race finish verified. Save slots verified.
+City geometry 1419999 unique vertices in 728 buffers. Heap 62 MB.
+Loaded and posed 31 character variants.
+516 108 km/h perimeter approaches across 258 rails, 75 bridge midpoints pass entry, exit and centre tests. Minimum hull gap to rail axis 0.340 m. 994390 local clearance checks and 2 glancing deflections passed the aim point laterally.
+Guard, damage, loss, retry from original ring and full health restore passed.
+Mocked audio events: 6 recording matches, 175 device-speech lines, 181 completed.
+Missing device speech startup recovered to subtitles in less than 2.6 seconds.
+Skip, stale event, engine error, no engine and mute checks passed.
+FFmpeg decoded every original recording to non-silent PCM.
+Drove rain at LV 2 · 818 m cumulative
+Drove axle at LV 11 · 2377 m cumulative
+Drove bluerun at LV 11 · 6920 m cumulative
+Drove circuit at LV 11 · 10172 m cumulative
+Drove switchback at LV 11 · 15880 m cumulative
+Drove tide at LV 11 · 19287 m cumulative
+121 legs · 270916 frames · 164839 m with steering, throttle and brake
+Escape circle, touch stick, running, jumping, enter and exit verified
+Taxi remained in the scene and regained its lane after impact
+1 Eight minutes early · 819 m · LV 2
+2 A sleeve full of rain · 4704 m · LV 2
+3 Three cold glasses · 8342 m · LV 3
+4 The woman on channel six · 13168 m · LV 3
+5 Ringside shelter · 16865 m · LV 4
+6 Six seconds of silence · 22773 m · LV 4
+7 The test weight · 24918 m · LV 4
+8 The shelter with no beds · 29893 m · LV 5
+9 A coat that changes colour · 34455 m · LV 5
+10 Guest list for a flood · 39249 m · LV 5
+11 No bottle on credit · 46636 m · LV 5
+12 A face behind the glass · 50925 m · LV 6
+13 Chase the blue paint · 58757 m · LV 6
+14 The other corner · 60098 m · LV 7
+15 The mayor of the dry lane · 64117 m · LV 7
+16 Below the tide mark · 70632 m · LV 7
+17 A launch without lights · 75089 m · LV 7
+18 Dozens in the dark · 84438 m · LV 7
+19 Second voice · 92551 m · LV 8
+20 Black-market brass · 100096 m · LV 8
+21 Platform zero · 103853 m · LV 8
+22 Unpaid extras · 111906 m · LV 8
+23 A debt in the family · 125752 m · LV 8
+24 The dispatcher’s confession · 134950 m · LV 9
+25 The siren rehearsal · 141939 m · LV 9
+26 Green room · 147449 m · LV 9
+27 The road test · 151505 m · LV 9
+28 One working pump · 160992 m · LV 10
+29 Beds for strangers · 168118 m · LV 10
+30 The torn route · 173933 m · LV 10
+31 The first convoy · 178030 m · LV 10
+32 A mouth under the seat · 182737 m · LV 10
+33 No reserved seats · 188331 m · LV 10
+34 No retakes · 194295 m · LV 11
+35 Night freight · 199483 m · LV 11
+36 Dry shoes · 202249 m · LV 11
+37 Hold the line · 210023 m · LV 11
+38 Eight minutes late · 213429 m · LV 11
+39 The red wheel · 219268 m · LV 11
+40 First bus out · 227552 m · LV 11
+Complete. Saved and reloaded 40 missions.
+{
+  choice: 0,
+  objectives: 135,
+  frames: 284988,
+  inspections: 8,
+  bouts: 8,
+  checks: 16,
+  escapes: 4,
+  lines: 167,
+  decisions: 8,
+  retries: 0,
+  score: 65333,
+  flags: [
+    'public',
+    'credit',
+    'decoy',
+    'guarantee',
+    'workers',
+    'nurses',
+    'manual',
+    'cooperative'
+  ]
+}
+1 Eight minutes early · 819 m · LV 2
+2 The woman on channel six · 4294 m · LV 2
+3 Six seconds of silence · 6616 m · LV 3
+4 Three cold glasses · 10648 m · LV 3
+5 The test weight · 12617 m · LV 4
+6 A sleeve full of rain · 16042 m · LV 4
+7 Ringside shelter · 18031 m · LV 4
+8 The shelter with no beds · 23863 m · LV 5
+9 The other corner · 25188 m · LV 5
+10 No bottle on credit · 32957 m · LV 5
+11 Guest list for a flood · 37885 m · LV 5
+12 A face behind the glass · 42058 m · LV 6
+13 A coat that changes colour · 49494 m · LV 6
+14 Chase the blue paint · 54512 m · LV 7
+15 The mayor of the dry lane · 59437 m · LV 7
+16 Below the tide mark · 71590 m · LV 7
+17 A launch without lights · 76075 m · LV 7
+18 Black-market brass · 84587 m · LV 7
+19 Platform zero · 88343 m · LV 8
+20 Second voice · 97333 m · LV 8
+21 Unpaid extras · 111898 m · LV 8
+22 Dozens in the dark · 121663 m · LV 8
+23 A debt in the family · 127507 m · LV 8
+24 The dispatcher’s confession · 136704 m · LV 9
+25 The road test · 140636 m · LV 9
+26 Green room · 146354 m · LV 9
+27 Beds for strangers · 154087 m · LV 9
+28 The siren rehearsal · 160814 m · LV 9
+29 One working pump · 167774 m · LV 10
+30 The torn route · 175194 m · LV 10
+31 The first convoy · 179292 m · LV 10
+32 A mouth under the seat · 185219 m · LV 10
+33 No reserved seats · 191456 m · LV 10
+34 Night freight · 196097 m · LV 11
+35 No retakes · 203005 m · LV 11
+36 Dry shoes · 209364 m · LV 11
+37 Hold the line · 217066 m · LV 11
+38 Eight minutes late · 220472 m · LV 11
+39 The red wheel · 225576 m · LV 11
+40 First bus out · 233860 m · LV 11
+Complete. Saved and reloaded 40 missions.
+{
+  choice: 1,
+  objectives: 135,
+  frames: 292433,
+  inspections: 8,
+  bouts: 8,
+  checks: 16,
+  escapes: 4,
+  lines: 167,
+  decisions: 8,
+  retries: 0,
+  score: 64819,
+  flags: [
+    'alias',     'sealed',
+    'deposit',   'survivors',
+    'generator', 'mechanics',
+    'override',  'openline'
+  ]
+}
+4 local clients synchronized • City nights
+4 local clients synchronized • Last local
+4 local clients synchronized • Coast Run
+renderer: 1.110s
+road [ 319, 10910 ] 11 ms
+line0 [ 366, 30460 ] 22 ms
+line1 [ 112, 23186 ] 23 ms
+line2 [ 298, 18536 ] 14 ms
+line3 [ 107, 23262 ] 25 ms
+line4 [ 141, 45356 ] 26 ms
+line5 [ 111, 23359 ] 26 ms
+line6 [ 291, 20806 ] 16 ms
+line7 [ 98, 21448 ] 27 ms
+line8 [ 230, 25107 ] 19 ms
+line9 [ 106, 23196 ] 27 ms
+line10 [ 143, 45328 ] 25 ms
+street [ 80, 20480 ] 18 ms
+foot [ 99, 31904 ] 22 ms
+talk [ 82, 38677 ] 27 ms
+portrait-meher [ 53, 27224 ] 18 ms
+portrait-spar [ 61, 35471 ] 19 ms
+spar [ 88, 39707 ] 22 ms
+morning [ 102, 46683 ] 28 ms
+morning-two [ 77, 32532 ] 27 ms
+cast-asha [ 84, 30384 ] 26 ms
+cast-damle [ 79, 31880 ] 33 ms
+cast-meher [ 79, 31625 ] 32 ms
+cast-roxy [ 79, 27378 ] 27 ms
+cast-tanya [ 79, 34043 ] 39 ms
+cast-ananya [ 80, 31095 ] 33 ms
+cast-kiara [ 75, 28218 ] 29 ms
+cast-meena [ 82, 32813 ] 28 ms
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> mumbai-overdrive@0.3.0 build
+> vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 2434 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                   1.03 kB │ gzip:   0.63 kB
+dist/assets/jeansF_n-B6EWiVoB.webp                                4.49 kB
+dist/assets/teeM_n-CVbPWhgc.webp                                  4.69 kB
+dist/assets/tuck-CrIFb4K3.webp                                    5.34 kB
+dist/assets/shorts-wGESVWIA.webp                                  5.50 kB
+dist/assets/office_n-DfwCKlso.webp                                5.91 kB
+dist/assets/shorts_n-CTJZ9-Rn.webp                                6.03 kB
+dist/assets/stiletto-CMansgJR.webp                                6.04 kB
+dist/assets/jacketM_n-D6CCSm08.webp                               6.91 kB
+dist/assets/flats-C743xX9s.webp                                   7.62 kB
+dist/assets/suitM-Q8_Mfs8H.webp                                   8.70 kB
+dist/assets/face_f4-LxCrQXHI.webp                                 8.88 kB
+dist/assets/dinner_n-D41TkOUV.webp                                8.93 kB
+dist/assets/robe_n-Bu6sKs0t.webp                                  9.19 kB
+dist/assets/face_f3-DclKXiQV.webp                                 9.44 kB
+dist/assets/face_aaji-CdnVwvFK.webp                               9.84 kB
+dist/assets/sneak-C7trY9ty.webp                                  10.16 kB
+dist/assets/overknee_n-8GSziwLB.webp                             10.22 kB
+dist/assets/face_f1-QE7OQbCi.webp                                10.44 kB
+dist/assets/face_f5-DBA698wB.webp                                10.44 kB
+dist/assets/face_f2-D1ztRQXF.webp                                11.10 kB
+dist/assets/face_koli-D4uXvNzu.webp                              11.41 kB
+dist/assets/sport-Bi3EFMXb.webp                                  12.28 kB
+dist/assets/archivo-vietnamese-wght-normal-XAtsl5Q_.woff2        13.24 kB
+dist/assets/face_guard-ElUFlqlL.webp                             14.40 kB
+dist/assets/face_m2-DmtVYM6N.webp                                14.70 kB
+dist/assets/face_m1-BhXyFvnL.webp                                15.00 kB
+dist/assets/wool-D6OKnlh2.webp                                   15.65 kB
+dist/assets/dialogue-DpSX3EM8.bin                                16.27 kB
+dist/assets/lash-DSWLTEIn.webp                                   16.71 kB
+dist/assets/office-Dho3see9.webp                                 17.66 kB
+dist/assets/teeth-Bief2EnH.webp                                  18.33 kB
+dist/assets/shirtM_n-BYeVyyVW.webp                               19.46 kB
+dist/assets/anton-latin-400-normal-BN8C3kLj.woff2                19.64 kB
+dist/assets/teeM-C-Sp_sJh.webp                                   20.55 kB
+dist/assets/kurta-JHCaKID2.webp                                  22.14 kB
+dist/assets/barlow-condensed-latin-700-normal-BiX1y-Li.woff2     22.39 kB
+dist/assets/barlow-condensed-latin-700-italic-DFSAwAjk.woff2     23.72 kB
+dist/assets/bob-IQdqRk_F.webp                                    24.37 kB
+dist/assets/long-CYpL7rYx.webp                                   24.88 kB
+dist/assets/braid-CxEOHGJM.webp                                  25.04 kB
+dist/assets/mess-DoN0rQW-.webp                                   25.62 kB
+dist/assets/jeansF-Dq-qITi8.webp                                 26.28 kB
+dist/assets/overknee-DLaCq8qC.webp                               27.13 kB
+dist/assets/permanent-marker-latin-400-normal-CV7RJuWh.woff2     27.20 kB
+dist/assets/bowtie-DNL3z-zG.webp                                 28.92 kB
+dist/assets/archivo-latin-ext-wght-normal-C4zznr8T.woff2         32.61 kB
+dist/assets/jacketM-C5CD5XOK.webp                                33.23 kB
+dist/assets/archivo-latin-wght-normal-E0tuGl4L.woff2             34.93 kB
+dist/assets/skin_male-a5mGmPxU.webp                              36.26 kB
+dist/assets/face_meher_2-IIItuljo.webp                           40.49 kB
+dist/assets/bun-QDFrM8bQ.webp                                    41.34 kB
+dist/assets/face_meher_1-qsjk7mz9.webp                           41.71 kB
+dist/assets/face_kiara-CartyQpv.webp                             42.06 kB
+dist/assets/face_meher-8nLlLpvB.webp                             42.47 kB
+dist/assets/harem-CaqpmCfI.webp                                  44.89 kB
+dist/assets/skin_female-BhU3XM61.webp                            44.92 kB
+dist/assets/sweater-CpQFiJIR.webp                                44.98 kB
+dist/assets/face_ananya_2-CsbQpJ-m.webp                          45.21 kB
+dist/assets/face_tanya-C4sqJV2F.webp                             45.37 kB
+dist/assets/face_gauri_2-D-338w97.webp                           45.71 kB
+dist/assets/pony-BNc6zLEv.webp                                   46.10 kB
+dist/assets/face_ananya_1-DUzgmofW.webp                          46.62 kB
+dist/assets/face_gauri_1-D6qa5nUL.webp                           46.81 kB
+dist/assets/midi-B7rAxB3n.webp                                   46.82 kB
+dist/assets/face_ananya-3Krq-Kyc.webp                            47.13 kB
+dist/assets/gown-DYNsSyFF.webp                                   47.18 kB
+dist/assets/face_gauri-C2BMxJAK.webp                             47.52 kB
+dist/assets/face_rohan-36MuQsmC.webp                             48.11 kB
+dist/assets/face_roxy-BBBXvsFP.webp                              50.82 kB
+dist/assets/swept-6ToKUZc9.webp                                  54.09 kB
+dist/assets/dinner-CcqpntBl.webp                                 56.82 kB
+dist/assets/short-OBQdye62.webp                                  57.22 kB
+dist/assets/shirtM-DiW-XYHM.webp                                 59.54 kB
+dist/assets/face_bunty-DfTdC3ND.webp                             60.55 kB
+dist/assets/face_veer-DKSpQN4Q.webp                              62.51 kB
+dist/assets/knee-cVB_PQgC.webp                                   63.72 kB
+dist/assets/wavy-J0x2aI35.webp                                   68.14 kB
+dist/assets/bodycon-CdSotTvQ.webp                                70.54 kB
+dist/assets/crop-Czn19vdO.webp                                   81.00 kB
+dist/assets/face_dada--PqU14vp.webp                              82.69 kB
+dist/assets/straight-8w42PCh5.webp                               85.59 kB
+dist/assets/longskirt-DTJ-02d9.webp                              95.12 kB
+dist/assets/curl-B8nIfakR.webp                                  111.27 kB
+dist/assets/monsoon-CTkSyBSZ.webp                               230.40 kB
+dist/assets/map-data-DTfzwZKd.zip                               449.18 kB
+dist/assets/chase-DHKRTth3.mp3                                1,185.55 kB
+dist/assets/title-CxybIAhS.mp3                                1,218.96 kB
+dist/assets/people-Cr5jS0F0.bin                               3,899.96 kB
+dist/assets/index-BzKB2KUL.css                                   40.58 kB │ gzip:  11.16 kB
+dist/assets/index-DOSbHuVh.js                                 2,074.48 kB │ gzip: 686.43 kB
+
+(!) Some chunks are larger than 2000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.88s
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> mumbai-overdrive@0.3.0 portable
+> vite build --mode portable
+
+vite v7.3.7 building client environment for portable...
+transforming...
+✓ 2434 modules transformed.
+
+(!) outDir <portable> is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-1JfuuoWD.js
+[plugin vite:singlefile] Inlining: style-tsiyjr7o.css
+computing gzip size...
+../portable/index.html  15,047.46 kB │ gzip: 10,395.20 kB
+✓ built in 4.00s
