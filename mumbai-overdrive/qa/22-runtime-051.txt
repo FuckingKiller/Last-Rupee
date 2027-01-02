@@ -313,3 +313,13 @@ WebGL2 context active, SwiftShader
 360 800 intersections []
 412 915 intersections []
 1280 720 intersections []
+
+Post-release tutorial correction · How to play, venue names, bid, metadata and browser retest
+dist/assets/index-CQ-L3ySM.css                                   51.91 kB │ gzip:  13.86 kB
+dist/assets/index-DkApOtX9.js                                 2,156.79 kB │ gzip: 718.42 kB
+Studio, first three letters and bid in How to play, all 50 briefings, city views, three active story pins, ten job pins, venue guide, zoom, marker selection, roadside repair, Exit/Enter, keyboard map, nearby start, pause and automatic resume passed.
+390 844 intersections []
+844 390 intersections []
+360 800 intersections []
+412 915 intersections []
+1280 720 intersections []

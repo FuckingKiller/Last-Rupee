@@ -41,6 +41,12 @@ const fs = require('node:fs')
     const snap = async (name) => p.screenshot({ path: '.playtest/mobile/' + name + '.png' })
     await p.waitForTimeout(1400)
     await snap('ident')
+    await btn('How to play').tap()
+    await p.getByText(/M takes you to Meher/).waitFor()
+    await p.getByText(/deposit ₹15,000 by day 30/).waitFor()
+    assert.equal(await p.getByText(/exclamation mark/).count(), 0)
+    await snap('first-stops')
+    await btn('Close').tap()
     await btn('Continue').tap()
     await btn('Open city map').tap({ timeout: 40000 })
     await p.locator('.missionPin').first().waitFor()
@@ -109,7 +115,7 @@ const fs = require('node:fs')
     await p.locator('.hud').waitFor()
     assert.deepEqual(errors, [])
     console.log(
-      'Studio, all 50 briefings, city views, three active story pins, ten job pins, venue guide, zoom, marker selection, roadside repair, Exit/Enter, keyboard map, nearby start, pause and automatic resume passed.',
+      'Studio, first three letters and bid in How to play, all 50 briefings, city views, three active story pins, ten job pins, venue guide, zoom, marker selection, roadside repair, Exit/Enter, keyboard map, nearby start, pause and automatic resume passed.',
     )
   } finally {
     await browser.close()

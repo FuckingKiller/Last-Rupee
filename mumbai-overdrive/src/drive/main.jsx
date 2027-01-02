@@ -452,6 +452,14 @@ function Row({ marker, icon: Icon, face: id, label, detail, end, onClick, disabl
 }
 function Controls() {
   const list = [
+    [
+      'First stops',
+      'After the rescue, tap the minimap and pick a gold letter. M takes you to Meher at Rangrez, B to Bunty at the tea counter and A to Asha at Worli Sea Face.',
+    ],
+    [
+      'Your bid',
+      'Map → Story → Salvi Motors shows the case so far. Own a business, earn 50 rep and deposit ₹15,000 by day 30. The investigation stays open if you miss the bid.',
+    ],
     ['WASD / Arrows', 'Walk or drive. On touch, use the left stick and pedals.'],
     ['Mouse / Swipe', 'Look around. Click to punch on foot. C resets the view and changes zoom.'],
     ['E / Enter', 'Interact or talk. Follow the gold marker on foot. Turn with A/D or swipe to aim.'],
@@ -465,7 +473,7 @@ function Controls() {
     ],
     [
       'Progress',
-      'Story missions start at 1,200 points and 5 rep, jobs at 500 points and 2 rep. Points raise difficulty and pay. Rep earns trust. Hurting pedestrians costs up to 3 rep.',
+      'Story missions start at 1,200 points and 5 rep, jobs at 500 points and 2 rep. Points raise difficulty and pay. Rep opens new contacts. Outings build trust. Hurting pedestrians costs up to 3 rep.',
     ],
     [
       'Clock',
@@ -478,6 +486,14 @@ function Controls() {
     [
       'Retry',
       'Retry checkpoint restores the current leg. Restart resets the entire run. Abandon returns you to its starting street.',
+    ],
+    [
+      'Crew',
+      'After a first outing, check Phone → Crew for a photo invitation. A private print builds trust. A fleet poster earns reputation.',
+    ],
+    [
+      'City views',
+      'Between jobs, open Map → Places → City views. Preview a landmark, then set GPS to visit it.',
     ],
     ['V', 'Cruise to a tracked stop outside races and chases. Steer to take over.'],
     ['Shift / Space', 'Sprint or use installed nitro. Space jumps on foot and drifts while driving.'],
@@ -728,8 +744,9 @@ function Title() {
           {sheet === 'help' ? (
             <>
               <p className="lead">
-                Find relief bus 27. Take Basanti across the Sea Link. Then pick a gold exclamation mark on the
-                map or explore Mumbai freely.
+                Rohan gave you ₹1 and offered you a valet job at his wedding to Kiara. You have 30 days to win
+                the hotel’s transport contract. Your first fare is a rescue. Follow bus 27 across the Sea Link
+                in Basanti.
               </p>
               <Controls />
             </>

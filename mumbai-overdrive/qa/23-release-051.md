@@ -57,3 +57,7 @@ WEBGL=1 QUICK=1 node tools/browser.cjs
 ```
 
 Use **Pause → Playtest notes** to copy a report. Include which turn, control or line triggered the issue. Saved games stay in local browser storage. The GitHub checkpoint preserves the project, code and assets.
+
+### Tutorial follow-up
+
+After deployment, a Chrome walkthrough confirmed that Watch opening advanced from Veer’s ring to Hotel Samudra automatically. The help panel still referred to an old exclamation point. The follow-up corrects that instruction, identifies the M, B and A destinations, and explains the bid and photo invitations. It changes help text and page metadata only. Build, type checking, five viewport checks and the mobile guide and map scenario were rerun. See the end of the [test output](22-runtime-051.txt).
