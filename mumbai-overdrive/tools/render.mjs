@@ -12,7 +12,7 @@ const images = 'src/assets/people/tex'
 const files = Object.fromEntries((await readdir(images)).map((n) => [n, resolve(images, n)]))
 await build({
   stdin: {
-    contents: `export * from './src/drive/blocks';export * from './src/game/input';export * from './src/drive/scene';export * from './src/drive/engine';export * from './src/drive/world';export {aftermath,opening as shots} from './src/drive/night'`,
+    contents: `export * from './src/drive/portraits';export * from './src/drive/blocks';export * from './src/game/input';export * from './src/drive/scene';export * from './src/drive/engine';export * from './src/drive/world';export {aftermath,opening as shots} from './src/drive/night'`,
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -35,7 +35,15 @@ await build({
     },
   ],
 })
-const { landmarks, webGL, Engine, places: P, shots, aftermath } = await import('../.playtest/render.mjs')
+const {
+  portraits,
+  landmarks,
+  webGL,
+  Engine,
+  places: P,
+  shots,
+  aftermath,
+} = await import('../.playtest/render.mjs')
 const g = new Engine(),
   canvas = createCanvas(896, 504)
 g.begin()
@@ -59,6 +67,14 @@ async function capture(name, n = 5) {
   await writeFile('.playtest/' + name + '.jpg', canvas.toBuffer('image/jpeg', 92))
 }
 await capture('road')
+for (const [id, card] of Object.entries(portraits)) {
+  g.portrait = { id, angle: 0, wide: false }
+  g.sight = card.at
+  g.show('portrait')
+  await capture('print-' + id, 1)
+}
+g.show('play')
+
 for (const id of Object.keys(landmarks)) {
   g.sight = id
   g.show('lookout')

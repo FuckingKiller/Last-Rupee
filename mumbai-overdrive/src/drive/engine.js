@@ -1,3 +1,4 @@
+import { photoAt } from './portraits'
 import { tender, affinity } from './wedding'
 import { cityTraffic } from './traffic'
 import { keepInside, fieldStart, fieldAct, fieldNext, fieldStatus } from './field'
@@ -128,6 +129,7 @@ export class Engine {
   }
   reset() {
     this.conferenceConfirmed = false
+    this.portrait = null
     this.retryPoint = null
     this.checkpoint = null
     this.borrowed = false
@@ -818,6 +820,7 @@ export class Engine {
       this.advance()
       return
     }
+    if (photoAt(this, this.companion) && !this.pin && !this.selected) return this.show('venue')
     if (!this.task && !this.heat && this.near) {
       const jobs = this.available.filter((m) => m.from === this.near.id)
       if (jobs.length === 1 && !venues[this.near.id] && this.near.id !== 'garage') return this.start(jobs[0])

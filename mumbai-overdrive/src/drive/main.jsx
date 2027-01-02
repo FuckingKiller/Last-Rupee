@@ -1,3 +1,4 @@
+import { portraits, photoAt, keepPortrait } from './portraits'
 import { tender, bill, recap, styleResult, confidence, affinity, background } from './wedding'
 import { why, guide, unlocks, symbol, placePins } from './briefings'
 import { yes, merchandise, inviteLine, sunitaLines, lastRide } from './side'
@@ -1051,7 +1052,9 @@ function App() {
           <Panels />
         )}
       </div>
-      {g.toasting > 0 && !['map', 'lookout', 'dialog'].includes(a) && <div className="toast">{g.toast}</div>}
+      {g.toasting > 0 && !['map', 'lookout', 'portrait', 'dialog'].includes(a) && (
+        <div className="toast">{g.toast}</div>
+      )}
     </>
   )
 }
@@ -1186,33 +1189,35 @@ function Hud() {
     ? g.here
       ? g.field.at.name
       : null
-    : here && g.pin?.id === 'garage' && t
-      ? 'Visit workshop'
-      : here && !g.step?.stunts
-        ? g.step?.walk && !g.pin
-          ? g.inCar
-            ? 'Step out'
-            : 'Inspect'
-          : g.step?.test
-            ? g.step.test === 'Box'
-              ? 'Enter fight'
-              : actionName(g.step)
-            : g.step?.buy
-              ? 'Visit Rangrez'
-              : g.step?.choices
-                ? 'Make a choice'
-                : g.pin
-                  ? g.selected
-                    ? 'Start ' + g.selected.title
-                    : g.pin.id
-                      ? 'Visit ' + g.pin.name
-                      : 'Clear pin'
-                  : 'Interact'
-        : !t && !taskPoint && g.near
-          ? g.selectedMission && !venues[g.near.id] && g.near.id !== 'garage'
-            ? 'Start ' + g.selectedMission.title
-            : 'Visit ' + g.near.name
-          : null
+    : !g.selected && photoAt(g, g.companion) && (!g.pin || here)
+      ? 'Photo with ' + nameOf(g.companion)
+      : here && g.pin?.id === 'garage' && t
+        ? 'Visit workshop'
+        : here && !g.step?.stunts
+          ? g.step?.walk && !g.pin
+            ? g.inCar
+              ? 'Step out'
+              : 'Inspect'
+            : g.step?.test
+              ? g.step.test === 'Box'
+                ? 'Enter fight'
+                : actionName(g.step)
+              : g.step?.buy
+                ? 'Visit Rangrez'
+                : g.step?.choices
+                  ? 'Make a choice'
+                  : g.pin
+                    ? g.selected
+                      ? 'Start ' + g.selected.title
+                      : g.pin.id
+                        ? 'Visit ' + g.pin.name
+                        : 'Clear pin'
+                    : 'Interact'
+          : !t && !taskPoint && g.near
+            ? g.selectedMission && !venues[g.near.id] && g.near.id !== 'garage'
+              ? 'Start ' + g.selectedMission.title
+              : 'Visit ' + g.near.name
+            : null
   const tip =
     g.introTip > 0
       ? g.touched
@@ -1416,6 +1421,76 @@ function Hud() {
       </div>
       {g.touched && <Touch />}
     </div>
+  )
+}
+function portrait(id, shoot = false) {
+  lastKey = ''
+  const previous = g.s.album?.[id]
+  g.portrait = previous
+    ? { ...previous }
+    : {
+        id,
+        shoot: shoot && photoAt(g, id),
+        wide: (shoot && g.portrait?.wide) || false,
+        angle: (shoot && g.portrait?.angle) || 0,
+      }
+  g.sight = portraits[id].at
+  g.show('portrait')
+}
+function Portrait() {
+  const q = g.portrait,
+    { id, choice } = q,
+    m = portraits[id],
+    history = g.s.album?.[id]
+  function edit(change) {
+    Object.assign(q, change)
+    lastKey = ''
+    g.notify()
+  }
+  const current = g.companion === id && photoAt(g, id)
+  return (
+    <aside className="cityView portrait">
+      <header>
+        <span>
+          {nameOf(id)}　/　{m.title}
+        </span>
+        <button onClick={() => g.show('play')}>Close</button>
+      </header>
+      <footer>
+        <strong>
+          {P[m.at].name} · {choice ? 'Day ' + history.day : q.shoot ? 'On location' : 'Photo invitation'}
+        </strong>
+        <p>{m[choice || 'brief']}</p>
+        {!choice && (
+          <div className="lens">
+            <button onClick={() => edit({ angle: (q.angle + 1) % 3 })}>Angle {q.angle + 1} / 3</button>
+            <button onClick={() => edit({ wide: !q.wide })}>{q.wide ? 'Portrait' : 'Full length'}</button>
+          </div>
+        )}
+        {choice ? (
+          <>
+            <b>{choice === 'private' ? 'Private album · Trust +12' : 'On the fleet · Rep +4'}</b>
+            <div className="lens">
+              <button onClick={() => edit({ today: !q.today })}>
+                {q.today ? 'View original print' : 'Compare current look'}
+              </button>
+            </div>
+          </>
+        ) : q.shoot ? (
+          <>
+            <small>Choose one print · 30 min</small>
+            <div className="prints">
+              <button onClick={() => keepPortrait(g, 'private')}>Keep it private · +12 trust</button>
+              <button onClick={() => keepPortrait(g, 'public')}>Fleet poster · +4 rep</button>
+            </div>
+          </>
+        ) : (
+          <button className="expose" onClick={() => (current ? portrait(id, true) : g.invite(id, P[m.at]))}>
+            {current ? 'Take portrait' : 'Invite & set GPS'}
+          </button>
+        )}
+      </footer>
+    </aside>
   )
 }
 function lookAtSite(id) {
@@ -1960,6 +2035,13 @@ function Crew({ id }) {
       )}
       {n > 0 && (
         <>
+          <Row
+            icon={Camera}
+            label={(s.album?.[id] ? 'Photo album · ' : 'Photo invitation · ') + portraits[id].title}
+            detail={s.album?.[id] ? 'See your saved print and compare today’s look.' : portraits[id].brief}
+            disabled={!!g.task || !!g.heat || g.practice}
+            onClick={() => portrait(id)}
+          />
           <details>
             <summary>Shared memories · {n}</summary>
             {memories[id].slice(0, n).map((line, i) => (
@@ -2311,6 +2393,14 @@ function Venue() {
           Finish the active run and clear your wanted level before starting another activity.
         </p>
       )}
+      {photoAt(g, crew) && (
+        <Row
+          icon={Camera}
+          label={'Take portrait · ' + nameOf(crew)}
+          detail={portraits[crew].brief}
+          onClick={() => portrait(crew, true)}
+        />
+      )}
       {free && runs.map((m) => <MissionRow key={m.id} m={m} />)}
       {free &&
         jobs
@@ -2658,6 +2748,7 @@ function Panels() {
   const a = g.panel,
     t = g.task,
     d = g.dialog
+  if (a === 'portrait') return <Portrait />
   if (a === 'lookout') return <CityView />
   if (a === 'conference')
     return (
@@ -2781,9 +2872,26 @@ function Panels() {
         </div>
         {t.final && <p className="lead">{epilogue()}</p>}
         <Rewards result={g.result} />
+        {t.date === 1 && (
+          <p className="howHere">
+            Photo invitation from {nameOf(t.who)} · Visit Phone → Crew to choose a portrait for the fleet or a
+            private print.
+          </p>
+        )}
         {t.date && styleResult(g.s, t.who) && (
           <p className="howHere">
             {styleResult(g.s, t.who)} · Trust {g.s.xp[t.who]} · Confidence {confidence(g.s, t.who)}
+          </p>
+        )}
+        {t.id === 'invitation' && Object.keys(g.s.album || {}).length > 0 && (
+          <p className="howHere">
+            {Object.values(g.s.album)
+              .map((q) =>
+                q.choice === 'public'
+                  ? nameOf(q.id) + '’s poster hangs beside the hotel rank.'
+                  : nameOf(q.id) + '’s print is tucked inside your fare book.',
+              )
+              .join(' ')}
           </p>
         )}
         {t.id === 'invitation' && (

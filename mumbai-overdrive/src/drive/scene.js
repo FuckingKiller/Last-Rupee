@@ -1,3 +1,4 @@
+import { portraits } from './portraits'
 import { buildLandmarks } from './landmarks'
 import { monuments } from './blocks'
 import { places as P } from './world'
@@ -534,12 +535,14 @@ export async function webGL(canvas, gl, game) {
     characters.add(key)
     let a = cast.get(key)
     const street = key.startsWith('ped')
+    const snapshot = key === 'portrait' && game.portrait?.style && !game.portrait.today
+    const actorState = snapshot ? { ...game.s, styles: { [id]: game.portrait.style } } : game.s
     const hash = street
       ? key + id
-      : id + game.s.outfit + JSON.stringify(game.s.styles[id]) + game.s.gear.join()
+      : id + game.s.outfit + JSON.stringify(actorState.styles[id]) + game.s.gear.join()
     if (a?.hash !== hash) {
       a?.body.dispose()
-      const outfit = model(id, game.s)
+      const outfit = model(id, actorState)
       if (street) {
         const j = Number(key.slice(3)) || 0
         const palette = [
@@ -586,14 +589,15 @@ export async function webGL(canvas, gl, game) {
   }
   function render(g, dt) {
     props.update(dt)
-    for (const p of frontages) p.board.visible = g.panel !== 'lookout' && !p.pole.mesh.state
+    for (const p of frontages)
+      p.board.visible = !['lookout', 'portrait'].includes(g.panel) && !p.pole.mesh.state
     displayKit(g.playing ? g.field?.at : null)
     const intro = g.panel === 'intro',
       talking = g.panel === 'dialog'
     city.visible = !showLocation(g) && !g.field?.shore
     set.group.visible = intro
     fill.intensity = intro ? 2.35 : talking || g.fight ? 1.9 : 0
-    if (g.panel === 'lookout' && monuments[g.sight]) {
+    if (['lookout', 'portrait'].includes(g.panel) && monuments[g.sight]) {
       const m = monuments[g.sight],
         q = P[g.sight]
       cam.aspect = canvas.width / canvas.height
@@ -630,6 +634,33 @@ export async function webGL(canvas, gl, game) {
         marker.visible =
         wear.visible =
           false
+      if (g.panel === 'portrait') {
+        const shot = g.portrait,
+          id = shot.id
+        const aim = dir(q, m) + [0, -0.38, 0.38][shot.angle]
+        const eye = shift(q, aim, shot.wide ? -3.25 : -1.94)
+        const y = shot.wide ? 1.08 : 1.49
+        cam.position.set(eye.x, y, eye.z)
+        cam.lookAt(q.x, shot.wide ? 0.83 : 1.34, q.z)
+        cam.fov = (shot.wide ? 43 : 36) + Math.max(0, 1 - cam.aspect) * 14
+        cam.updateProjectionMatrix()
+        fill.intensity = 2
+        fill.position.set(eye.x, 2.14, eye.z)
+        fill.target.position.set(q.x, 1.4, q.z)
+        const star = actor('portrait', id, q, 0, dir(q, eye), portraits[id].pose, 0, 0.12)
+        if (star) {
+          star.gaze = new T.Vector3(eye.x, y, eye.z)
+          star.mood = shot.choice === 'private' ? 'flirt' : 'smile'
+          for (let pass = 0; pass < 5; pass++) {
+            star.pose(0.09, portraits[id].pose, 0, 1.12)
+            star.face(0.09, false, 1.12)
+          }
+          const head = star.headAt().y
+          const vertical = cam.aspect < 0.95
+          const center = shot.wide ? (vertical ? head * 0.42 : head * 0.55) : head - (vertical ? 0.25 : 0.34)
+          cam.lookAt(q.x, center, q.z)
+        }
+      }
       if (cpu) scene.userData.shadows = []
       lights?.(q, 0, [], cast)
       tick = 0

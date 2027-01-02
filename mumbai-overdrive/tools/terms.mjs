@@ -67,3 +67,32 @@ assert(g.fight && g.fight.counters === 0 && g.fight.enemy > 0)
 console.log(
   'Business eligibility, one deposit, save/reload, hotel confirmation, rollback, late bid, income bonus, two relationship paths and eight seconds of unguarded punch spam verified.',
 )
+
+const { portraits, photoAt, keepPortrait } = await import('../src/drive/portraits.js')
+for (const [id, story] of Object.entries(portraits)) {
+  g.begin(null, true)
+  g.carAt(P[story.at], 'rani', P.sea)
+  g.s.styles[id] = { outfit: 1 }
+  g.companion = id
+  assert(!photoAt(g, id))
+  g.s.dates[id] = 1
+  g.portrait = { id, angle: 2, wide: false, shoot: true }
+  g.show('portrait')
+  g.heat = 1
+  assert(!keepPortrait(g, 'private'))
+  g.heat = 0
+  assert(photoAt(g, id))
+  const path = ['meher', 'ananya', 'tanya'].includes(id) ? 'private' : 'public'
+  assert(keepPortrait(g, path))
+  assert.equal(g.s.xp[id] || 0, path === 'private' ? 12 : 0)
+  assert.equal(g.s.rep, path === 'public' ? 4 : 0)
+  g.s.styles[id].outfit = 3
+  assert.equal(g.s.album[id].style.outfit, 1)
+  assert(!keepPortrait(g, 'public'))
+  g.begin('auto')
+  assert.equal(g.s.album[id].choice, path)
+  assert.equal(g.s.album[id].angle, 2)
+}
+console.log(
+  'Six personal shoots, gates on first outing and pursuit, exclusive trust or reputation reward, frozen style and reload passed.',
+)

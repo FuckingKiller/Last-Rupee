@@ -3072,3 +3072,12 @@ details p + p {
 .cityView button{background:#122539eb;border:1px solid #ffffff6b;color:white;border-radius:8px;padding:8px 14px;min-height:44px;min-width:46px;font-weight:750}
 .cityView nav button:nth-child(2){background:#ffc250;color:#1b1e22;min-width:158px}
 @media(max-height:540px){.cityView p,.cityView strong{display:none}.cityView footer{display:flex;align-items:center;justify-content:space-between;gap:9px;padding-top:20px}.cityView h2{font-size:22px}}
+.portrait header span{max-width:70%;line-height:1.1}
+.portrait footer{background:linear-gradient(transparent,#06121bef 20%,#05131b 100%);padding-top:40px}
+.portrait footer p{display:block;line-height:1.29;margin:6px 0 9px}
+.portrait .lens,.portrait .prints{display:flex;gap:6px;align-items:center;margin:5px 0}
+.portrait footer button{padding:7px 10px;font-size:14px;min-height:44px}
+.portrait .expose,.portrait .prints button:first-child{color:#152332;background:#ffcc59}
+.portrait b{font-size:15px;color:#87edc9}
+@media(orientation:portrait){.portrait .lens{position:absolute;top:max(65px,calc(env(safe-area-inset-top) + 52px));left:18px}}
+@media(orientation:landscape){.portrait footer{width:35%;margin-left:auto;background:#071723d9;border-radius:12px 0 0;padding:12px;max-height:77dvh;overflow:auto;display:block}.portrait footer p{display:block;font-size:14px}.portrait footer strong{display:block;font-size:15px}.portrait .prints{flex-wrap:wrap}.portrait footer button{font-size:13px}}
