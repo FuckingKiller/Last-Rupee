@@ -1,0 +1,7 @@
+1 meher 5.23 seconds, ended with controls and subtitles inside 360 × 800.
+2 veer 3.22 seconds, ended with controls and subtitles inside 360 × 800.
+3 meher 5.62 seconds, ended with controls and subtitles inside 360 × 800.
+4 veer 3.65 seconds, ended with controls and subtitles inside 360 × 800.
+5 meher 3.98 seconds, ended with controls and subtitles inside 360 × 800.
+6 veer 2.35 seconds, ended with controls and subtitles inside 360 × 800.
+Foot controls [ 'Punch', 'Jump', 'Block' ]

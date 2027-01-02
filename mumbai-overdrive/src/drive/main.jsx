@@ -1,4 +1,4 @@
-import { yes, merchandise, inviteLine, sunitaLines } from './side'
+import { yes, merchandise, inviteLine, sunitaLines, lastRide } from './side'
 import { actionName, fieldStatus } from './field'
 import { TouchControls } from './Touch'
 import React, { useState, useRef, useEffect } from 'react'
@@ -23,6 +23,7 @@ import {
   Clock,
   ScanLine,
   BookOpen,
+  ClipboardCopy,
   Check,
   Lock,
   X,
@@ -170,7 +171,10 @@ function init() {
     }
     input.reset()
     sound.suspend(true)
-    if (g.playing && !g.multi) g.show('pause')
+    if (g.playing && !g.multi) {
+      if (!g.heat && !g.task?.race && !g.fight && !g.board) g.save()
+      g.show('pause')
+    }
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clear()
@@ -180,7 +184,7 @@ function init() {
     }
   })
   window.addEventListener('pagehide', () => {
-    if (g.playing && !g.multi && !g.heat) g.save()
+    if (g.playing && !g.multi && !g.heat && !g.task?.race && !g.fight && !g.board) g.save()
     g.net?.close()
   })
   window.addEventListener(
@@ -228,9 +232,14 @@ function init() {
     }
   })
   let last = performance.now(),
+    frameMs = 16.7,
     uiT = 0
   const frame = (now) => {
     const dt = clamp((now - last) * 0.001, 0.001, 0.08)
+    if (g.playing && now - last < 1200) {
+      frameMs = 0.93 * frameMs + 0.07 * (now - last)
+      g.fps = Math.round(1000 / Math.max(1, frameMs))
+    }
     last = now
     requestAnimationFrame(frame)
     if (document.hidden || g.loadError) return
@@ -647,7 +656,7 @@ function Title() {
       </div>
       <div className="base">
         <div className="credit">
-          Created by <strong>Abhishek Gupta</strong>
+          Created by <strong>Abhishek Gupta</strong> <small className="buildNo">0.4</small>
         </div>
         {!g.touched && (
           <div className="keys">
@@ -2025,23 +2034,7 @@ function Venue() {
             label="Last ride home"
             detail="Ferry the night shift from the cabaret to the terminus and the station."
             end={cash(g.payout({ job: true, pay: 1400 }))}
-            onClick={() =>
-              g.start({
-                id: 'job-show',
-                job: true,
-                who: 'sunita',
-                title: 'Last ride home',
-                from: 'room',
-                pay: 1400,
-                pitch: sunitaLines[2],
-                steps: [
-                  { p: 'terminal', board: true, t: 'Drop the performers at CSMT.' },
-                  { p: 'station', t: 'Take Sunita back to Bandra Station.' },
-                ],
-                closing:
-                  'Sunita keeps the late set on the programme. The performers have a standing ride home.',
-              })
-            }
+            onClick={() => g.start(lastRide)}
           />
         </>
       )}
@@ -2085,10 +2078,97 @@ function epilogue() {
     (g.s.partner ? together[g.s.partner] : 'Veer takes the empty seat beside his driver for once.')
   )
 }
+function PlaytestNotes() {
+  const [note, setNote] = useState('')
+  const [feedback, status] = useState('')
+  const output = useRef(null)
+  const point = g.p
+  const title = g.task?.title || g.multi?.mode || 'Free roam'
+  const details = [
+    'Mumbai Overdrive 0.4 · ' + title + (g.task ? ' · ' + (g.index + 1) + '/' + g.task.steps.length : ''),
+    g.field?.at.name || g.step?.t || g.pin?.name,
+    district(point) +
+      ' · ' +
+      (g.road?.e?.name || closest(point).name) +
+      ' · X ' +
+      point.x.toFixed(1) +
+      ' Z ' +
+      point.z.toFixed(1),
+    'Day ' +
+      g.s.day +
+      ' · ' +
+      clock(g.s.hour) +
+      ' · ' +
+      (g.inCar ? vehicleNames[g.car.id] : 'On foot') +
+      ' · HP ' +
+      Math.ceil(g.s.hp) +
+      ' · Vehicle ' +
+      Math.round(g.condition) +
+      '%',
+    g.view +
+      ' / ' +
+      settings.quality +
+      ' · ' +
+      innerWidth +
+      ' × ' +
+      innerHeight +
+      ' · ' +
+      (g.touched ? 'Touch' : 'Keyboard') +
+      (g.fps ? ' · ~' + g.fps + ' fps' : ''),
+    note.trim(),
+  ]
+    .filter(Boolean)
+    .join('\n')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(details)
+      status('Copied. Paste it with your review.')
+    } catch {
+      output.current.focus()
+      output.current.select()
+      status('Copy the selected text to share it.')
+    }
+  }
+  return (
+    <Sheet title="Playtest notes" kicker="Mumbai Overdrive 0.4" back={() => g.show('pause')}>
+      <p className="lead">Capture the spot where you found a problem. Nothing is sent automatically.</p>
+      <label className="reviewNote">
+        What happened?
+        <textarea
+          value={note}
+          rows={3}
+          placeholder="What did you try and what did you see?"
+          onChange={(e) => {
+            status('')
+            setNote(e.target.value)
+          }}
+          onKeyDown={(e) => e.stopPropagation()}
+        />
+      </label>
+      <textarea
+        className="reviewSummary"
+        aria-label="Playtest details"
+        ref={output}
+        value={details}
+        rows={7}
+        readOnly
+        onKeyDown={(e) => e.stopPropagation()}
+      />
+      <button className="primary" onClick={copy}>
+        <ClipboardCopy />
+        Copy details
+      </button>
+      <p role="status" className="lead">
+        {feedback}
+      </p>
+    </Sheet>
+  )
+}
 function Panels() {
   const a = g.panel,
     t = g.task,
     d = g.dialog
+  if (a === 'review') return <PlaytestNotes />
   if (a === 'phone') return <Phone />
   if (a === 'map') return <BigMap />
   if (a === 'venue') return <Venue />
@@ -2254,6 +2334,12 @@ function Panels() {
           }
         />
       )}
+      <Row
+        icon={ClipboardCopy}
+        label="Playtest notes"
+        detail="Copy your location, objective and display settings."
+        onClick={() => g.show('review')}
+      />
       <Row icon={Settings} label="Settings" onClick={() => g.show('settings')} />
       <Row icon={Gamepad2} label="How to play" onClick={() => g.show('guide')} />
       <Row

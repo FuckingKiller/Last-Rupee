@@ -22,10 +22,20 @@ const jobs = {
     ['speaker', 'Connect speaker'],
     ['switch', 'Go live'],
   ],
+  Collect: [
+    ['case', 'Pick up parcel'],
+    ['person', 'Find the contact'],
+    ['proof', 'Collect receipt'],
+  ],
+  Stroll: [
+    ['walk', 'Meet up'],
+    ['walk', 'Walk together'],
+    ['walk', 'Return'],
+  ],
   Swim: [
     ['float', 'Take life ring'],
-    ['person', 'Assist swimmer'],
-    ['van', 'Meet lifeguard'],
+    ['swimmer', 'Throw life ring'],
+    ['person', 'Meet lifeguard'],
   ],
   Pour: [
     ['flask', 'Fill flask'],
@@ -52,7 +62,8 @@ const names = {
   beach: ['Get receiver', 'Capture alarm'],
 }
 export const actionName = (st) =>
-  ({
+  st?.action ||
+  {
     Fit: 'Open kit',
     Focus: 'Investigate',
     Listen: 'Find signal',
@@ -60,7 +71,7 @@ export const actionName = (st) =>
     Beat: 'Set up sound',
     Swim: 'Join rescue',
     Pour: 'Start tea run',
-  })[st?.test]
+  }[st?.test]
 export function fieldStart(g, st) {
   if (g.inCar && g.car.speed > 3) return g.msg('Brake first to work on foot.')
   if (g.inCar) g.vehicle()
@@ -82,6 +93,9 @@ export function fieldStart(g, st) {
     let label = names[st.p]?.[i] || verb
     if (st.test === 'Focus' || st.test === 'Pour' || st.test === 'Swim' || g.task.date) label = verb
     if (g.task.id === 'house') label = names.room[i]
+    if (st.labels?.[i]) label = st.labels[i]
+    if (g.task.id === 'date-ananya0' && i === 1) type = 'portrait'
+    if (g.task.id === 'date-kiara1' && i === 1) type = 'portrait'
     return { ...shift(place, h, along * d, across * side), h: h + across * Math.PI * 0.5, type, name: label }
   })
   // Photographs and radio samples require a real sightline from the first
@@ -89,7 +103,26 @@ export function fieldStart(g, st) {
   if (stops.length && g.task.steps[g.index + 1]?.heat)
     stops.push({ x: g.car.x, z: g.car.z, type: 'return', name: 'Get back in' })
   g.field = { kind: st.test, stops, i: 0, origin: place.id }
-  if (sets[place.id]) {
+  if (st.test === 'Swim' || st.test === 'Stroll') {
+    const f = g.field
+    f.room = { x: place.x, z: place.z, h: 0 }
+    f.door = { ...g.man, speed: 0 }
+    f.shore = true
+    f.rescue = g.task.id === 'job-swim'
+    if (!f.rescue && st.test === 'Swim') {
+      stops[1].type = 'walk'
+      stops[1].name = st.labels?.[1] || 'Meet at the red flag'
+      stops[2].type = 'walk'
+      stops[2].name = st.labels?.[2] || 'Finish the lap'
+    }
+    const at = [
+      [-2.64, -1.61],
+      [2.53, f.rescue ? 5.7 : 0.77],
+      [0.68, -2.21],
+    ]
+    stops.forEach((q, i) => Object.assign(q, shift(place, 0, ...at[i]), { h: Math.PI / 2 }))
+    g.man = { ...shift(place, 0, 0, -2.53), speed: 0, h: -Math.PI / 2 }
+  } else if (sets[place.id]) {
     const f = g.field
     f.room = { x: place.x, z: place.z, h }
     f.door = { ...g.man, speed: 0 }
@@ -115,7 +148,7 @@ export function fieldNext(g) {
   const f = g.field
   if (!f) return
   f.at = f.stops[f.i]
-  f.aim = f.i === 1 && (f.kind === 'Listen' || f.kind === 'Focus')
+  f.aim = f.i === 1 && (f.kind === 'Listen' || f.kind === 'Focus' || f.rescue)
   if (f.room && f.at.type === 'return') leaveRoom(g)
   g.yaw = f.room && !f.aim ? f.room.h - Math.PI / 2 : dir(g.p, f.at) + (f.aim ? 0.77 : 0)
   g.pitch = 0
@@ -141,6 +174,8 @@ export function fieldStatus(g) {
   const f = g.field,
     d = gap(g.p, f.at),
     a = wrapAngle(dir(g.p, f.at) - g.yaw)
+  if (f.rescue && f.i === 2 && f.elapsed < 3.37)
+    return { ready: false, hint: f.elapsed < 0.97 ? 'Throwing the ring…' : 'Pulling the swimmer in…' }
   if (!f.aim) return { ready: d < 1.75, hint: f.at.name + ' · ' + Math.ceil(d) + ' m' }
   if (d > 17 || d < 2.6)
     return { ready: false, hint: d < 2.6 ? 'Back up for a wider view' : 'Move closer to the signal' }
@@ -157,6 +192,10 @@ export function fieldAct(g) {
   if (!check.ready) return g.msg(check.hint, 1.2)
   sound.gate()
   if (f.kind === 'Focus' && f.aim) g.flash = 0.24
+  if (f.aim && f.rescue) {
+    f.throwAt = { x: g.man.x, z: g.man.z }
+    f.elapsed = 0
+  }
   if (++f.i < f.stops.length) {
     fieldNext(g)
     g.save()

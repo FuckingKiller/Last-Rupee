@@ -136,3 +136,17 @@ for (const [k, kind] of [
   await capture('work-' + k, 2)
   g.clearRun()
 }
+g.carAt(P.beach, 'rani', P.tea)
+g.task = { id: 'job-swim', steps: [{ p: 'beach', test: 'Swim' }] }
+g.index = 0
+g.interact()
+assert(g.field.shore)
+await capture('beach', 2)
+g.man.x = g.target.x
+g.man.z = g.target.z
+g.interact()
+g.yaw = Math.atan2(g.target.x - g.p.x, g.target.z - g.p.z)
+await capture('throw', 2)
+g.interact()
+g.field.elapsed = 0.73
+await capture('lifering', 2)

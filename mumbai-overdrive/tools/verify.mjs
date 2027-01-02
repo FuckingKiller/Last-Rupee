@@ -9,7 +9,7 @@ await mkdir('.playtest', { recursive: true })
 await build({
   stdin: {
     contents:
-      "export * from './src/drive/engine';export * from './src/drive/campaign';export * from './src/drive/world';export * from './src/game/input';export * from './src/game/score';export * from './src/drive/roadside';export * from './src/game/cars'",
+      "export * from './src/drive/side';export * from './src/drive/engine';export * from './src/drive/campaign';export * from './src/drive/world';export * from './src/game/input';export * from './src/game/score';export * from './src/drive/roadside';export * from './src/game/cars'",
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -19,6 +19,7 @@ await build({
   loader: { '.mp3': 'empty' },
 })
 const {
+  lastRide,
   Engine,
   load,
   input,
@@ -217,6 +218,10 @@ assert(difficulty(10).clock < difficulty(1).clock)
 console.log('Outings', g.s.dates, 'jobs', g.s.gigs, 'score', g.s.score, 'level', levelFor(g.s.score))
 g.begin('auto')
 assert.equal(g.s.gigs, 10)
+assert(g.s.done.includes('encore') && g.s.styles.sunita.outfit >= 2)
+simulate(lastRide)
+assert.equal(g.s.gigs, 11)
+console.log('Last ride home complete. Sunita’s final appearance and the additional two-stop job verified.')
 g.s.hour = 20
 g.s.owned.push('tea')
 g.pass(6)

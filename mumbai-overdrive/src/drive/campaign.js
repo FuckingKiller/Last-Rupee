@@ -1,3 +1,4 @@
+import { places } from './world'
 // Veer and every member of the crew are adults. The plot moves on player decisions,
 // never on the calendar. Each contract is a start marker and a series of checkpoints.
 export const people = {
@@ -174,37 +175,51 @@ export function gig(k, r, d) {
     { job: true, race: !!steps[0].race },
   )
 }
+// The second stop reflects what the person has actually asked Veer to do.
+const plans = {
+  meher: [
+    ['Trace', 'Set prices', ['Open the sample case', 'Stitch the label', 'Hand it to the buyer']],
+    ['Trace', 'Visit Roxy', ['Find the pattern', 'Copy the initial', 'Approve the stencil']],
+    ['Beat', 'Backstage', ['Unpack the dimmer', 'Check the runway mix', 'Bring the lights up']],
+  ],
+  gauri: [
+    ['Trace', 'Find a kit', ['Find the size chart', 'Collect the kit', 'Check the weight class']],
+    ['Box', 'Enter the ring'],
+    ['Swim', 'Join Gauri', ['Take the float', 'Meet at the flag', 'Finish the lesson']],
+  ],
+  ananya: [
+    ['Focus', 'Take a portrait', ['Mark the camera spot', 'Take her portrait']],
+    ['Trace', 'Meet Roxy', ['Pick up the hoops', 'Check the placement', 'Collect the care kit']],
+    ['Beat', 'Run the show', ['Plug in the desk', 'Patch the monitor', 'Cut the lights']],
+  ],
+  roxy: [
+    ['Fit', 'Build the kart', ['Find a gearbox', 'Fit the shaft', 'Start the motor']],
+    ['Trace', 'Sign the mural', ['Pick up the paint', 'Trace the letters', 'Finish the signature']],
+    ['Drive', 'Follow the coast'],
+  ],
+  tanya: [
+    ['Collect', 'Meet the staff', ['Check the payroll', 'Meet the bartender', 'Sign the receipt']],
+    ['Collect', 'Pay the night shift', ['Collect the envelopes', 'Find the porter', 'Return the tips']],
+    ['Stroll', 'Walk on the beach', ['Meet by the flag', 'Walk to the tideline', 'Head back together']],
+  ],
+  kiara: [
+    ['Beat', 'Run the screening', ['Find the reel', 'Check the sound', 'Start the projector']],
+    ['Listen', 'Record testimony', ['Set up the recorder', 'Record the interview']],
+    ['Collect', 'Board the ferry', ['Collect both tickets', 'Find the ferryman', 'Keep the stub']],
+  ],
+}
 export function date(id, n) {
   const [p, title, pitch] = outings[id][n],
     who = people[id]
-  return m(
-    'date-' + id + n,
-    title,
-    id,
-    who[3],
-    '',
-    0,
-    pitch,
-    [
-      ride(p, 'Travel together to the marked stop.'),
-      test(
-        p,
-        'Help ' + nameOf(id) + ' with ' + title.toLowerCase() + '.',
-        p === 'gym'
-          ? 'Box'
-          : p === 'club'
-            ? 'Beat'
-            : p === 'beach'
-              ? 'Swim'
-              : p === 'ink'
-                ? 'Trace'
-                : 'Focus',
-        3 + n,
-      ),
-    ],
-    memories[id][n],
-    { date: n + 1 },
-  )
+  const [kind, action, labels] = plans[id][n]
+  const steps = [ride(p, 'Take ' + nameOf(id) + ' to ' + places[p].name + '. Follow the gold route.')]
+  if (kind === 'Drive') {
+    steps.push(
+      go('beach2', 'Continue along the curve to Girgaon Chowpatty.'),
+      go('marina', 'Bring the chai to the seafront at Haji Ali.'),
+    )
+  } else steps.push({ ...test(p, action + ' with ' + nameOf(id) + '.', kind, 3 + n), action, labels })
+  return m('date-' + id + n, title, id, who[3], '', 0, pitch, steps, memories[id][n], { date: n + 1 })
 }
 
 // Personal endings follow the crew members' plans, independent of the case.

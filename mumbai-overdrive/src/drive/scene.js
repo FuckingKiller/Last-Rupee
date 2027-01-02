@@ -1,3 +1,4 @@
+import { shoreline } from './shoreline'
 import { streetLighting } from './lighting'
 import { locations } from './interiors'
 import { equipment } from './equipment'
@@ -369,6 +370,7 @@ export async function webGL(canvas, gl, game) {
   const set = nightSet(scene, label)
   const displayKit = equipment(scene)
   const showLocation = locations(scene, label)
+  const shoreActivity = shoreline(scene)
   game.propHit = (ob, x, z) => {
     if (ob.mesh) props.knock(ob.mesh, x, z)
   }
@@ -472,10 +474,11 @@ export async function webGL(canvas, gl, game) {
     displayKit(g.playing ? g.field?.at : null)
     const intro = g.panel === 'intro',
       talking = g.panel === 'dialog'
-    city.visible = !showLocation(g)
+    city.visible = !showLocation(g) && !g.field?.shore
     set.group.visible = intro
     fill.intensity = intro ? 2.35 : talking || g.fight ? 1.9 : 0
     if (intro) {
+      shoreActivity(g, actor, dt)
       if (!g.shot) return
       characters.clear()
       cam.aspect = canvas.width / canvas.height
@@ -572,13 +575,17 @@ export async function webGL(canvas, gl, game) {
       fill.position.copy(cam.position)
       fill.target.position.set(center.x, 1.3, center.z)
     }
+    shoreActivity(g, actor, dt)
     if (!f && !talking && g.guest && !(g.panel === 'dialog' && g.dialog?.who === g.guest)) {
       const walking = g.board > 0.24 || !g.inCar,
-        q = g.field?.room
-          ? shift(g.field.room, g.field.room.h, -0.42, 0.79)
-          : walking
-            ? shift(p, p.h, -0.8, 1 + g.board * 1.05)
-            : shift(c, c.h, -0.83, 0.19)
+        q =
+          g.field?.at.type === 'portrait'
+            ? g.field.at
+            : g.field?.room
+              ? shift(g.field.room, g.field.room.h, -0.42, 0.79)
+              : walking
+                ? shift(p, p.h, -0.8, 1 + g.board * 1.05)
+                : shift(c, c.h, -0.83, 0.19)
       if (walking || c.id === 'rani')
         actor(
           'passenger',
@@ -587,7 +594,7 @@ export async function webGL(canvas, gl, game) {
           walking ? 0 : 0.74,
           walking ? dir(q, p) : p.h,
           walking ? 'move' : 'sit',
-          walking ? (g.board > 0 ? 1.6 : p.speed || 0) : 0,
+          walking && !g.field?.room ? (g.board > 0 ? 1.6 : p.speed || 0) : 0,
           dt,
         )
     }
@@ -622,7 +629,7 @@ export async function webGL(canvas, gl, game) {
         const eye = shift(p, g.yaw, 0.36)
         cam.position.set(eye.x, 1.62, eye.z)
         const look = shift(eye, g.yaw, 12)
-        cam.lookAt(look.x, 1.35, look.z)
+        cam.lookAt(look.x, g.field.rescue ? -0.31 : 1.35, look.z)
         cam.fov = 43
         cam.updateProjectionMatrix()
         if (cast.has('me')) cast.get('me').body.root.visible = false

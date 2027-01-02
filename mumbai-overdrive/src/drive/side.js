@@ -61,3 +61,18 @@ export function sideLines() {
   }
   return sheet
 }
+
+export const lastRide = {
+  id: 'job-show',
+  job: true,
+  who: 'sunita',
+  title: 'Last ride home',
+  from: 'room',
+  pay: 1400,
+  pitch: sunitaLines[2],
+  steps: [
+    { p: 'terminal', board: true, t: 'Drop the performers at CSMT.' },
+    { p: 'station', t: 'Take Sunita back to Bandra Station.' },
+  ],
+  closing: 'Sunita keeps the late set on the programme. The performers have a standing ride home.',
+}

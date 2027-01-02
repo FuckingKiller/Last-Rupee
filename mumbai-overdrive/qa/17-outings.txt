@@ -1,0 +1,6 @@
+1406 connected directed pairs
+Throttle distance 19.28559154946976
+Campaign 46 missions, 192014 metres in legs, 197501 rupees
+Outings { meher: 3, ananya: 3, gauri: 3, roxy: 3, tanya: 3, kiara: 3 } jobs 10 score 92400 level 14
+Last ride home complete. Sunita’s final appearance and the additional two-stop job verified.
+Race finish verified. Save slots verified.

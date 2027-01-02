@@ -875,6 +875,7 @@ export class Engine {
     }
     const p = this.p
     this.road = road(p)
+    if (this.field?.throwAt) this.field.elapsed += dt
     if (this.field?.room) keepInside(this)
     else if (!this.cruise) {
       // At an exit the merged road can extend beyond either branch. Never

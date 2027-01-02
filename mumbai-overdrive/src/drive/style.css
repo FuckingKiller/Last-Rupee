@@ -2950,3 +2950,35 @@ details p + p {
     white-space: nowrap;
   }
 }
+
+.credit .buildNo {
+  margin-left: 0.6em;
+  color: #edd19c;
+  font: 600 12px var(--display);
+  letter-spacing: 0.1em;
+}
+.reviewNote {
+  display: block;
+  color: #ffce55;
+  font-weight: 700;
+}
+.reviewNote textarea,
+.reviewSummary {
+  display: block;
+  width: 100%;
+  color: #f6f4ed;
+  background: #101a24;
+  margin: 10px 0 14px;
+  padding: 12px;
+  border: 1px solid #435667;
+  border-radius: 8px;
+  font: normal 16px/1.4 system-ui;
+  resize: vertical;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: pan-y;
+}
+.reviewSummary {
+  color: #c7d5df;
+  font-size: 14px;
+}

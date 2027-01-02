@@ -1,26 +1,22 @@
-# Continue Mumbai Overdrive
+# Resume Mumbai Overdrive 0.4
 
-Start from the newest verified commit in FuckingKiller/Last-Rupee. Read the history on main and mumbai-overdrive. When one branch is ahead, inspect the changes before choosing the base. Work in mumbai-overdrive/. Keep legacy/last-rupee separate. Its source is identical to commit 0df4912824c341195ba05109b23f6e753248debf.
+Fetch the latest commit of [mumbai-overdrive](https://github.com/FuckingKiller/Last-Rupee/tree/mumbai-overdrive/mumbai-overdrive) and work in the mumbai-overdrive folder. This branch is the playtest. At handoff, main and public Vercel are still on 0.3 at 2e6e6790d6dc018b7c58fa0fb33fc7fb7545f097. The pre-revamp game is under legacy/last-rupee. Compare branch heads before editing. Preserve both the archived assets and the user's changes.
 
-## Night Service · 0.3
+## Start here
 
-The 40-mission story lives in src/drive/night.js. Runtime, original touch pad, sparring, cutscenes and audio are in engine.js, Touch.tsx, fight.js, stage.js and voices.js. Models, animations, voices and the music are versioned under src/assets. Use the recorded lines as indexed in cast.json and device speech for other lines. The creator approved 12 original private voices for 0.4. Reuse those profiles. Only rendered game clips belong in this repository. Story progress belongs to the browser, separate from development history and older save slots.
+1. Read the latest player critique and examine qa/. Use the mission name, step, coordinates and display mode from Pause → Playtest notes. Check for new commits.
+2. Use Node 22.12+ and run npm ci, npm run typecheck, npm test, npm run build and npm run portable. The last command creates ../portable/index.html. See README.md for optional Chromium tests.
+3. Commit each milestone's source, configuration, 3D assets, final audio and test results to the development branch. Verify the remote branch and reviewed file hashes. Do this before preparing the next private preview. Leave production unchanged until Abhishek requests a release.
 
-Read qa/ and run npm ci, npm run typecheck, npm test and npm run build. Regenerate merged road paving and exposed bridge barriers with python tools/surfaces.py after graph changes. Save source, assets and updated test results in each milestone commit. Check the GitHub branch head before deploying and compare the Vercel source SHA to it. Do not resume from a blank starter or regenerate the original model pack.
+## Where the changes live
 
-## Further verification
+- src/drive/night.js holds 46 story leads. Sunita’s six new missions start with No return address. campaign.js and side.js contain 18 personal outings, ten repeatable jobs and Last ride home.
+- engine.js handles health, condition, time, three manual slots, autosave, score and mission restarts. Keep the night-service save key stable. Browser storage is per origin and per profile. An offline copy cannot read the Vercel slot.
+- world.js and roadside.js share road, tree, lamp, bench and rail geometry. Regenerate using tools/arteries.py and tools/surfaces.py after map edits. Update the map-data.zip download in the same commit.
+- field.js, interiors.js, equipment.js and shoreline.js drive on-foot investigations, tasks, stage equipment and the Juhu rescue. Touch.tsx and fight.js are the original-style thumb controls and 3D combat. stage.js directs the intro and dialogue. scene.js renders play and cinema. roles.ts under src/game shapes the cast on existing rigs.
+- 333 rendered lines from 12 private original cast voices are indexed in cast.json and ten dialogue banks. Preserve these clips. Reuse the existing approved voice profiles for new dialogue. Keep voice references and raw intermediates private. Check every changed line with tools/voices.mjs.
+- The game and the GitHub repository have independent saves. Never rely on a chat session, deployment or generated dist folder as the editable source.
 
-Test sustained WebGL gameplay and speech with real devices in portrait and landscape. Verify multi-device play across networks with and without relay restrictions. The automated tests cover scripted, local multiplayer clients. They cannot measure these conditions.
+## Checks still needed
 
-## Release checkpoint
-
-The closing scenes and the restored controls are implemented. The red relief bus now leads the first drive. All 40 missions were completed in two continuous simulation runs with opposing choices. See qa/07-release-checks.txt and qa/08-browser.md for scope and remaining device checks. The earlier 24-mission and 120-line reports are retained for history. The latest application is the folder containing this file. A fresh session should read GitHub history before editing any source.
-
-## 0.4 development branch
-Start on mumbai-overdrive, using this folder as the application root. Keep production on 0.3 until an explicit release. Second billing adds six leads, a 36-year-old stage manager named Sunita, a custom-fitted wardrobe and the Monsoon Room. Continue testing and replacing temporary audio, activities and health rules in the next checkpoints. Do not reset earlier saves.
-
-Checkpoint 11 implements the 0.4 main story audio pack, health and day cycle, campaign routes and on-foot work. Six dialogue banks are indexed by cast.json. The same opening and campaign scripts are exercised by tools/voices.mjs. The original standalone 0.3 save keys still work. Field tasks use field.js and equipment.js. See qa/11-city-and-dialogue.txt for run details. Release remains on hold.
-
-Checkpoint 12 adds 122 social and work lines and seven location sets. There are now ten voice banks with 333 original lines across twelve speakers. Use this branch for development. Read qa/12-cast.txt and qa/13-mobile.txt for the dialogue and portable Chromium test results.
-
-The next milestone adds playable rooms, corrects street furniture and light placement, and tests interrupted saves. Read qa/14-venue-playthroughs.txt. Two campaign runs with opposite choices completed after these changes. The WebGL2 test uses headless Chromium with SwiftShader and checks the HUD at five viewport sizes.
+Collect feedback on real Android and iPad performance, captions, accents, control reach and long-session stability. Run a four-device room test on separate networks. The automated runs cover local room logic and simulated input. The city is compressed and the interiors are location sets. The game is in playtest.
