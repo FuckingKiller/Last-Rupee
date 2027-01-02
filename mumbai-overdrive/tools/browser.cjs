@@ -71,6 +71,7 @@ const fs = require('node:fs')
       await p.screenshot({ path: out + '/' + n + '.png' })
     }
     await p.goto(file)
+    await p.getByRole('button', { name: /story mode/i }).waitFor()
     await capture('menu')
     await p.getByRole('button', { name: /story mode/i }).tap()
     await p.locator('.caption').waitFor({ timeout: 30000 })

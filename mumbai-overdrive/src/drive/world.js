@@ -132,6 +132,21 @@ export function route(p, q) {
 }
 export const lengthOf = (a) => a.reduce((v, n, i) => (i ? v + gap(a[i - 1], n) : 0), 0)
 const rng = mulberry(2948)
+// The land mesh and walkable land use the same coastal polygons. A verge
+// inside the city is not a wall. Only stop the player at the water.
+export function dryLand(p) {
+  for (const ring of shore) {
+    let inside = false
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = ring[i],
+        b = ring[j]
+      if (a[1] > p.z !== b[1] > p.z && p.x < ((b[0] - a[0]) * (p.z - a[1])) / (b[1] - a[1]) + a[0])
+        inside = !inside
+    }
+    if (inside) return true
+  }
+  return false
+}
 export const trees = []
 for (const e of edges) {
   if (e.d < 14 || e.bridge) continue
@@ -150,6 +165,9 @@ for (const e of edges) {
       })
     )
       continue
+    // Leave the turning fan clear at junctions. This includes the road-side
+    // tree at the Mahim checkpoint which used to snag sharp right turns.
+    if (nearby(p, 19, 'nodes').some((n) => n.links.length > 2 && gap(p, n) < 17.5)) continue
     if (nearby(p, 5, 'trees').some((t) => gap(t, p) < 5.8)) continue
     const t = { ...p, k: rng(), size: 0.74 + rng() * 0.65, h: e.h - side * 1.57 }
     t.radius = (t.k > 0.69 ? 0.18 : t.k > 0.48 ? 0.29 : 0.26) * t.size

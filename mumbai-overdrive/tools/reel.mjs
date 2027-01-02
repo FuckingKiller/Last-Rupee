@@ -16,17 +16,20 @@ const fps = 24,
   dt = 1 / fps,
   rate = 24000,
   samples = rate / fps
-const bin = await readFile('src/assets/drive/dialogue.bin')
+const banks = await Promise.all(
+  Array.from({ length: 11 }, (_, i) => readFile('src/assets/drive/dialogue' + (i || '') + '.bin')),
+)
 const records = JSON.parse(await readFile('src/drive/cast.json', 'utf8'))
 const takes = shots.map((shot) => {
-  const line = { ...shot, ...records.find((r) => r.who === shot.who && r.text === shot.text), secs: shot.secs }
+  const record = records.find((r) => r.who === shot.who && r.text === shot.text)
+  const line = { ...shot, ...record, secs: Math.max(shot.secs || 0, record?.secs || 0) }
   const n = Math.ceil((line.secs + 0.56) * fps)
   const pcm = Buffer.alloc(n * samples * 2)
   if (!line.size) return { line, n, pcm }
   const clip = spawnSync(
     'ffmpeg',
     ['-loglevel', 'error', '-i', 'pipe:0', '-f', 's16le', '-ar', String(rate), '-ac', '1', '-'],
-    { input: bin.subarray(line.offset, line.offset + line.size) },
+    { input: banks[line.bank].subarray(line.offset, line.offset + line.size) },
   )
   assert.equal(clip.status, 0)
   clip.stdout.copy(pcm)

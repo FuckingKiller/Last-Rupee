@@ -92,6 +92,39 @@ for p in list(G):
 node()
 assert nx.is_connected(G)
 assert all(G.degree(p)>=2 for p in G)
+# Straighten unnecessary chicanes on through streets. Never move a junction,
+# stop or elevated stretch. Bounded displacements preserve the Mumbai trace.
+def relax(lines):
+    positions={p:p for p in lines}
+    flexible=[p for p in lines if p not in landmarks and lines.degree(p)==2
+              and all(not edge["b"] for edge in lines[p].values())]
+    def bend(p):
+        a,b=[positions[q] for q in lines[p]]
+        v=positions[p]
+        la,lb=math.dist(v,a),math.dist(v,b)
+        return math.degrees(math.acos(max(-1,min(1,sum((v[k]-a[k])*(b[k]-v[k]) for k in [0,1])/(la*lb)))))
+    before=sum(bend(p)>18 for p in flexible)
+    for step in range(5):
+        after=positions.copy()
+        for p in flexible:
+            a,b=[positions[q] for q in lines[p]]
+            v=positions[p]
+            la,lb=math.dist(v,a),math.dist(v,b)
+            if bend(p)>112 or min(la,lb)<7:continue
+            goal=tuple((lb*a[k]+la*b[k])/(la+lb) for k in (0,1))
+            q=tuple(v[k]+.43*(goal[k]-v[k]) for k in (0,1))
+            ratio=min(1,3.75/max(.001,math.dist(q,p)))
+            after[p]=tuple(round(p[k]+(q[k]-p[k])*ratio,3) for k in (0,1))
+        positions=after
+    moved=sum(math.dist(p,positions[p])>.25 for p in flexible)
+    print("Through-street controls adjusted",moved,"bends above 18 degrees",before,"->",sum(bend(p)>18 for p in flexible))
+    return nx.relabel_nodes(lines,positions,copy=True)
+prior=len(G)
+G=relax(G)
+assert len(G)==prior and nx.is_connected(G)
+# Node any genuine new intersections and reject new dangling roads.
+node()
+assert nx.is_connected(G) and all(G.degree(p)>=2 for p in G)
 # Resample long segments for traffic, camera, route and proximity queries.
 mapping={};E=[];shapes=[];length=0;names=D['t']
 def key(p):return mapping.setdefault(p,len(mapping))

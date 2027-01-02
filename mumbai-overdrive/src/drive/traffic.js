@@ -140,7 +140,7 @@ function people(g, dt, cars) {
     for (const c of cars) {
       if (Math.abs(w.x - c.x) > 7 || Math.abs(w.z - c.z) > 7) continue
       if (separatePed(c, w) && c.speed > 3) {
-        hitPerson(g, w, dir(c, w), Math.min(12, 3 + c.speed * 0.42), c === g.car && g.inCar && !g.cruise)
+        hitPerson(g, w, dir(c, w), Math.min(12, 3 + c.speed * 0.42), c === g.car && g.inCar)
         break
       }
     }

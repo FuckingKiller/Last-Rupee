@@ -10,6 +10,7 @@ import { sound } from '../game/audio'
 import { levelFor, keepBest, difficulty } from '../game/score'
 import { dampAngle, clamp, wrapAngle, cash } from '../game/util'
 import {
+  dryLand,
   places as P,
   all,
   dir,
@@ -261,10 +262,11 @@ export class Engine {
       state.hp ??= 100
       state.condition ??= {}
     }
-    if (old && old.roads !== 2) {
+    if (old && old.roads !== 3) {
       // A previous release used different junctions. Preserve progression
       // and move any orphaned positions onto a driveable street.
-      if (old.p) old.p = { ...pos(road(old.p).pt), h: old.p.h }
+      if (old.p && !old.field) old.p = { ...pos(road(old.p).pt), h: old.p.h }
+      if (old.parked && !old.field) old.parked = { ...pos(road(old.parked).pt), h: old.parked.h }
       if (old.custom) old.custom = pos(road(old.custom).pt)
       if (old.checkpoint && old.task && P[old.task.from]) old.checkpoint.p = pos(P[old.task.from])
     }
@@ -354,7 +356,7 @@ export class Engine {
     )
       return false
     const ok = save(slot, {
-      roads: 2,
+      roads: 3,
       vehicle: this.vehicleInfo(),
       retryPoint: this.task ? this.retryPoint : null,
       s: this.s,
@@ -1070,7 +1072,14 @@ export class Engine {
     else if (!this.cruise) {
       // At an exit the merged road can extend beyond either branch. Never
       // pull the player sideways just because its nearest edge changed.
-      const maxD = this.road.e.w + (this.road.e.bridge ? 1.65 : this.inCar ? 3.3 : 6)
+      const deck = this.road.e.w + 1.65
+      const maxD =
+        this.road.d <= deck || this.road.e.bridge
+          ? deck
+          : dryLand(p)
+            ? Infinity
+            : Math.max(deck, road(prev).d)
+
       if (this.road.d > maxD) {
         const normal = 1 / this.road.d
         const x = (p.x - this.road.pt.x) * normal,
@@ -1101,9 +1110,9 @@ export class Engine {
     if (!this.playing) return
     if (this.inCar && !this.cruise && input.drive().thr > 0.35 && this.car.speed < 0.65 && !wait) {
       this.wedged = (this.wedged || 0) + dt
-      if (this.wedged > 2.8) {
-        this.wedged = 0
-        this.unstick()
+      if (this.wedged > 2.4) {
+        this.wedged = -6
+        this.msg('Stuck? Reverse or choose Pause → Return to road.', 3.6)
       }
     } else this.wedged = 0
     if ((this.tickGps <= 0 && !this.cruise) || this.gps !== this.target) this.repath()
