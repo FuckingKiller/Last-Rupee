@@ -1,3 +1,6 @@
+import { buildLandmarks } from './landmarks'
+import { monuments } from './blocks'
+import { places as P } from './world'
 import { shoreline } from './shoreline'
 import { streetLighting } from './lighting'
 import { locations } from './interiors'
@@ -16,7 +19,7 @@ import { groundShadows } from './shadows'
 import { Car, CarPool } from '../game/cars'
 import { Human, LOOKS, starLook, veerLook } from '../game/humans'
 import { loadPeople } from '../game/people'
-import { shift, all, mix, gap, dir, nearby, palette, edges, shore, buildings, trees, signs } from './world'
+import { shift, all, mix, gap, dir, nearby, palette, edges, shore, buildings, trees } from './world'
 import { frontages, fixtures, sands } from './world'
 import { camera, bridge } from './scenery'
 import { settings } from './engine'
@@ -65,9 +68,11 @@ function chunks() {
 }
 function label(s, bg = '#125662', color = '#fff1cd', size = 4) {
   const c = document.createElement('canvas')
-  c.width = 768
-  c.height = 160
+  const density = size <= 4.8 ? 0.5 : 1
+  c.width = 768 * density
+  c.height = 160 * density
   const g = c.getContext('2d')
+  if (density < 1) g.scale?.(density, density)
   g.fillStyle = bg
   g.fillRect(0, 0, 768, 160)
   g.strokeStyle = color
@@ -147,10 +152,37 @@ export function buildMumbai(scene) {
   asphalt.install(scene, asphaltMat)
   line.install(scene, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
   for (const b of buildings) {
+    if (b.site) continue
     const { x, z, w, d, h, k } = b,
       g = wall.at(b),
       n = k / 998
-    const c = palette[k % palette.length]
+    const { kind, seed } = b
+    const c =
+      kind === 'tower'
+        ? ['#6192ac', '#456977', '#73929d', '#659092'][seed % 4]
+        : kind === 'deco'
+          ? ['#e7bb8a', '#b8d7be', '#f9dba6', '#edac99', '#b3cfcd'][seed % 5]
+          : kind === 'heritage'
+            ? ['#a38767', '#9e7861', '#d1b58d', '#b59f85'][seed % 4]
+            : kind === 'shed'
+              ? ['#89493d', '#737777', '#985e43', '#695958'][seed % 4]
+              : palette[k % palette.length]
+    if (kind === 'shed') {
+      const y = Math.min(h - 1, 7.5)
+      g.box(x - w / 2, -0.18, z - d / 2, x + w / 2, y, z + d / 2, c, S.shed, n, 4, 5)
+      g.hip(x - w / 2 - 0.15, z - d / 2 - 0.15, x + w / 2 + 0.15, z + d / 2 + 0.15, y, 1.9, '#69554e')
+      if (seed % 7 === 0) g.cyl(x - 2, z - 2, y, y + 7, 1, 0.56, '#87392c')
+      continue
+    }
+    if (kind === 'tower') {
+      const rise = seed % 3 === 0
+      g.box(x - w / 2, -0.2, z - d / 2, x + w / 2, h, z + d / 2, c, S.glass, n, 2.15, 3.28)
+      for (let i of [-1, 1])
+        g.slab(x + i * (w * 0.5 - 0.22), 0, z, 0.5, h + 0.41, d + 0.43, seed % 2 ? '#ddd7c4' : '#546372')
+      if (rise) g.slab(x, h, z, w * 0.69, 3.3, d * 0.71, c, S.glass)
+      for (let y = 4; y < h; y += 12) g.slab(x, y, z, w + 0.45, 0.28, d + 0.5, '#acc2bf')
+      continue
+    }
     g.box(x - w / 2, -0.2, z - d / 2, x + w / 2, 3.4, z + d / 2, '#847260', S.shop, n)
     g.box(
       x - w / 2,
@@ -160,12 +192,37 @@ export function buildMumbai(scene) {
       h,
       z + d / 2,
       c,
-      h > 34 ? S.glass : [S.home, S.deco, S.home, S.ribbon][k % 4],
+      kind === 'deco'
+        ? S.deco
+        : kind === 'chawl'
+          ? S.home
+          : kind === 'heritage'
+            ? S.ribbon
+            : [S.home, S.deco, S.home, S.ribbon][k % 4],
       n,
     )
     g.slab(x, 3.25, z, w + 0.85, 0.27, d + 0.85, k % 2 ? '#922e23' : '#d5c1a2')
     g.slab(x, h, z, w + 0.38, 0.26, d + 0.38, '#aba79a')
-    if (k % 2) g.cyl(x, z, h + 0.2, h + 2, 1.2, 1.16, '#293044', 10)
+    if (kind === 'chawl' || kind === 'villa') {
+      g.hip(
+        x - w / 2 - 0.29,
+        z - d / 2 - 0.29,
+        x + w / 2 + 0.29,
+        z + d / 2 + 0.29,
+        h + 0.22,
+        1.99,
+        seed % 2 ? '#963f2a' : '#704338',
+      )
+    } else if (kind === 'deco') {
+      for (let i of [-1, 1]) {
+        g.slab(x + i * w * 0.19, h, z, 0.36, 1.06, d * 0.94, '#e8d2ab')
+        for (let j = 4.4; j < h; j += 3.5)
+          g.cyl(x + i * (w * 0.5 - 1.62), z, j, j + 0.25, 2.12, 2.12, '#f1e6cf', 8)
+      }
+    } else if (kind === 'heritage') {
+      g.hip(x - w / 2, z - d / 2, x + w / 2, z + d / 2, h, 2.91, '#714438')
+      for (let i of [-1, 1]) g.slab(x + i * w * 0.42, 0, z, 0.53, h + 0.52, d + 0.43, '#e6c599')
+    } else if (k % 2) g.cyl(x, z, h + 0.2, h + 2, 1.2, 1.16, '#293044', 10)
     else g.box(x - 2, h, z - 2, x + 2, h + 2, z + 2, c)
     if (k % 3 === 0) for (let j = 6.4; j < h; j += 3.45) g.slab(x, j, z, w + 1, 0.19, d + 0.42, '#dfc9af')
   }
@@ -215,15 +272,7 @@ export function buildMumbai(scene) {
     land.position.set(p.x, -0.08, p.z)
     scene.add(land)
   }
-  for (let i = 0; i < signs.length; i++) {
-    const m = label(signs[i], i % 2 ? '#a43426' : '#14596f', '#fff5d6', 7.5)
-    for (let j = i * 2; j < buildings.length; j += 69) {
-      const b = buildings[j],
-        l = m.clone()
-      l.position.set(b.x, 2.57, b.z + b.d * 0.5 + 0.09)
-      scene.add(l)
-    }
-  }
+  buildLandmarks(scene, label)
   props.finish(true)
   scene.add(props.group)
   return props
@@ -301,32 +350,32 @@ function wardrobe(id, s) {
     const color = { roxy: '#613651', kiara: '#e37843', tanya: '#285072' }[id] || '#279080'
     look.wear = [{ id: v.outfit === 3 ? 'gown' : 'midi', color }, { id: 'stiletto' }, { id: 'drops' }]
   }
-  if (!v.outfit && !v.kit && id === 'roxy') {
-    look.hair = 'wavy'
-    look.wear = [
-      { id: 'jeansF', color: '#932647', color2: '#3d4147' },
-      { id: 'ankle' },
-      { id: 'hoops', color: '#d19555' },
-    ]
-  }
-  if (!v.outfit && !v.kit && id === 'tanya') {
-    look.hair = 'long'
-    look.wear = [{ id: 'knee', color: '#213c60' }, { id: 'stiletto' }, { id: 'pearls', color: '#f3d691' }]
-  }
-  if (!v.outfit && !v.kit && id === 'meher')
-    look.wear = [{ id: 'jeansF', color: '#f5b35b', color2: '#104857' }, { id: 'ankle' }]
   if (!v.outfit && !v.kit && id === 'gauri')
-    look.wear = [{ id: 'sport', color: '#185659' }, { id: 'shorts', color: '#273e46' }, { id: 'sneak' }]
-  if (!v.outfit && !v.kit && id === 'ananya')
-    look.wear = [{ id: 'midi', color: '#7a3f76' }, { id: 'flats' }, { id: 'drops' }]
-  if (!v.outfit && !v.kit && id === 'kiara') {
-    look.hair = 'wavy'
-    look.wear = [{ id: 'knee', color: '#14647c' }, { id: 'stiletto' }, { id: 'drops' }]
-  }
-  if (v.kit === 'sports') look.wear = [{ id: 'sport', color: '#1d6268' }, { id: 'shorts' }, { id: 'sneak' }]
+    look.wear = [{ id: 'sport', color: '#154749' }, { id: 'shorts', color: '#263443' }, { id: 'sneak' }]
+  if (v.outfit && v.outfit >= 2 && id === 'roxy')
+    look.wear = [
+      { id: 'halter', color: '#88244f' },
+      { id: 'shorts', color: '#2c2430' },
+      { id: 'overknee' },
+      { id: 'choker' },
+    ]
+  if (v.outfit && id === 'tanya')
+    look.wear = [{ id: 'bodycon', color: '#174866' }, { id: 'pearls' }, { id: 'stiletto' }, { id: 'drops' }]
+  if (v.outfit && id === 'kiara')
+    look.wear = [{ id: 'gown', color: '#e69550' }, { id: 'stiletto' }, { id: 'hoops' }]
+  const signature =
+    {
+      meher: '#c33438',
+      ananya: '#6933a0',
+      roxy: '#861e50',
+      gauri: '#12687d',
+      kiara: '#d87321',
+      tanya: '#21927c',
+    }[id] || '#a23832'
+  if (v.kit === 'sports') look.wear = [{ id: 'sport', color: signature }, { id: 'shorts' }, { id: 'sneak' }]
   if (v.kit === 'swim')
-    look.wear = [{ id: 'halter', color: '#cf4d52' }, { id: 'shorts', color: '#344766' }, { id: 'flats' }]
-  if (v.kit === 'evening') look.wear = [{ id: 'gown', color: '#ae242f' }, { id: 'drops' }, { id: 'stiletto' }]
+    look.wear = [{ id: 'halter', color: signature }, { id: 'shorts', color: '#344766' }, { id: 'flats' }]
+  if (v.kit === 'evening') look.wear = [{ id: 'gown', color: signature }, { id: 'drops' }, { id: 'stiletto' }]
   if (v.ink) look.ink = v.ink
   if (v.pierce) look.pin = true
   if (v.hair && !['ananya', 'meher', 'gauri'].includes(id)) {
@@ -484,10 +533,34 @@ export async function webGL(canvas, gl, game) {
     if (!loaded) return
     characters.add(key)
     let a = cast.get(key)
-    const hash = id + game.s.outfit + JSON.stringify(game.s.styles[id]) + game.s.gear.join()
+    const street = key.startsWith('ped')
+    const hash = street
+      ? key + id
+      : id + game.s.outfit + JSON.stringify(game.s.styles[id]) + game.s.gear.join()
     if (a?.hash !== hash) {
       a?.body.dispose()
-      a = { hash, body: new Human(model(id, game.s)) }
+      const outfit = model(id, game.s)
+      if (street) {
+        const j = Number(key.slice(3)) || 0
+        const palette = [
+          '#234457',
+          '#bf5433',
+          '#669a76',
+          '#fcdfa6',
+          '#5e356b',
+          '#b47b4d',
+          '#d2cce2',
+          '#5e7fa5',
+          '#374538',
+          '#ca7c83',
+          '#f3b555',
+        ]
+        outfit.tall = (outfit.tall || 1) * (0.943 + ((j * 17) % 11) * 0.011)
+        outfit.wear = outfit.wear.map((piece, i) =>
+          i ? piece : { ...piece, color: palette[(j * 7) % palette.length] },
+        )
+      }
+      a = { hash, body: new Human(outfit) }
       cast.set(key, a)
       scene.add(a.body.root)
     }
@@ -513,13 +586,55 @@ export async function webGL(canvas, gl, game) {
   }
   function render(g, dt) {
     props.update(dt)
-    for (const p of frontages) p.board.visible = !p.pole.mesh.state
+    for (const p of frontages) p.board.visible = g.panel !== 'lookout' && !p.pole.mesh.state
     displayKit(g.playing ? g.field?.at : null)
     const intro = g.panel === 'intro',
       talking = g.panel === 'dialog'
     city.visible = !showLocation(g) && !g.field?.shore
     set.group.visible = intro
     fill.intensity = intro ? 2.35 : talking || g.fight ? 1.9 : 0
+    if (g.panel === 'lookout' && monuments[g.sight]) {
+      const m = monuments[g.sight],
+        q = P[g.sight]
+      cam.aspect = canvas.width / canvas.height
+      renderer.setViewport(0, 0, canvas.width, canvas.height)
+      const distance = gap(m, q),
+        size = Math.max(m.w, m.d)
+      const height = m.focus * 2,
+        y = Math.max(4, height * (height > 28 ? 0.5 : 0.36))
+      const top = Math.atan2(height - y, Math.max(6, distance - size * 0.36))
+      const bottom = Math.atan2(-y, Math.max(6, distance - size * 0.45))
+      const fov = Math.min(
+        height > 28 ? 121 : 106,
+        Math.max(49, (top - bottom) * 78, Math.atan2(size * 0.75, distance * cam.aspect) * 122),
+      )
+      const angle =
+        (top + bottom) * 0.5 - fov * (height > 28 ? 0.00012 : cam.aspect < 0.9 ? 0.00132 : 0.00065)
+      cam.position.set(q.x, y, q.z)
+      cam.lookAt(m.x, y + Math.tan(angle) * distance, m.z)
+      cam.fov = fov
+      cam.updateProjectionMatrix()
+      sky.update(16.15, q.x, q.z, false, 1.05)
+      scene.userData.sun = 0.4
+      scene.userData.night = 0
+      stream(q)
+      props.refresh(q.x, q.z, cpu ? 0.32 : 0.6)
+      pool.sync([], 0)
+      for (const a of cast.values()) a.body.root.visible = false
+      mat.visible =
+        lanes.visible =
+        plate.visible =
+        cones.visible =
+        ring.visible =
+        rim.visible =
+        marker.visible =
+        wear.visible =
+          false
+      if (cpu) scene.userData.shadows = []
+      lights?.(q, 0, [], cast)
+      tick = 0
+      return renderer.render(scene, cam)
+    }
     if (intro) {
       wear.visible = false
       shoreActivity(g, actor, dt)

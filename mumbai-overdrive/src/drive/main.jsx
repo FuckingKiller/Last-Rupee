@@ -80,6 +80,7 @@ import { opening, ending, aftermath } from './night'
 import { amplitude, prepareVoice, voice, silence, speaking, captionsOnly } from './voices'
 import { webGL } from './scene'
 import { guidePoint } from './scenery'
+import { landmarks } from './blocks'
 import './style.css'
 import fanfare from '../assets/drive/fare.mp3'
 import mapData from '../assets/drive/map-data.zip?url'
@@ -1050,7 +1051,7 @@ function App() {
           <Panels />
         )}
       </div>
-      {g.toasting > 0 && <div className="toast">{g.toast}</div>}
+      {g.toasting > 0 && !['map', 'lookout', 'dialog'].includes(a) && <div className="toast">{g.toast}</div>}
     </>
   )
 }
@@ -1417,14 +1418,70 @@ function Hud() {
     </div>
   )
 }
+function lookAtSite(id) {
+  g.sight = id
+  lastKey = ''
+  g.show('lookout')
+}
+function CityView() {
+  const ids = Object.keys(landmarks),
+    i = ids.indexOf(g.sight)
+  const [name, area, copy] = landmarks[g.sight]
+  return (
+    <aside className="cityView">
+      <header>
+        <span>
+          City views　{String(i + 1).padStart(2, '0')} / {ids.length}
+        </span>
+        <button
+          onClick={() => {
+            g.returnToPlaces = true
+            g.show('map')
+          }}
+        >
+          Back to map
+        </button>
+      </header>
+      <footer>
+        <strong>{area}</strong>
+        <h2>{name}</h2>
+        <p>{copy}</p>
+        <nav>
+          <button
+            aria-label="Previous landmark"
+            onClick={() => lookAtSite(ids[(i + ids.length - 1) % ids.length])}
+          >
+            ←
+          </button>
+          <button
+            onClick={() => {
+              g.selected = null
+              g.navigate(P[g.sight])
+            }}
+          >
+            Set GPS · {meters(gap(g.p, P[g.sight]))}
+          </button>
+          <button aria-label="Next landmark" onClick={() => lookAtSite(ids[(i + 1) % ids.length])}>
+            →
+          </button>
+        </nav>
+      </footer>
+    </aside>
+  )
+}
 function BigMap() {
   const ref = useRef(),
     drag = useRef(),
     [zoom, z] = useState(0.52),
     [center, pan] = useState({ x: g.p.x, z: g.p.z }),
     [filter, search] = useState(''),
-    [view, setView] = useState(!g.task && !g.multi && g.available.length ? 'Story' : 'Places'),
+    [view, setView] = useState(
+      !g.returnToPlaces && !g.task && !g.multi && g.available.length ? 'Story' : 'Places',
+    ),
     [size, resize] = useState({ w: 0, h: 0 })
+  useEffect(() => {
+    g.returnToPlaces = false
+  }, [])
   const missions = view === 'Jobs' ? jobs.map(([id]) => makeJob(id)) : g.available
   const active = !g.multi && !g.task && view !== 'Places'
   const matches = (text) => text.toLowerCase().includes(filter.trim().toLowerCase())
@@ -1628,6 +1685,22 @@ function BigMap() {
           />
         )}
         <div className="scroll" key={view}>
+          {!g.multi && !g.task && view === 'Places' && (
+            <details className="fleet" open={filter ? true : undefined}>
+              <summary>City views · {Object.keys(landmarks).length} landmarks</summary>
+              {Object.entries(landmarks)
+                .filter(([id, info]) => matches(info.join(' ')))
+                .map(([id, [title, area]]) => (
+                  <Row
+                    key={id}
+                    icon={Camera}
+                    label={title}
+                    detail={area + ' · Preview & GPS'}
+                    onClick={() => lookAtSite(id)}
+                  />
+                ))}
+            </details>
+          )}
           {!g.multi && !filter && view === 'Story' && <Plan />}
           {g.multi?.roam && (
             <>
@@ -2585,6 +2658,7 @@ function Panels() {
   const a = g.panel,
     t = g.task,
     d = g.dialog
+  if (a === 'lookout') return <CityView />
   if (a === 'conference')
     return (
       <Sheet kicker="Hotel Samudra · Day 30" title="Enter the ballroom?" back={() => g.show('play')}>

@@ -70,7 +70,7 @@ function populate(g) {
       a,
       b,
       e,
-      look: ['manf', 'manm', 'riderf', 'riderm'][id % 4],
+      look: ['manf', 'manm', 'riderf', 'riderm', 'koli', 'aaji', 'manf', 'guard', 'goon'][id % 9],
       pace: 1 + Math.random() * 0.65,
     })
   }

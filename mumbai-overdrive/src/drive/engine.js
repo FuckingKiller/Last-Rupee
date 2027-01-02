@@ -700,6 +700,7 @@ export class Engine {
       const v = (s.styles[t.look] ??= {})
       v.outfit = Math.max(v.outfit || 0, 2)
       v.hair = 1
+      if (['meher', 'gauri', 'ananya'].includes(t.look)) v.makeup = Math.max(v.makeup || 0, 1)
     }
     if (t.date) {
       s.dates[t.who] = t.date
@@ -709,6 +710,7 @@ export class Engine {
       if (p === 'mall') v.outfit = Math.max(v.outfit || 0, t.who === 'gauri' ? 2 : 1)
       if (p === 'salon') v.hair = Math.max(v.hair || 0, 1)
       if (p === 'beach') v.swim = 1
+      if (['meher', 'gauri', 'ananya'].includes(t.who) && t.date >= 2) v.makeup = t.date - 1
       if (t.date === 3) {
         v.outfit = 3
         delete v.kit

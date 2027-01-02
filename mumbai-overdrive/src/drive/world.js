@@ -269,23 +269,6 @@ export const palette = [
   '#78a6a8',
   '#a29b9a',
 ]
-export const signs = [
-  'सागर चहा',
-  'IRANI CAFÉ',
-  'ROYAL TYRES',
-  'मुंबई बाजार',
-  'PRINCE TAILORS',
-  'AMAR STORES',
-  'वडा पाव',
-  'CROWN CINEMA',
-  'NEW INDIA',
-  'COLABA BOOKS',
-  'श्री गणेश',
-  'कोळीवाडा',
-  'RAJ MOTORS',
-  'THE BOMBAY CUT',
-]
-
 // A landmark can sit where three or four streets meet. Test the full width
 // against all the approaches, then put its street furniture on one pavement.
 // Keep the same colliders in the simulator and the rendered game.

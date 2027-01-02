@@ -50,6 +50,22 @@ const fs = require('node:fs')
     await p.locator('.workPin').first().waitFor()
     assert.equal(await p.locator('.workPin').count(), 10)
     await btn('Places').tap()
+    await p
+      .locator('.bigmap summary')
+      .filter({ hasText: /City views/ })
+      .tap()
+    await p.getByText('Chhatrapati Shivaji Maharaj Terminus', { exact: true }).tap()
+    await p.locator('.cityView h2').waitFor()
+    await p.waitForTimeout(360)
+    await snap('city-terminal')
+    await btn('Next landmark').tap()
+    await p
+      .locator('.cityView h2')
+      .filter({ hasText: /Taj Mahal Palace/ })
+      .waitFor()
+    await p.waitForTimeout(360)
+    await snap('city-jetty')
+    await btn('Back to map').tap()
     await p.locator('.bigmap input').fill('Phoenix')
     await p.getByText(/Invite someone through Phone/).waitFor()
     await btn('Story 3').tap()
@@ -93,7 +109,7 @@ const fs = require('node:fs')
     await p.locator('.hud').waitFor()
     assert.deepEqual(errors, [])
     console.log(
-      'Studio, all 46 briefings, three active story pins, ten job pins, venue guide, zoom, marker selection, roadside repair, Exit/Enter, keyboard map, nearby start, pause and automatic resume passed.',
+      'Studio, all 50 briefings, city views, three active story pins, ten job pins, venue guide, zoom, marker selection, roadside repair, Exit/Enter, keyboard map, nearby start, pause and automatic resume passed.',
     )
   } finally {
     await browser.close()
