@@ -264,7 +264,7 @@ export class Engine {
       state.hp ??= 100
       state.condition ??= {}
     }
-    if (old && old.roads !== 3) {
+    if (old && old.roads !== 4) {
       // A previous release used different junctions. Preserve progression
       // and move any orphaned positions onto a driveable street.
       if (old.p && !old.field) old.p = { ...pos(road(old.p).pt), h: old.p.h }
@@ -358,7 +358,7 @@ export class Engine {
     )
       return false
     const ok = save(slot, {
-      roads: 3,
+      roads: 4,
       vehicle: this.vehicleInfo(),
       retryPoint: this.task ? this.retryPoint : null,
       s: this.s,

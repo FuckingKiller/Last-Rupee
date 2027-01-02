@@ -104,16 +104,19 @@ def relax(lines):
         la,lb=math.dist(v,a),math.dist(v,b)
         return math.degrees(math.acos(max(-1,min(1,sum((v[k]-a[k])*(b[k]-v[k]) for k in [0,1])/(la*lb)))))
     before=sum(bend(p)>18 for p in flexible)
-    for step in range(5):
+    # A shared road name on both sides is usually the same corridor.
+    # A larger radius there removes kinks without rounding real turn-offs.
+    continuous = {p for p in flexible if len({e['t'] for e in lines[p].values()}) == 1}
+    for step in range(12):
         after=positions.copy()
         for p in flexible:
             a,b=[positions[q] for q in lines[p]]
             v=positions[p]
             la,lb=math.dist(v,a),math.dist(v,b)
-            if bend(p)>112 or min(la,lb)<7:continue
+            if (step>=5 and p not in continuous) or bend(p)>112 or min(la,lb)<6.3:continue
             goal=tuple((lb*a[k]+la*b[k])/(la+lb) for k in (0,1))
             q=tuple(v[k]+.43*(goal[k]-v[k]) for k in (0,1))
-            ratio=min(1,3.75/max(.001,math.dist(q,p)))
+            ratio=min(1,(7.4 if p in continuous else 3.75)/max(.001,math.dist(q,p)))
             after[p]=tuple(round(p[k]+(q[k]-p[k])*ratio,3) for k in (0,1))
         positions=after
     moved=sum(math.dist(p,positions[p])>.25 for p in flexible)
@@ -158,5 +161,16 @@ for a,b,w,t,br in E:
                 X,Z=round(x+(u-x)*frac+math.cos(a1)*r),round(z+(v-z)*frac+math.sin(a1)*r)
                 add(X,Z,f,f,rng.choice([10,14,17,20,24,27,31,41 if Z>1200 else 53]),rng.randrange(999))
 for b in json.loads(Path('tools/data/blocks.json').read_text()):add(*b)
+# Skyline profile follows the quarter. Preserve the registered footprint for physics.
+for b in blocks:
+    x,z,w,d,h,k=b
+    if x>435 and -1380<z<-650: h=17+4*(k%11)
+    elif 1340<z and x< -145:h=10+3*(k%5)
+    elif z>=1460: h=9+3*(k%5)
+    elif z<-1500 and x<25:h=6+3*(k%4)
+    elif x>395 and 60<z<850:h=7+3*(k%3)
+    elif -1170<z<30 and x<420:h=7+3*(k%5) if k%11 else 34
+    elif 40<z<720 and x<160:h=(48+6*(k%11)) if k%4==0 else 9+4*(k%5)
+    b[4]=h
 print(len(points),len(E),round(length),len(blocks),'min',min(math.dist(points[a],points[b]) for a,b,*_ in E))
 for fn,data in [('streets',dict(n=points,e=E,t=names)),('buildings',blocks)]: (root/(fn+'.json')).write_text(json.dumps(data,separators=(',',':')))

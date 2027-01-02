@@ -235,7 +235,7 @@ lead(
   'I can prove a bus was empty when the contractor billed us for twenty-three people. Take Basanti over both pads.',
   [
     race('station', 'Pass over the station scale.'),
-    race('stand', 'Make the Mahim sensor before it resets.'),
+    race('span', 'Cross the Sea Link sensor before it resets.'),
     race('gym', 'Cross the chalk stripe at Shivaji Park.'),
   ],
   'Basanti’s reading comes back as forty passengers. Roxy laughs once, then asks to borrow your phone.',
@@ -340,7 +340,7 @@ lead(
   'And if I lose?',
   'It washes off. We do another lap. You can keep the keys if it works.',
   [
-    race('club', 'Cross the first blue stripe.'),
+    race('station', 'Cross the first blue stripe outside Bandra Station.'),
     race('office', 'Beat the escort to the tower.'),
     race('depot', 'Catch the last sensor in Kurla.'),
     race('mill', 'Reach the lab at Shakti Mills.'),
@@ -491,7 +491,7 @@ lead(
   'Why not take the train?',
   'Someone on it has orders to throw the bag out if they see us.',
   [
-    race('dadar', 'Beat the local to Dadar.'),
+    race('flowers', 'Beat the local to Dadar Flower Market.'),
     race('mill', 'Take the mill road.'),
     race('terminal', 'Reach the CSMT parcel desk.'),
   ],
@@ -621,7 +621,7 @@ lead(
   'Only when you can’t see my taillights.',
   [
     race('stand', 'Stay with Roxy to Mahim.'),
-    race('depot', 'Cross the test pad.'),
+    race('club', 'Cross the test pad at Saffron in BKC.'),
     race('dock', 'Deliver the battery to Sewri.'),
     race('mill', 'Beat the private convoy to the mills.'),
   ],
