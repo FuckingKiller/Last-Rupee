@@ -1,3 +1,4 @@
+import { symbol } from './briefings'
 import { shore, buildings, edges, places, all, districtList, dir, gap } from './world'
 import { clamp } from '../game/util'
 export const colors = {
@@ -12,7 +13,7 @@ export const colors = {
 let mapTile = null
 const left = -1380,
   top = -2940,
-  k = 0.75
+  k = 0.63
 function base() {
   if (mapTile) return mapTile
   const c = (mapTile = document.createElement('canvas'))
@@ -166,7 +167,7 @@ export function drawMap(canvas, game, full = false, opt = {}) {
     g.lineWidth = full ? 6 : 8
     g.stroke()
   }
-  const available = game.available
+  const available = game.task ? [] : game.available
   if (!game.multi) {
     for (const a of all) {
       if (!full && gap(a, p) > 130) continue
@@ -174,11 +175,12 @@ export function drawMap(canvas, game, full = false, opt = {}) {
         home = game.s.owned.includes(a.id) && a.kind === 'Home'
       if (!full && !home && !job && gap(a, p) > 95) continue
       const far = full && scale < 0.29
+      if (job && (!full || opt.showMissions)) continue
       dot(
         a,
         far ? (job || home ? 13 : 4.5) : job ? 20 : full ? 14 : 13,
         job ? colors.gold : home ? colors.blue : a.kind === 'Race' ? '#df91fc' : '#d5e0e5',
-        job ? '!' : far && !home ? null : a.icon,
+        job ? symbol(job) : far && !home ? null : a.icon,
       )
       if (full && scale > 0.87) {
         const [x, y] = xy(a)
@@ -189,6 +191,36 @@ export function drawMap(canvas, game, full = false, opt = {}) {
         g.strokeText(a.name, x, y + 36)
         g.fillText(a.name, x, y + 36)
       }
+    }
+    if (!full && !game.target) {
+      const used = []
+      for (const m of available) {
+        const a = places[m.from]
+        const [px, py] = xy(a)
+        const theta = Math.atan2(py - h / 2, px - w / 2)
+        const rad = Math.min(Math.min(w, h) * 0.401, Math.hypot(py - h / 2, px - w / 2))
+        if (rad < 30) continue
+        let t = theta
+        for (
+          let i = 0;
+          i < 12 && used.some((s) => Math.hypot(Math.cos(t) * rad - s.x, Math.sin(t) * rad - s.y) < 42);
+          i++
+        )
+          t += 0.42
+        const x = rad * Math.cos(t),
+          y = rad * Math.sin(t)
+        used.push({ x, y })
+        dot(
+          { x: center.x + (x * co + y * si) / scale, z: center.z + (y * co - x * si) / scale },
+          21,
+          colors.gold,
+          symbol(m),
+        )
+      }
+    }
+    if (!game.inCar && !game.lockedRide) {
+      for (const t of game.traffic)
+        if (!t.rival && t.car.speed < 3.2 && gap(t.car, p) < 90) dot(t.car, full ? 11 : 13, '#71e3c7', 'V')
     }
     for (const c of game.cops) dot(c, 9, '#ff413c', null, true)
     if (!game.inCar) dot(game.car, 15, '#51badd', 'V', true)
@@ -220,5 +252,6 @@ export function drawMap(canvas, game, full = false, opt = {}) {
   g.fill()
   g.stroke()
   g.restore()
-  if (!full) dot({ x: p.x, z: p.z - 1000 }, 14, '#10202c', 'N', true, 'white')
+  if (!full && (!available.length || game.target))
+    dot({ x: p.x, z: p.z - 1000 }, 14, '#10202c', 'N', true, 'white')
 }

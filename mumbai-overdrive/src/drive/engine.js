@@ -434,7 +434,14 @@ export class Engine {
     this.cruise = false
     this.repath()
     this.show('play')
-    if (p) this.msg('GPS   ·   ' + (p.name || 'Custom pin'))
+    if (p)
+      this.msg(
+        this.selected?.auto
+          ? 'Basanti required · supplied at the start'
+          : this.selected?.loan
+            ? 'Roxy will lend you Nitro'
+            : 'GPS   ·   ' + (p.name || 'Custom pin'),
+      )
   }
   repath() {
     this.gps = this.target
@@ -477,7 +484,7 @@ export class Engine {
   }
   start(m, here = false) {
     if (this.task || this.heat || this.multi) return this.msg('Finish your active run first.')
-    if (this.s.rep < (m.respect || 0)) return this.msg('Earn ' + m.respect + ' respect to take this lead.')
+    if (this.s.rep < (m.respect || 0)) return this.msg('Earn ' + m.respect + ' rep to start this mission.')
     if (!here && gap(P[m.from], this.p) > 15) {
       this.selected = m
       this.navigate(P[m.from])

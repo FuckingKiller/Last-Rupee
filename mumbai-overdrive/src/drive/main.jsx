@@ -1,3 +1,4 @@
+import { why, guide, unlocks, symbol, placePins } from './briefings'
 import { yes, merchandise, inviteLine, sunitaLines, lastRide } from './side'
 import { actionName, fieldStatus } from './field'
 import { TouchControls } from './Touch'
@@ -67,7 +68,7 @@ import {
   together,
   memories,
 } from './campaign'
-import { race, places as P, all, district, meters, gap, dir, closest, nearest, shift } from './world'
+import { race, places as P, all, district, meters, gap, dir, closest, shift, road } from './world'
 import { input } from '../game/input'
 import { sound } from '../game/audio'
 import { clamp, wrapAngle, cash, mmss } from '../game/util'
@@ -428,10 +429,16 @@ function Sheet({ title, kicker, back = () => g.show('play'), children, cls = '' 
     </div>
   )
 }
-function Row({ icon: Icon, face: id, label, detail, end, onClick, disabled, active }) {
+function Row({ marker, icon: Icon, face: id, label, detail, end, onClick, disabled, active }) {
   return (
     <button className={'row ' + (active ? 'lit' : '')} disabled={disabled} onClick={onClick}>
-      {id ? <Badge id={id} /> : Icon ? <Icon size={22} /> : null}
+      {marker ? (
+        <span className="mapLetter">{marker}</span>
+      ) : id ? (
+        <Badge id={id} />
+      ) : Icon ? (
+        <Icon size={22} />
+      ) : null}
       <div>
         <strong>{label}</strong>
         {detail && <p>{detail}</p>}
@@ -448,7 +455,27 @@ function Controls() {
     ['J or X / K', 'Punch in reach. Hold K to guard. Punch after blocking for a counter.'],
     ['F', 'Enter or exit a stopped vehicle. Use your phone to call it back.'],
     ['M', 'Open the city map. Tap a marker or select a destination to follow the gold route.'],
-    ['Q / Tab', 'Phone with missions, jobs, the crew and your log.'],
+    ['Q / Tab', 'Phone for repairs, jobs, the crew and your log.'],
+    [
+      'Gold letters',
+      'Tap the minimap. Choose a gold letter or walk up to the matching location. A blue V is your car. Green V marks a stopped car you can drive.',
+    ],
+    [
+      'Progress',
+      'Story missions start at 1,200 points and 5 rep, jobs at 500 points and 2 rep. Points raise difficulty and pay. Rep earns trust. Hurting pedestrians costs up to 3 rep.',
+    ],
+    [
+      'Clock',
+      'Start a job between 22:00 and 06:00 for 25% more. Business income arrives at midnight. Sleeping never expires a story mission.',
+    ],
+    [
+      'Repair',
+      'Visit Roxy’s garage or use Phone for a roadside repair. If the engine stops on a mission, the first patch is free.',
+    ],
+    [
+      'Retry',
+      'Retry checkpoint restores the current leg. Restart resets the entire run. Abandon returns you to its starting street.',
+    ],
     ['V', 'Cruise to a tracked stop outside races and chases. Steer to take over.'],
     ['Shift / Space', 'Sprint or use installed nitro. Space jumps on foot and drifts while driving.'],
     ['H / R', 'Horn and radio. During multiplayer R returns to the last gate.'],
@@ -681,7 +708,7 @@ function Title() {
       </div>
       <div className="base">
         <div className="credit">
-          Created by <strong>Abhishek Gupta</strong> <small className="buildNo">0.4</small>
+          Created by <strong>Abhishek Gupta</strong> <small className="buildNo">0.5</small>
         </div>
         {!g.touched && (
           <div className="keys">
@@ -1127,12 +1154,16 @@ function Hud() {
       : g.board
         ? nameOf(g.guest) + ' is getting in…'
         : g.pin
-          ? 'Go to ' + (g.pin.name || 'dropped pin')
+          ? (g.selected ? 'Meet ' + nameOf(g.selected.who) + ' at ' : 'Go to ') +
+            (g.pin.name || 'dropped pin')
           : g.step?.stunts
             ? 'Stunts   ' + g.stunt + ' / ' + g.stuntGoal
             : g.step?.choices && !g.here
               ? 'Reach ' + taskPoint.name + ' to decide what happens next.'
-              : g.step?.t || 'Open the phone to choose a lead or job.'
+              : g.step?.t ||
+                (g.available.length
+                  ? 'Tap the map. Choose a gold letter to meet your next contact.'
+                  : 'Open the map for jobs, shops and places to visit.')
   const street = g.road?.e?.name || district(g.p),
     here = g.here && taskPoint
   const theta = taskPoint ? wrapAngle(g.yaw - dir(g.p, guidePoint(g, 16))) : 0
@@ -1142,34 +1173,43 @@ function Hud() {
     ? g.here
       ? g.field.at.name
       : null
-    : here && !g.step?.stunts
-      ? g.step?.walk && !g.pin
-        ? g.inCar
-          ? 'Step out'
-          : 'Inspect'
-        : g.step?.test
-          ? g.step.test === 'Box'
-            ? 'Enter fight'
-            : actionName(g.step)
-          : g.step?.buy
-            ? 'Visit Rangrez'
-            : g.step?.choices
-              ? 'Make a choice'
-              : g.pin
-                ? g.selected
-                  ? 'Start ' + g.selected.title
-                  : g.pin.id
-                    ? 'Visit ' + g.pin.name
-                    : 'Clear pin'
-                : 'Interact'
-      : !t && !taskPoint && g.near
-        ? 'Visit ' + g.near.name
-        : null
+    : here && g.pin?.id === 'garage' && t
+      ? 'Visit workshop'
+      : here && !g.step?.stunts
+        ? g.step?.walk && !g.pin
+          ? g.inCar
+            ? 'Step out'
+            : 'Inspect'
+          : g.step?.test
+            ? g.step.test === 'Box'
+              ? 'Enter fight'
+              : actionName(g.step)
+            : g.step?.buy
+              ? 'Visit Rangrez'
+              : g.step?.choices
+                ? 'Make a choice'
+                : g.pin
+                  ? g.selected
+                    ? 'Start ' + g.selected.title
+                    : g.pin.id
+                      ? 'Visit ' + g.pin.name
+                      : 'Clear pin'
+                  : 'Interact'
+        : !t && !taskPoint && g.near
+          ? g.selectedMission && !venues[g.near.id] && g.near.id !== 'garage'
+            ? 'Start ' + g.selectedMission.title
+            : 'Visit ' + g.near.name
+          : null
   const tip =
-    g.introTip > 0 &&
-    (g.touched
-      ? 'Use the left stick to steer. Hold GO. Swipe to look.'
-      : 'WASD to drive   ·   Follow the gold line   ·   V for cruise')
+    g.introTip > 0
+      ? g.touched
+        ? 'Use the left stick to steer. Hold GO. Swipe to look.'
+        : 'WASD to drive   ·   Follow the gold line   ·   V for cruise'
+      : !g.inCar && g.lockedRide
+        ? g.lockedRide + ' required for this trip.'
+        : !g.inCar && !t && !m
+          ? 'Green V · Approach a stopped car to drive it.'
+          : null
   return (
     <div className={'hud ' + (g.touched ? 'mobile' : '')}>
       <div className="objective">
@@ -1272,7 +1312,11 @@ function Hud() {
             fill="currentColor"
             style={{ transform: 'rotate(' + (theta - Math.PI * 0.25) + 'rad)' }}
           />
-          {g.field ? g.field.at.name : turnCue(g.path, g.p) || meters(g.routeD || gap(g.p, taskPoint))}
+          {g.field
+            ? g.field.at.name
+            : g.inCar && Math.cos(g.car.h - dir(g.p, guidePoint(g, 12))) < -0.74 && g.routeD > 18
+              ? 'Turn around'
+              : turnCue(g.path, g.p) || meters(g.routeD || gap(g.p, taskPoint))}
         </div>
       )}
       <div className="corner">
@@ -1366,7 +1410,55 @@ function BigMap() {
     drag = useRef(),
     [zoom, z] = useState(0.52),
     [center, pan] = useState({ x: g.p.x, z: g.p.z }),
-    [filter, search] = useState('')
+    [filter, search] = useState(''),
+    [view, setView] = useState(!g.task && !g.multi && g.available.length ? 'Story' : 'Places'),
+    [size, resize] = useState({ w: 0, h: 0 })
+  const missions = view === 'Jobs' ? jobs.map(([id]) => makeJob(id)) : g.available
+  const active = !g.multi && !g.task && view !== 'Places'
+  const matches = (text) => text.toLowerCase().includes(filter.trim().toLowerCase())
+  const visible = active
+    ? missions.filter((m) =>
+        matches(m.title + ' ' + name(m.who) + ' ' + P[m.from].name + ' ' + district(P[m.from])),
+      )
+    : []
+  const pins = placePins(
+    visible.map((m) => ({ ...m, at: P[m.from] })),
+    g.p,
+    center,
+    zoom,
+    size.w,
+    size.h,
+  )
+  const select = (m) => {
+    if (g.heat) return g.msg('Clear the police search first.')
+    g.start(m)
+  }
+  const frame = (list, w, h) => {
+    const q = [g.p, ...list.map((m) => P[m.from])]
+    const xs = q.map((p) => p.x),
+      zs = q.map((p) => p.z)
+    const minX = Math.min(...xs),
+      maxX = Math.max(...xs),
+      minZ = Math.min(...zs),
+      maxZ = Math.max(...zs)
+    const k = clamp(Math.min((w - 138) / (maxX - minX || 1), (h - 100) / (maxZ - minZ || 1)), 0.043, 0.63)
+    pan({ x: (maxX + minX) / 2 + 24 / k, z: (maxZ + minZ) / 2 })
+    z(k)
+  }
+  React.useLayoutEffect(() => {
+    const c = ref.current
+    const update = () => {
+      const w = c.clientWidth,
+        h = c.clientHeight
+      resize({ w, h })
+      if (active) frame(missions, w, h)
+      else if (!g.multi && g.target) city()
+    }
+    const ob = new ResizeObserver(update)
+    ob.observe(c)
+    update()
+    return () => ob.disconnect()
+  }, [view])
   const near = [...all].sort((a, b) => gap(a, g.p) - gap(b, g.p))
   const pin = (p) => {
     if (g.multi?.roam) {
@@ -1388,7 +1480,7 @@ function BigMap() {
       c.width = w
       c.height = h
     }
-    drawMap(c, g, true, { center, scale: zoom * 1.5 })
+    drawMap(c, g, true, { center, scale: zoom * 1.5, showMissions: active && view === 'Story' })
   })
   const loc = (e) => {
     const r = ref.current.getBoundingClientRect()
@@ -1428,10 +1520,32 @@ function BigMap() {
             if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return
             const p = loc(e),
               a = closest(p),
-              n = nearest(p)
+              n = road(p).pt
             pin(gap(p, a) * zoom < 23 ? a : { x: n.x, z: n.z, name: 'Dropped pin' })
           }}
         />
+        {pins.length > 0 && (
+          <svg className="markerStems" aria-hidden="true">
+            {pins.map(({ x, y, anchor, m }) => (
+              <g key={m.id}>
+                <path d={'M' + anchor.x + ' ' + anchor.y + ' L' + x + ' ' + y} />
+                <circle cx={anchor.x} cy={anchor.y} r={3} />
+              </g>
+            ))}
+          </svg>
+        )}
+        {pins.map(({ x, y, m }) => (
+          <button
+            key={m.id}
+            style={{ left: x, top: y }}
+            className={'missionPin ' + (m.job ? 'workPin' : '')}
+            aria-label={(m.job ? 'Job ' : 'Mission ') + m.title}
+            title={m.title + ' · ' + P[m.from].name}
+            onClick={() => select(m)}
+          >
+            {m.job ? '₹' : symbol(m)}
+          </button>
+        ))}
         <div className="mapCtrl">
           <button className="round" aria-label="Fit whole city" onClick={city}>
             Fit
@@ -1467,8 +1581,33 @@ function BigMap() {
             ? g.multi.mode === 'Last local'
               ? 'Pick a stop. Your crew can split up.'
               : 'Select a place to share GPS with everyone.'
-            : 'Drag to pan. Tap for GPS. ! Lead · H Home · ◆ Stop'}
+            : active
+              ? view === 'Jobs'
+                ? 'Tap ₹ for paid work. Night shifts pay 25% more.'
+                : 'Tap a gold letter to start nearby or set a route.'
+              : 'Drag to pan. Tap for GPS. H Home · ◆ Stop'}
         </p>
+        {!g.multi && !g.task && (
+          <div className="mapViews">
+            {['Story', 'Jobs', 'Places'].map((k) => (
+              <button
+                key={k}
+                onClick={() => {
+                  setView(k)
+                  search('')
+                  if (k === 'Places') {
+                    pan({ x: g.p.x, z: g.p.z })
+                    z(0.44)
+                  }
+                }}
+                aria-pressed={view === k}
+              >
+                {k}
+                {k === 'Story' ? ' ' + g.available.length : ''}
+              </button>
+            ))}
+          </div>
+        )}
         {!g.multi && (
           <input
             value={filter}
@@ -1476,7 +1615,7 @@ function BigMap() {
             onChange={(e) => search(e.target.value)}
           />
         )}
-        <div className="scroll">
+        <div className="scroll" key={view}>
           {g.multi?.roam && (
             <>
               {calls.slice(1).map((c, i) => (
@@ -1496,28 +1635,53 @@ function BigMap() {
           )}
           {g.pin && !g.multi && <Row icon={X} label="Clear waypoint" onClick={() => pin(null)} />}
           {g.task && (
-            <Row icon={Flag} label={g.task.title} detail={g.step.t} onClick={() => pin(null)} active />
+            <>
+              <Row icon={Flag} label={g.task.title} detail={g.step.t} onClick={() => pin(null)} active />
+              <p className="howHere">{why[g.task.id] || g.task.pitch}</p>
+            </>
           )}
-          {!g.task &&
+          {active && visible.map((m) => <MissionRow m={m} key={m.id} />)}
+          {active && !visible.length && (
+            <p className="muted">
+              {filter
+                ? 'No matching stops.'
+                : g.s.done.includes('end')
+                  ? 'Story complete. The city is yours.'
+                  : 'Build reputation through paid jobs to open more stories.'}
+            </p>
+          )}
+          {view === 'Story' &&
+            !g.task &&
             !g.multi &&
-            g.available
-              .filter((m) => m.title.toLowerCase().includes(filter.toLowerCase()))
-              .map((m) => <MissionRow key={m.id} m={m} />)}
-          {near
-            .filter(
-              (a) => g.multi?.mode !== 'Last local' || (rescue.includes(a.id) && !g.net.stops.includes(a.id)),
-            )
-            .filter((a) => (a.name + ' ' + a.kind).toLowerCase().includes(filter.toLowerCase()))
-            .map((a) => (
-              <Row
-                key={a.id}
-                icon={a.kind === 'Home' ? Home : MapPin}
-                label={a.name}
-                end={meters(gap(g.p, a))}
-                detail={a.kind + ' · ' + district(a)}
-                onClick={() => pin(a)}
-              />
-            ))}
+            story
+              .filter(
+                (m) =>
+                  m.respect > g.s.rep &&
+                  !g.s.done.includes(m.id) &&
+                  m.need.every((k) => g.s.done.includes(k)),
+              )
+              .map((m) => (
+                <p key={m.id}>
+                  {m.title} · Needs {m.respect} rep. Take a job for +2.
+                </p>
+              ))}
+          {!active &&
+            near
+              .filter(
+                (a) =>
+                  g.multi?.mode !== 'Last local' || (rescue.includes(a.id) && !g.net.stops.includes(a.id)),
+              )
+              .filter((a) => (a.name + ' ' + a.kind).toLowerCase().includes(filter.toLowerCase()))
+              .map((a) => (
+                <Row
+                  key={a.id}
+                  icon={a.kind === 'Home' ? Home : MapPin}
+                  label={a.name}
+                  end={meters(gap(g.p, a))}
+                  detail={a.kind + ' · ' + district(a) + (guide[a.id] ? ' — ' + guide[a.id] : '')}
+                  onClick={() => pin(a)}
+                />
+              ))}
         </div>
       </section>
     </div>
@@ -1527,10 +1691,19 @@ function MissionRow({ m }) {
   const at = gap(P[m.from], g.p) < 15
   return (
     <Row
+      marker={!m.date && (m.job ? '₹' : symbol(m))}
       face={g.s.met.includes(m.who) ? m.who : null}
       icon={Flag}
-      label={m.title}
-      detail={P[m.from].name + ' · ' + (m.date ? 'Outing' : cash(g.payout(m))) + (m.auto ? ' · Basanti' : '')}
+      label={m.job || m.date ? m.title : nameOf(m.who) + ' · ' + m.title}
+      detail={
+        <>
+          {!m.date && <span className="why">{why[m.id] || m.pitch}</span>}
+          {P[m.from].name +
+            ' · ' +
+            (m.date ? 'Outing' : cash(g.payout(m))) +
+            (m.auto ? ' · Basanti' : m.loan ? ' · Nitro' : '')}
+        </>
+      }
       end={at ? 'Start' : meters(gap(P[m.from], g.p))}
       active={at}
       onClick={() => g.start(m)}
@@ -1655,7 +1828,7 @@ function Crew({ id }) {
   )
 }
 function Phone() {
-  const [tab, set] = useState('Leads'),
+  const [tab, set] = useState('Driver'),
     [id, person] = useState(null),
     s = g.s
   return (
@@ -1666,7 +1839,7 @@ function Phone() {
       back={() => (id ? person(null) : g.back())}
     >
       <div className="tabs">
-        {['Leads', 'Jobs', 'Crew', 'Log'].map((t) => (
+        {['Driver', 'Jobs', 'Crew', 'Log'].map((t) => (
           <button
             className={!id && tab === t ? 'active' : ''}
             key={t}
@@ -1681,7 +1854,7 @@ function Phone() {
       </div>
       {id ? (
         <Crew id={id} />
-      ) : tab === 'Leads' ? (
+      ) : tab === 'Driver' ? (
         <>
           {g.task ? (
             <>
@@ -1693,7 +1866,7 @@ function Phone() {
                 active
                 onClick={() => g.navigate(null)}
               />
-              <p className="muted">{g.task.pitch}</p>
+              <p className="muted">{why[g.task.id] || g.task.pitch}</p>
               <Row
                 icon={RotateCcw}
                 label="Retry last checkpoint"
@@ -1707,12 +1880,9 @@ function Phone() {
             <>
               <p className="muted">
                 {g.available.length
-                  ? 'Choose a lead, then follow the gold line. Press E or tap Visit at the marker.'
-                  : 'The main story is complete. The city, crew and jobs are still open.'}
+                  ? 'Tap a gold letter on the map to follow a story.'
+                  : 'Check the map for work, friends and properties.'}
               </p>
-              {g.available.map((m) => (
-                <MissionRow key={m.id} m={m} />
-              ))}
             </>
           )}
           <Row
@@ -1784,9 +1954,7 @@ function Phone() {
         </>
       ) : tab === 'Crew' ? (
         !s.met.length ? (
-          <p className="lead">
-            Your contacts appear here when you meet them on a lead. Start with a gold ! on the map.
-          </p>
+          <p className="lead">Meet your contacts in the city first. Follow the gold letters on the map.</p>
         ) : (
           contacts
             .filter((k) => s.met.includes(k))
@@ -1967,6 +2135,7 @@ function Venue() {
     }[k]
   return (
     <Sheet title={a.name} kicker={district(a) + '   /   ' + cash(s.cash) + '    /    ' + a.kind}>
+      {(guide[k] || house) && <p className="howHere">{guide[k] || guide.home}</p>}
       {!free && (
         <p className="lead">
           Finish the active run and clear your wanted level before starting another activity.
@@ -2005,7 +2174,7 @@ function Venue() {
         <>
           <p className="lead">
             Rest six hours for full health and 20 vehicle condition. Choose a manual slot. The autosave is
-            separate. No story leads expire.
+            separate. Story missions stay open.
           </p>
           {['1', '2', '3'].map((n) => (
             <Row
@@ -2161,9 +2330,9 @@ function Venue() {
       {free && (
         <Row
           icon={Smartphone}
-          label="Find a lead or job"
-          detail="Open the phone to plan your next run."
-          onClick={() => g.show('phone')}
+          label="Choose a mission or job"
+          detail="Follow a gold letter on the map."
+          onClick={() => g.show('map')}
         />
       )}
       {free && crew && (
@@ -2197,7 +2366,7 @@ function PlaytestNotes() {
   const point = g.p
   const title = g.task?.title || g.multi?.mode || 'Free roam'
   const details = [
-    'Mumbai Overdrive 0.4 · ' + title + (g.task ? ' · ' + (g.index + 1) + '/' + g.task.steps.length : ''),
+    'Mumbai Overdrive 0.5 · ' + title + (g.task ? ' · ' + (g.index + 1) + '/' + g.task.steps.length : ''),
     g.field?.at.name || g.step?.t || g.pin?.name,
     district(point) +
       ' · ' +
@@ -2242,7 +2411,7 @@ function PlaytestNotes() {
     }
   }
   return (
-    <Sheet title="Playtest notes" kicker="Mumbai Overdrive 0.4" back={() => g.show('pause')}>
+    <Sheet title="Playtest notes" kicker="Mumbai Overdrive 0.5" back={() => g.show('pause')}>
       <p className="lead">Capture the spot where you found a problem. Nothing is sent automatically.</p>
       <label className="reviewNote">
         What happened?
@@ -2431,9 +2600,16 @@ function Panels() {
         {t.look && t.look !== 'sunita' && (
           <p>{nameOf(t.look)} has a new style. Check in through Crew to continue her story.</p>
         )}
-        <button className="primary" onClick={() => g.show('phone')}>
-          <Smartphone />
-          Open phone · {g.available.length || 'No active'} leads
+        {unlocks[t.id] && <p className="howHere">{unlocks[t.id]}</p>}
+        {t.id === 'rain' && (
+          <p className="muted">
+            Points raise your level and pay. Rep unlocks people and missions. Protect passengers to earn more.
+            Injuring a pedestrian costs up to 3 rep.
+          </p>
+        )}
+        <button className="primary" onClick={() => g.show('map')}>
+          <Map />
+          {g.available.length ? 'Choose next mission' : 'Explore Mumbai'}
         </button>
         <button className="secondary" onClick={() => g.show('play')}>
           Free roam
