@@ -120,3 +120,19 @@ for (const [k, who] of [
   await capture('set-' + k, 2)
   g.next()
 }
+for (const [k, kind] of [
+  ['garage', 'Fit'],
+  ['rang', 'Trace'],
+  ['room', 'Beat'],
+  ['ink', 'Trace'],
+  ['mall', 'Focus'],
+  ['salon', 'Focus'],
+]) {
+  g.carAt(P[k], 'rani', P.tea)
+  g.task = { id: 'on-site', steps: [{ p: k, test: kind }] }
+  g.index = 0
+  g.interact()
+  assert(g.field?.room)
+  await capture('work-' + k, 2)
+  g.clearRun()
+}

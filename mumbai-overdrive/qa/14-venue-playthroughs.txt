@@ -1,0 +1,142 @@
+35 surveyed frontage signs, 94 street and beach props
+1571 road nodes, no dead ends. 2815 tree clearances and on-foot and vehicle impacts passed.
+No free-roam points, impact cooldown, sleep restrictions, overnight recovery, tow, independent saves, status and 0.3 migration passed.
+On-foot investigation resumed at the camera position, with its parked vehicle and aim task intact.
+1 Eight minutes early · 819 m · LV 2
+2 A sleeve full of rain · 4700 m · LV 2
+3 Three cold glasses · 8210 m · LV 3
+4 The woman on channel six · 13008 m · LV 3
+5 Ringside shelter · 16680 m · LV 4
+6 Six seconds of silence · 22546 m · LV 4
+7 The test weight · 24684 m · LV 4
+8 The shelter with no beds · 28365 m · LV 5
+9 A coat that changes colour · 32922 m · LV 5
+10 Guest list for a flood · 37705 m · LV 5
+11 No bottle on credit · 44833 m · LV 5
+12 A face behind the glass · 49123 m · LV 6
+13 Chase the blue paint · 56498 m · LV 6
+14 The other corner · 57838 m · LV 6
+15 No return address · 60767 m · LV 6
+16 A duplicate in pink · 62813 m · LV 7
+17 The mayor of the dry lane · 68284 m · LV 7
+18 Below the tide mark · 74820 m · LV 7
+19 A launch without lights · 79253 m · LV 7
+20 Dozens in the dark · 88557 m · LV 7
+21 Second voice · 96644 m · LV 8
+22 Black-market brass · 104093 m · LV 8
+23 Platform zero · 107839 m · LV 8
+24 Unpaid extras · 115886 m · LV 8
+25 A debt in the family · 129715 m · LV 8
+26 The dispatcher’s confession · 138312 m · LV 9
+27 The siren rehearsal · 145292 m · LV 9
+28 Green room · 150742 m · LV 9
+29 The road test · 154797 m · LV 9
+30 One working pump · 164293 m · LV 9
+31 Beds for strangers · 171399 m · LV 9
+32 The torn route · 177041 m · LV 10
+33 The first convoy · 181146 m · LV 10
+34 A mouth under the seat · 185844 m · LV 10
+35 No reserved seats · 191432 m · LV 10
+36 No retakes · 197362 m · LV 10
+37 Night freight · 202509 m · LV 10
+38 A slit for the stairs · 208812 m · LV 10
+39 House lights · 217713 m · LV 11
+40 Permission to speak · 226579 m · LV 11
+41 The woman on the bill · 241547 m · LV 11
+42 Dry shoes · 244156 m · LV 11
+43 Hold the line · 251911 m · LV 11
+44 Eight minutes late · 255309 m · LV 11
+45 The red wheel · 261157 m · LV 11
+46 First bus out · 269402 m · LV 12
+Complete. Saved and reloaded 46 missions.
+{
+  choice: 0,
+  objectives: 155,
+  frames: 335632,
+  inspections: 13,
+  bouts: 9,
+  checks: 18,
+  escapes: 4,
+  lines: 194,
+  decisions: 9,
+  retries: 0,
+  score: 67250,
+  flags: [
+    'public',
+    'credit',
+    'decoy',
+    'guarantee',
+    'workers',
+    'nurses',
+    'redacted',
+    'manual',
+    'cooperative'
+  ]
+}
+1 Eight minutes early · 819 m · LV 2
+2 The woman on channel six · 4267 m · LV 2
+3 Six seconds of silence · 6577 m · LV 3
+4 Three cold glasses · 10476 m · LV 3
+5 The test weight · 12447 m · LV 4
+6 A sleeve full of rain · 15868 m · LV 4
+7 Ringside shelter · 17856 m · LV 4
+8 The shelter with no beds · 22404 m · LV 5
+9 No return address · 26185 m · LV 5
+10 A duplicate in pink · 28231 m · LV 5
+11 The other corner · 30668 m · LV 5
+12 No bottle on credit · 38179 m · LV 6
+13 Guest list for a flood · 43096 m · LV 6
+14 A face behind the glass · 47269 m · LV 6
+15 A coat that changes colour · 54697 m · LV 6
+16 Chase the blue paint · 59259 m · LV 7
+17 The mayor of the dry lane · 63814 m · LV 7
+18 A slit for the stairs · 69356 m · LV 7
+19 House lights · 78257 m · LV 7
+20 Permission to speak · 87123 m · LV 7
+21 The woman on the bill · 95462 m · LV 8
+22 Below the tide mark · 105486 m · LV 8
+23 A launch without lights · 109947 m · LV 8
+24 Black-market brass · 118439 m · LV 8
+25 Platform zero · 122186 m · LV 8
+26 Second voice · 131136 m · LV 8
+27 Unpaid extras · 145299 m · LV 9
+28 Dozens in the dark · 155019 m · LV 9
+29 A debt in the family · 160841 m · LV 9
+30 The dispatcher’s confession · 169438 m · LV 9
+31 The road test · 173150 m · LV 9
+32 Green room · 178863 m · LV 9
+33 Beds for strangers · 186584 m · LV 10
+34 The siren rehearsal · 193275 m · LV 10
+35 One working pump · 200136 m · LV 10
+36 The torn route · 207379 m · LV 10
+37 The first convoy · 211484 m · LV 10
+38 A mouth under the seat · 217391 m · LV 10
+39 No reserved seats · 223599 m · LV 11
+40 Night freight · 228223 m · LV 11
+41 No retakes · 235095 m · LV 11
+42 Dry shoes · 241421 m · LV 11
+43 Hold the line · 249089 m · LV 11
+44 Eight minutes late · 252488 m · LV 11
+45 The red wheel · 257150 m · LV 11
+46 First bus out · 265395 m · LV 12
+Complete. Saved and reloaded 46 missions.
+{
+  choice: 1,
+  objectives: 155,
+  frames: 330738,
+  inspections: 13,
+  bouts: 9,
+  checks: 18,
+  escapes: 4,
+  lines: 194,
+  decisions: 9,
+  retries: 0,
+  score: 66450,
+  flags: [
+    'alias',     'sealed',
+    'deposit',   'courtfile',
+    'survivors', 'generator',
+    'mechanics', 'override',
+    'openline'
+  ]
+}

@@ -10,8 +10,9 @@ const fs = require('node:fs')
     ...(process.env.CHROME_PATH && { executablePath: process.env.CHROME_PATH }),
     args: [
       '--disable-background-networking',
-      '--disable-webgl',
-      '--disable-gpu',
+      ...(process.env.WEBGL
+        ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+        : ['--disable-webgl', '--disable-gpu']),
       '--autoplay-policy=no-user-gesture-required',
     ],
   })
@@ -22,9 +23,9 @@ const fs = require('node:fs')
     [412, 915],
     [1280, 720],
   ]
-  const file = pathToFileURL(resolve('../portable/index.html')).href
+  const file = process.env.GAME_URL || pathToFileURL(resolve('../portable/index.html')).href
   const errors = []
-  const out = '.playtest/mobile'
+  const out = process.env.WEBGL ? '.playtest/gl' : '.playtest/mobile'
   fs.mkdirSync(out, { recursive: true })
   try {
     const p = await browser.newPage({
@@ -38,7 +39,16 @@ const fs = require('node:fs')
       errors.push(e.message)
       console.error(e.message)
     })
+    p.on('console', (m) => {
+      if (m.type() === 'error' && !m.text().includes('favicon')) errors.push(m.text().slice(0, 400))
+    })
     await p.addInitScript(() => {
+      const context = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (...args) {
+        const ctx = context.apply(this, args)
+        if (args[0] === 'webgl2' && ctx) window.webgl = ctx
+        return ctx
+      }
       window.linesPlayed = []
       const raw = AudioBufferSourceNode.prototype.start
       AudioBufferSourceNode.prototype.start = function (...a) {
@@ -67,6 +77,10 @@ const fs = require('node:fs')
     await capture('intro')
     if (process.env.QUICK) await p.getByRole('button', { name: /skip intro/i }).tap()
     await p.locator('.hud').waitFor({ timeout: 115000 })
+    if (process.env.WEBGL) {
+      await p.waitForFunction(() => window.webgl && !window.webgl.isContextLost())
+      console.log('WebGL2 context active, SwiftShader')
+    }
     if (!process.env.QUICK) {
       const lines = await p.evaluate(() => window.linesPlayed.filter((l) => l.line && l.ended))
       console.log('Opening lines ended', lines.length)

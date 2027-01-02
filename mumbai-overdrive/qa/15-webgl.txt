@@ -1,0 +1,6 @@
+WebGL2 context active, SwiftShader
+390 844 intersections []
+844 390 intersections []
+360 800 intersections []
+412 915 intersections []
+1280 720 intersections []

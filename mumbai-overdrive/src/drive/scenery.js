@@ -1,6 +1,7 @@
 import { rails } from './roadside'
 import { nearby, edges, shift, seaLink, gap, road, mix, places as P } from './world'
-export const bridge = []
+export const bridge = [],
+  bridgeLights = []
 const add = (a, b, ya, yb, w, c) => bridge.push({ a, b, ya, yb, w, c, mid: mix(a, b, 0.5) })
 for (const { a, b, d, h } of rails) {
   add(a, b, 0.27, 0.27, 0.54, '#b3aaa2')
@@ -16,6 +17,8 @@ for (const { a, b, d, h } of rails) {
     const arm = mix(p, road(p).pt, 0.2)
     add(p, arm, 6.9, 7.45, 0.115, '#39464e')
     add(arm, mix(arm, road(p).pt, 0.09), 7.45, 7.45, 0.23, '#ffd793')
+    const tip = mix(arm, road(p).pt, 0.045)
+    bridgeLights.push({ ...tip, h: Math.atan2(arm.x - p.x, arm.z - p.z) })
   }
 }
 // Only the long, straight, unobstructed section can have cable anchors.
@@ -37,10 +40,6 @@ for (const i of [2, Math.floor(towers.length * 0.5), towers.length - 3]) {
   }
   add(shift(e.mid, e.h, 0, -7.4), shift(e.mid, e.h, 0, 7.4), 15, 15, 1.15, '#d2c2aa')
 }
-export const businessSigns = Object.values(P).map((p) => {
-  const e = road(p).e
-  return { ...shift(p, e.h, 0, e.w + 1.3), h: e.h, name: p.name, ref: p }
-})
 export function camera(g) {
   const look = g.yaw + (g.board ? Math.sin((g.board / 2.4) * Math.PI) * 1.25 : 0)
   let d = (g.inCar ? (g.car.id === 'rani' ? 6.1 : 7.1) : 4.35) * g.zoom

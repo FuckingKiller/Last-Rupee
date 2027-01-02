@@ -4,15 +4,7 @@ import { closest, dir, gap, road } from './world'
 // Portable location sets. Local Z connects the actors. Camera stands on +X.
 // Keep each location out of the street collision grid and only draw it during
 // the corresponding cut or conversation.
-const venues = {
-  room: ['MONSOON ROOM', '#651632', '#f6b155'],
-  club: ['SAFFRON', '#3d173e', '#ff7059'],
-  rang: ['RANGREZ', '#16443e', '#efbb62'],
-  garage: ['ROXY  /  MOTOR WORKS', '#183643', '#fba344'],
-  gym: ['SHIVAJI PARK   ·   AKHARA', '#2b2834', '#f1a464'],
-  radio: ['RADIO DHADKAN', '#221d34', '#ea7053'],
-  bar: ['BLUE DOOR', '#152c48', '#f5c479'],
-}
+import { sets as venues } from './locations'
 export function locations(scene, label) {
   const cache = new Map()
   const make = (k) => {
@@ -82,6 +74,50 @@ export function locations(scene, label) {
       const light = new T.PointLight('#fd466e', 12, 7)
       light.position.set(-1.83, 2, 1.2)
       group.add(light)
+    } else if (k === 'ink' || k === 'salon') {
+      for (const s of [-1, 1]) {
+        const z = 3.06 * s
+        box(0.22, 2.7, 2.43, gold, -3, 1.89, z)
+        box(0.23, 2.56, 2.3, k === 'salon' ? '#83a5b6' : '#e1c697', -2.96, 1.89, z)
+        for (let a of [-1, 1]) for (let i = 0; i < 9; i++) lamp(-2.81, 0.79 + i * 0.275, z + a * 1.12, cream)
+        if (k === 'ink') {
+          for (let a of [-1, 1])
+            for (let j = 0; j < 7; j++)
+              part(
+                new T.TorusGeometry(0.45, 0.017, 5, 22),
+                paint,
+                -2.81,
+                1.84 + 0.31 * Math.sin(j * 0.9),
+                z + 0.31 * Math.cos(j * 0.9),
+                false,
+              ).rotation.y = 1.571
+        }
+        box(0.82, 0.07, 3.18, brown, -2.74, 0.91, z)
+        for (let i = 0; i < 7; i++)
+          rod(0.065, 0.17 + i * 0.015, i % 2 ? glow : cream, -2.61, 1.05, z + 0.19 * i - 0.53)
+        rod(0.4, 0.07, iron, -1.69, 0.075, z)
+        rod(0.065, 0.56, gold, -1.69, 0.34, z)
+        box(0.72, 0.18, 0.68, paint, -1.69, 0.67, z)
+        box(0.18, 0.78, 0.7, paint, -1.36, 0.95, z).rotation.z = -0.14
+        for (let a of [-1, 1]) box(0.61, 0.09, 0.08, gold, -1.69, 0.83, z + a * 0.39)
+      }
+    } else if (k === 'mall') {
+      for (const s of [-1, 1]) {
+        const z = 3.47 * s
+        for (const q of [-1, 1]) rod(0.04, 2.34, gold, -2.55, 1.17, z + q * 1.82)
+        rod(0.045, 3.71, gold, -2.55, 2.34, z).rotation.x = 1.57
+        for (let i = 0; i < 15; i++) {
+          const v = z - 1.56 + i * 0.22,
+            col = ['#eac77c', '#ee644f', '#637186', '#279589', '#eee0c4'][Math.floor(i / 3)]
+          rod(0.022, 0.22, iron, -2.55, 2.23, v)
+          box(0.44, 1.06, 0.16, col, -2.55, 1.61, v)
+          for (const side of [-1, 1])
+            box(0.15, 0.46, 0.15, col, -2.55 + side * 0.25, 1.88, v).rotation.z = side * 0.29
+        }
+        box(1.22, 0.18, 4.04, brown, -2.5, 0.31, z)
+        box(0.16, 2, 3.76, paint, -3.14, 1.25, z)
+        box(0.07, 0.04, 3.7, glow, -2.97, 2.88, z, true)
+      }
     } else if (k === 'rang') {
       const colors = ['#be2844', '#df9b37', '#328c7a', '#2b365f', '#ed8342', '#b63d66', '#83b484']
       for (let s of [-1, 1])
@@ -146,14 +182,16 @@ export function locations(scene, label) {
   }
   return (g) => {
     const p = g.panel === 'dialog' && !g.dialog?.set ? closest(g.p) : null
-    const k = p && gap(p, g.p) < 24 ? p.id : null
+    const interior = g.panel === 'play' && g.field?.room
+    const k = interior ? g.field.origin : p && gap(p, g.p) < 24 ? p.id : null
     for (const [id, o] of cache) o.visible = false
     if (!venues[k]) return false
     if (!cache.has(k)) cache.set(k, make(k))
     const node = cache.get(k),
       e = road(g.p)
-    node.position.set(e.pt.x, 0, e.pt.z)
-    node.rotation.y = dir(e.e.a, e.e.b)
+    const base = interior || e.pt
+    node.position.set(base.x, 0, base.z)
+    node.rotation.y = interior ? base.h : dir(e.e.a, e.e.b)
     node.visible = true
     return true
   }

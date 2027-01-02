@@ -1,3 +1,4 @@
+import { sets } from './locations'
 // Local objectives use a short, surveyed length of the same street as the
 // mission. All coordinates are world coordinates, never a screen-space test.
 import { places, nodes, shift, dir, gap } from './world'
@@ -88,6 +89,23 @@ export function fieldStart(g, st) {
   if (stops.length && g.task.steps[g.index + 1]?.heat)
     stops.push({ x: g.car.x, z: g.car.z, type: 'return', name: 'Get back in' })
   g.field = { kind: st.test, stops, i: 0, origin: place.id }
+  if (sets[place.id]) {
+    const f = g.field
+    f.room = { x: place.x, z: place.z, h }
+    f.door = { ...g.man, speed: 0 }
+    const positions = [
+      [-2.54, 0.31],
+      [2.66, 0.28],
+      [0.42, -1.6],
+      [-1.35, -1.72],
+    ]
+    stops.forEach((q, i) => {
+      if (q.type === 'return') return
+      const [along, across] = positions[i]
+      Object.assign(q, shift(place, h, along, across), { h: i === 1 ? h + Math.PI : h + Math.PI / 2 })
+    })
+    g.man = { ...shift(place, h, 0, -2.35), speed: 0, h: h - Math.PI / 2 }
+  }
   g.cruise = false
   g.traffic = []
   input.reset()
@@ -98,10 +116,26 @@ export function fieldNext(g) {
   if (!f) return
   f.at = f.stops[f.i]
   f.aim = f.i === 1 && (f.kind === 'Listen' || f.kind === 'Focus')
-  g.yaw = dir(g.p, f.at) + (f.aim ? 0.77 : 0)
+  if (f.room && f.at.type === 'return') leaveRoom(g)
+  g.yaw = f.room && !f.aim ? f.room.h - Math.PI / 2 : dir(g.p, f.at) + (f.aim ? 0.77 : 0)
   g.pitch = 0
   g.repath()
   g.notify()
+}
+function leaveRoom(g) {
+  g.man = { ...g.field.door }
+  g.yaw = g.man.h
+  delete g.field.room
+}
+export function keepInside(g) {
+  const room = g.field.room
+  const { h } = room
+  if (!g.field.aim) g.yaw = h - Math.PI / 2
+  const dx = g.p.x - room.x,
+    dz = g.p.z - room.z
+  const z = dx * Math.sin(h) + dz * Math.cos(h)
+  const x = dx * Math.cos(h) - dz * Math.sin(h)
+  Object.assign(g.p, shift(room, h, Math.max(-3.34, Math.min(3.34, z)), Math.max(-2.86, Math.min(1.01, -x))))
 }
 export function fieldStatus(g) {
   const f = g.field,
@@ -128,6 +162,7 @@ export function fieldAct(g) {
     g.save()
     return
   }
+  if (f.room) leaveRoom(g)
   g.field = null
   if (f.at.type === 'return') g.vehicle()
   g.msg(f.kind === 'Focus' ? 'Evidence captured' : f.kind === 'Listen' ? 'Signal recorded' : 'Work complete')

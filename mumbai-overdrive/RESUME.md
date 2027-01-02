@@ -22,3 +22,5 @@ Start on mumbai-overdrive, using this folder as the application root. Keep produ
 Checkpoint 11 implements the 0.4 main story audio pack, health and day cycle, campaign routes and on-foot work. Six dialogue banks are indexed by cast.json. The same opening and campaign scripts are exercised by tools/voices.mjs. The original standalone 0.3 save keys still work. Field tasks use field.js and equipment.js. See qa/11-city-and-dialogue.txt for run details. Release remains on hold.
 
 Checkpoint 12 adds 122 social and work lines and seven location sets. There are now ten voice banks with 333 original lines across twelve speakers. Use this branch for development. Read qa/12-cast.txt and qa/13-mobile.txt for the dialogue and portable Chromium test results.
+
+The next milestone adds playable rooms, corrects street furniture and light placement, and tests interrupted saves. Read qa/14-venue-playthroughs.txt. Two campaign runs with opposite choices completed after these changes. The WebGL2 test uses headless Chromium with SwiftShader and checks the HUD at five viewport sizes.

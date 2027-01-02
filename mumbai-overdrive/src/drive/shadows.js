@@ -33,7 +33,7 @@ export function groundShadows(p, cars, cast, daylight = true) {
       edge(x, z, x - b.w, z, h * 0.53, -h * 0.19)
     }
     for (const t of nearby(p, 40, 'trees')) {
-      if (gap(p, t) > 40) continue
+      if (gap(p, t) > 40 || t.mesh?.state) continue
       edge(t.x, t.z - 0.1, t.x, t.z + 0.1, 3.2 * t.size, -1.15 * t.size)
       if (t.k < 0.69) disc(t.x + 3.1 * t.size, t.z - 1.1 * t.size, 1.4 * t.size, 1.18 * t.size)
     }

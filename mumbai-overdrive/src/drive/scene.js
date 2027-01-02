@@ -1,3 +1,4 @@
+import { streetLighting } from './lighting'
 import { locations } from './interiors'
 import { equipment } from './equipment'
 import { surfaces } from './roadside'
@@ -15,7 +16,8 @@ import { Car, CarPool } from '../game/cars'
 import { Human, LOOKS, starLook, veerLook } from '../game/humans'
 import { loadPeople } from '../game/people'
 import { shift, all, mix, gap, dir, nearby, palette, edges, shore, buildings, trees, signs } from './world'
-import { camera, bridge, businessSigns } from './scenery'
+import { frontages, fixtures, sands } from './world'
+import { camera, bridge } from './scenery'
 import { settings } from './engine'
 
 const v = (p, y) => [p.x, y, p.z]
@@ -195,27 +197,22 @@ export function buildMumbai(scene) {
       },
     )
   }
-  for (const p of businessSigns) {
+  for (const p of fixtures) p.mesh = props.put(p.type, p.x, p.z, { rot: p.h, y: 0 })
+  for (const p of frontages) {
     const m = label(p.name, '#134952', '#fff5de', 6.6)
-    m.rotation.y = p.h + Math.PI / 2
-    m.position.set(p.x, 3.8, p.z)
+    m.rotation.y = p.rot
+    const q = shift(p, p.rot, 0.17)
+    m.position.set(q.x, 3.85, q.z)
+    p.board = m
     scene.add(m)
-    props.put('lamp', p.x, p.z, { rot: p.h, y: 0 })
-    props.put('bench', p.x + 1.5, p.z + 1.2, { rot: p.h, y: 0 })
   }
-  for (const p of [all.find((p) => p.id === 'beach'), all.find((p) => p.id === 'beach2')]) {
+  for (const p of sands) {
     const land = new T.Mesh(
       new T.CircleGeometry(46, 48).rotateX(-Math.PI / 2),
       new T.MeshLambertMaterial({ color: 0xdcb687 }),
     )
-    land.position.set(p.x - 18, -0.08, p.z)
+    land.position.set(p.x, -0.08, p.z)
     scene.add(land)
-    for (let i = 0; i < 8; i++) {
-      const x = p.x - 13 - (i % 2) * 4,
-        z = p.z + (i - 4) * 6
-      props.put('umbrella', x, z, { y: 0, rot: i, ghost: true })
-      props.put('lounger', x + 1, z, { y: 0, rot: i * 0.3, ghost: true })
-    }
   }
   for (let i = 0; i < signs.length; i++) {
     const m = label(signs[i], i % 2 ? '#a43426' : '#14596f', '#fff5d6', 7.5)
@@ -368,8 +365,9 @@ export async function webGL(canvas, gl, game) {
   scene.add(city)
   const props = buildMumbai(city),
     stream = streetscape(city, label, cpu)
+  const lights = cpu ? null : streetLighting(city)
   const set = nightSet(scene, label)
-  const displayKit = equipment(city)
+  const displayKit = equipment(scene)
   const showLocation = locations(scene, label)
   game.propHit = (ob, x, z) => {
     if (ob.mesh) props.knock(ob.mesh, x, z)
@@ -400,7 +398,7 @@ export async function webGL(canvas, gl, game) {
     new T.MeshBasicMaterial({ color: '#ffd544', side: T.DoubleSide }),
   )
   ring.userData.gpuOnly = true
-  city.add(ring, rim)
+  scene.add(ring, rim)
   const lanes = new T.InstancedMesh(
     new T.BoxGeometry(0.32, 0.062, 2.12),
     new T.MeshBasicMaterial({ color: '#ffcc25' }),
@@ -422,7 +420,8 @@ export async function webGL(canvas, gl, game) {
   )
   marker.add(outline)
   marker.scale.set(0.86, 1.36, 0.86)
-  city.add(lanes, cones, marker)
+  city.add(lanes, cones)
+  scene.add(marker)
   const mat = new T.Mesh(
     new T.RingGeometry(3.04, 3.105, 72),
     new T.MeshBasicMaterial({ color: '#ffe591', side: T.DoubleSide }),
@@ -469,6 +468,7 @@ export async function webGL(canvas, gl, game) {
   }
   function render(g, dt) {
     props.update(dt)
+    for (const p of frontages) p.board.visible = !p.pole.mesh.state
     displayKit(g.playing ? g.field?.at : null)
     const intro = g.panel === 'intro',
       talking = g.panel === 'dialog'
@@ -502,6 +502,7 @@ export async function webGL(canvas, gl, game) {
       fill.position.y += 0.35
       fill.target.position.set(origin.x, 1.5, origin.z)
       for (const [key, a] of cast) a.body.root.visible = characters.has(key)
+      lights?.(origin, sky.night, [set.auto, set.bus], cast)
       if (cpu) scene.userData.shadows = groundShadows(origin, [set.auto, set.bus], cast, false)
       tick = 0
       return renderer.render(scene, cam)
@@ -573,7 +574,11 @@ export async function webGL(canvas, gl, game) {
     }
     if (!f && !talking && g.guest && !(g.panel === 'dialog' && g.dialog?.who === g.guest)) {
       const walking = g.board > 0.24 || !g.inCar,
-        q = walking ? shift(p, p.h, -0.8, 1 + g.board * 1.05) : shift(c, c.h, -0.83, 0.19)
+        q = g.field?.room
+          ? shift(g.field.room, g.field.room.h, -0.42, 0.79)
+          : walking
+            ? shift(p, p.h, -0.8, 1 + g.board * 1.05)
+            : shift(c, c.h, -0.83, 0.19)
       if (walking || c.id === 'rani')
         actor(
           'passenger',
@@ -582,7 +587,7 @@ export async function webGL(canvas, gl, game) {
           walking ? 0 : 0.74,
           walking ? dir(q, p) : p.h,
           walking ? 'move' : 'sit',
-          walking ? 1.6 : 0,
+          walking ? (g.board > 0 ? 1.6 : p.speed || 0) : 0,
           dt,
         )
     }
@@ -596,6 +601,18 @@ export async function webGL(canvas, gl, game) {
       fill.target.position.set(q.x, 1.5, q.z)
       plate.visible = false
       pool.sync(g.dialog.set ? [set.bus, set.auto] : [], sky.night)
+    }
+    if (g.field?.room && !talking) {
+      const room = g.field.room
+      const d = Math.max(8.32, 8.58 / cam.aspect)
+      const eye = shift(room, room.h, 0, -d)
+      cam.position.set(eye.x, Math.min(5.96, 2.38 + 0.27 * d), eye.z)
+      cam.lookAt(room.x, 1.1, room.z)
+      cam.fov = 52
+      cam.updateProjectionMatrix()
+      fill.intensity = 2.25
+      fill.position.set(eye.x, 4, eye.z)
+      fill.target.position.set(room.x, 1, room.z)
     }
     if (g.field && !talking) {
       const item = g.field.at
@@ -611,7 +628,9 @@ export async function webGL(canvas, gl, game) {
         if (cast.has('me')) cast.get('me').body.root.visible = false
       }
     }
-    const near = g.walkers.filter((w) => gap(w, p) < (cpu ? 25 : 55)).slice(0, talking ? 0 : cpu ? 2 : 6)
+    const near = g.walkers
+      .filter((w) => gap(w, p) < (cpu ? 25 : 55))
+      .slice(0, talking || g.field ? 0 : cpu ? 2 : 6)
     near.forEach((w, i) =>
       actor('ped' + i, ['manf', 'manm', 'riderf', 'riderm'][i % 4], w, 0, w.h, 'move', 1.35, dt),
     )
@@ -657,7 +676,14 @@ export async function webGL(canvas, gl, game) {
       marker.position.set(g.target.x, (g.field ? 2.2 : 4.62) + Math.sin(g.time * 2.65) * 0.29, g.target.z)
       marker.rotation.y = g.time
     }
-    if (cpu) scene.userData.shadows = groundShadows(p, talking ? [] : cars, cast, sky.night < 0.68)
+    lights?.(p, sky.night, talking ? [] : cars, cast)
+    if (cpu)
+      scene.userData.shadows = groundShadows(
+        p,
+        talking || g.field?.room ? [] : cars,
+        cast,
+        city.visible && sky.night < 0.68,
+      )
     return renderer.render(scene, cam)
   }
 

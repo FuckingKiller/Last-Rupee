@@ -261,3 +261,65 @@ export const signs = [
   'RAJ MOTORS',
   'THE BOMBAY CUT',
 ]
+
+// A landmark can sit where three or four streets meet. Test the full width
+// against all the approaches, then put its street furniture on one pavement.
+// Keep the same colliders in the simulator and the rendered game.
+export function curbClearance(q) {
+  let clear = Infinity
+  for (const e of nearby(q, 38, 'edges')) {
+    const t = clamp(((q.x - e.a.x) * (e.b.x - e.a.x) + (q.z - e.a.z) * (e.b.z - e.a.z)) / (e.d * e.d), 0, 1)
+    clear = Math.min(clear, gap(mix(e.a, e.b, t), q) - e.w)
+  }
+  return clear
+}
+const occupied = (q, r) =>
+  nearby(q, 20, 'blocks').some(
+    (b) => Math.abs(q.x - b.x) < b.w / 2 + r && Math.abs(q.z - b.z) < b.d / 2 + r,
+  ) || nearby(q, 7, 'trees').some((t) => gap(q, t) < r + t.radius)
+export const fixtures = []
+function prop(type, q, h, radius) {
+  const t = { ...q, h, radius, type, k: 1, size: 1 }
+  cell(t).trees.push(t)
+  fixtures.push(t)
+  return t
+}
+export const frontages = []
+for (const p of all) {
+  // The viaduct has its own guard rails. No bus benches on the carriageway.
+  if (p.id === 'sea' || p.id === 'span') continue
+  let first
+  for (const e of nearby(p, 38, 'edges')) {
+    if (e.bridge || gap(p, e.mid) > 42) continue
+    for (const s of [-1, 1])
+      for (let d = 3.4; d < e.d - 3.2; d += 1.7) {
+        const q = shift(e.a, e.h, d, s * (e.w + 1.86)),
+          dist = gap(q, p)
+        if (dist > 30 || dist >= (first?.dist ?? Infinity)) continue
+        const checked = [-3.3, -2.4, -1.6, -0.8, 0, 0.8, 1.6, 2.4, 3.3].map((a) => shift(q, e.h, a))
+        if (checked.some((u) => curbClearance(u) < 1.5 || occupied(u, 0.73))) continue
+        first = { q, dist, h: e.h, rot: e.h + (s * Math.PI) / 2 }
+      }
+  }
+  if (!first) continue
+  const { q, h, rot } = first
+  const pole = prop('lamp', q, rot, 0.21)
+  prop('bench', shift(q, h, 1.75), rot, 0.76)
+  frontages.push({ ...q, h, rot, name: p.name, ref: p.id, pole })
+}
+export const sands = []
+for (const p of [places.beach, places.beach2]) {
+  const center = { x: p.x - 18, z: p.z }
+  sands.push(center)
+  for (let i = 0; i < 8; i++) {
+    let ok = false
+    for (let d = 12; d <= 33 && !ok; d += 2) {
+      const q = { x: p.x - d - (i % 2) * 2, z: p.z + (i - 4) * 5.6 }
+      if (occupied(q, 2.5) || curbClearance(q) < 3.2) continue
+      const lounger = shift(q, 0, 0, 1.72)
+      prop('umbrella', q, i, 0.16)
+      prop('lounger', lounger, 0, 0.65)
+      ok = true
+    }
+  }
+}

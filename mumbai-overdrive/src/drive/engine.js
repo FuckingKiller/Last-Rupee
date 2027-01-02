@@ -1,4 +1,4 @@
-import { fieldStart, fieldAct, fieldNext, fieldStatus } from './field'
+import { keepInside, fieldStart, fieldAct, fieldNext, fieldStatus } from './field'
 import { reliefBus } from './relief'
 import { enterBout, throwPunch, spar } from './fight'
 import { trunkSet, deckRails, constrainBody, safeExit } from './roadside'
@@ -25,6 +25,7 @@ import {
   race,
 } from './world'
 import { story, people, contacts, venues, date, gig, nameOf } from './campaign'
+const rested = Symbol('rested')
 const saveKey = 'mumbai-overdrive-night-service-'
 export function load(slot = 'auto') {
   try {
@@ -313,7 +314,8 @@ export class Engine {
     this.car.tune.top = this.s.gear.includes('engine') ? 1.19 : 1
     this.car.tune.grip = this.s.gear.includes('tires') ? 1.28 : 1
   }
-  save(slot = 'auto') {
+  save(slot = 'auto', source) {
+    if (slot !== 'auto' && source !== rested) return false
     if (this.practice || this.multi || this.net || this.panel === 'title') return false
     if (
       slot !== 'auto' &&
@@ -354,6 +356,7 @@ export class Engine {
     return ok
   }
   sleep(slot) {
+    if (!['1', '2', '3'].includes(slot) || this.practice || this.multi || this.net) return
     if (
       !this.near ||
       !this.s.owned.includes(this.near.id) ||
@@ -367,7 +370,7 @@ export class Engine {
     this.s.condition[this.car.id] = Math.min(100, this.condition + 20)
     this.show('play')
     this.save('auto')
-    if (this.save(slot)) this.msg('Rested • Full health • Slot ' + slot)
+    if (this.save(slot, rested)) this.msg('Rested • Full health • Slot ' + slot)
   }
   pass(hours) {
     this.s.hour += hours
@@ -840,7 +843,7 @@ export class Engine {
       if (!this.board) sound.door()
     }
     const wait = this.board > 0 || (this.multi && (Date.now() < this.multi.start || this.multi.finish))
-    this.yaw -= input.lookX * 0.0036 * settings.sensitivity
+    if (!this.field?.room || this.field.aim) this.yaw -= input.lookX * 0.0036 * settings.sensitivity
     this.pitch = clamp(this.pitch + input.lookY * 0.002, -0.18, 0.58)
     this.zoom = clamp(this.zoom * input.pinch, 0.78, 1.85)
     input.lookX = input.lookY = 0
@@ -872,7 +875,8 @@ export class Engine {
     }
     const p = this.p
     this.road = road(p)
-    if (!this.cruise) {
+    if (this.field?.room) keepInside(this)
+    else if (!this.cruise) {
       // At an exit the merged road can extend beyond either branch. Never
       // pull the player sideways just because its nearest edge changed.
       const maxD = this.road.e.w + (this.road.e.bridge ? 1.65 : this.inCar ? 3.3 : 6)
