@@ -143,6 +143,8 @@ export function fieldStart(g, st) {
   g.traffic = []
   input.reset()
   fieldNext(g)
+  g.recordStep()
+  g.save()
 }
 export function fieldNext(g) {
   const f = g.field
@@ -198,6 +200,7 @@ export function fieldAct(g) {
   }
   if (++f.i < f.stops.length) {
     fieldNext(g)
+    g.recordStep()
     g.save()
     return
   }

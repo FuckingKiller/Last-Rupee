@@ -143,3 +143,32 @@ assert.equal(g.task.id, mission.id)
 console.log(
   'On-foot investigation resumed at the camera position, with its parked vehicle and aim task intact.',
 )
+// A field stop and a timed leg both survive a newer periodic autosave.
+g.man.x += 3
+g.save()
+g.begin('auto')
+g.fail('test')
+g.retry()
+assert(g.field.aim && g.field.i === 1 && gap(g.p, where) < 0.01)
+g.begin()
+g.carAt(P.span, 'rani', P.worli)
+g.advance()
+assert.equal(g.index, 1)
+const start = g.s.cash
+g.car.x += 12
+g.s.condition.rani = 1
+g.damage(24)
+assert.equal(g.panel, 'fail')
+g.repair()
+assert(g.playing && g.index === 1 && g.condition === 60 && g.s.cash === start)
+g.begin('auto')
+g.fail('test')
+g.retry()
+assert.equal(g.index, 1)
+assert(gap(g.car, P.span) < 0.1 && g.s.cash === start && g.condition === 100 && g.bus)
+assert.strictEqual(g.step.p, 'worli')
+g.s.hour = 22
+assert.equal(g.payout({ job: true, pay: 100 }), 125)
+g.s.hour = 7
+assert.equal(g.payout({ job: true, pay: 100 }), 100)
+console.log('Field and bus checkpoints survive reload, roadside patch keeps the leg, night bonus verified.')

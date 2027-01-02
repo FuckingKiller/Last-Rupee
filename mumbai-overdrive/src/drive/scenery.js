@@ -42,7 +42,7 @@ for (const i of [2, Math.floor(towers.length * 0.5), towers.length - 3]) {
 }
 export function camera(g) {
   const look = g.yaw + (g.board ? Math.sin((g.board / 2.4) * Math.PI) * 1.25 : 0)
-  let d = (g.inCar ? (g.car.id === 'rani' ? 6.1 : 7.1) : 4.35) * g.zoom
+  let d = (g.inCar ? (g.car.id === 'rani' ? 6.1 : Math.max(7.1, g.car.spec.L * 0.5 + 5)) : 4.35) * g.zoom
   // Sweep the boom outward from the player. Leave clearance for the near plane.
   const blocks = nearby(g.p, d + 20, 'blocks')
   for (let t = 0.55; t <= d + 0.22; t += 0.22) {
@@ -52,10 +52,15 @@ export function camera(g) {
       break
     }
   }
+  // Shorten immediately to stay out of walls. Ease back out across gaps
+  // instead of snapping to full length between neighbouring facades.
+  const delta = Math.min(0.09, Math.max(0, g.time - (g.camAt ?? g.time)))
+  g.camAt = g.time
+  d = g.camD = Math.min(d, (g.camD ?? d) + delta * 4.8)
   const tilt = g.pitch
   const h = (g.inCar ? 2.88 : 1.94) + d * Math.max(-0.14, tilt * 0.9)
   const eye = shift(g.p, look, -d)
-  return { eye, yaw: look, h, d, tilt, fov: 60 + Math.min(11, g.car.speed * 0.26) }
+  return { eye, yaw: look, h, d, tilt, fov: 60 + Math.min(4, g.car.speed * 0.14) }
 }
 export const guidePoint = (g, n = 30) => g.path.find((p) => gap(g.p, p) > n) || g.target
 

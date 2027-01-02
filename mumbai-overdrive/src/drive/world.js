@@ -84,45 +84,51 @@ export function road(p) {
 }
 // A* on the same connected street graph used by traffic, maps and navigation.
 export function route(p, q) {
-  const { e } = road(p),
-    b = nearest(q),
-    a = nearest(p)
-  const open = new Set(gap(a, p) < 0.1 ? [a] : [e.a, e.b])
+  const start = road(p),
+    end = road(q)
+  const fixed = (r, v) => (gap(r.e.a, v) < 0.1 ? r.e.a : gap(r.e.b, v) < 0.1 ? r.e.b : null)
+  const from = fixed(start, p),
+    dest = fixed(end, q)
+  if (start.e === end.e && (!from || !dest)) return from ? [from, end.pt] : [end.pt]
+  const open = new Set(from ? [from] : [start.e.a, start.e.b])
+  const goals = new Set(dest ? [dest] : [end.e.a, end.e.b])
   const prev = new Map(),
     cost = new Map(),
     f = new Map()
   for (const n of open) {
     cost.set(n, gap(n, p))
-    f.set(n, gap(n, p) + gap(n, b))
+    f.set(n, cost.get(n) + gap(n, end.pt))
   }
+  let tail
   while (open.size) {
     let head,
       score = Infinity
-    for (const n of open) {
+    for (const n of open)
       if (f.get(n) < score) {
         score = f.get(n)
         head = n
       }
+    if (goals.has(head)) {
+      tail = head
+      break
     }
-    if (head === b) break
     open.delete(head)
+    const last = prev.get(head)
+    const incoming = last ? dir(last, head) : gap(head, p) > 4 ? dir(p, head) : null
     for (const { v, e } of head.links) {
-      const d = cost.get(head) + e.d
+      const bend = incoming === null ? 0 : Math.abs(wrapAngle(e.h + (e.a === head ? 0 : Math.PI) - incoming))
+      const d = cost.get(head) + e.d + Math.max(0, bend - 0.36) * 3.4
       if (d < (cost.get(v) ?? Infinity)) {
         prev.set(v, head)
         cost.set(v, d)
-        f.set(v, d + gap(v, b))
+        f.set(v, d + gap(v, end.pt))
         open.add(v)
       }
     }
   }
-  const out = [b]
-  for (let n = b; prev.has(n);) {
-    n = prev.get(n)
-    out.push(n)
-  }
-  out.reverse()
-  return out
+  const out = dest || gap(tail, end.pt) < 0.1 ? [] : [end.pt]
+  for (let n = tail; n; n = prev.get(n)) out.push(n)
+  return out.reverse()
 }
 export const lengthOf = (a) => a.reduce((v, n, i) => (i ? v + gap(a[i - 1], n) : 0), 0)
 const rng = mulberry(2948)

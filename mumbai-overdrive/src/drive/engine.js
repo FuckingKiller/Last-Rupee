@@ -119,6 +119,14 @@ export class Engine {
     this.zoom = 1
   }
   reset() {
+    this.retryPoint = null
+    this.checkpoint = null
+    this.borrowed = false
+    this.vehiclesParked = []
+    this.zoom = 1
+    this.camD = null
+    this.pedSerial = 0
+    this.punchAt = 0
     this.flash = this.savedFor = this.damageWait = 0
     this.saveLabel = ''
     this.practice = false
@@ -268,7 +276,16 @@ export class Engine {
       const updated = story.find((m) => m.id === old.task.id)
       if (updated && updated.steps.length === old.task.steps.length) old.task = resolveLead(updated, this.s)
     }
-    this.carAt(old?.parked || p, old?.task?.loan ? 'sport' : old?.task?.auto ? 'rani' : this.s.car, P.span)
+    this.carAt(
+      old?.parked || p,
+      old?.vehicle?.id || (old?.task?.loan ? 'sport' : old?.task?.auto ? 'rani' : this.s.car),
+      P.span,
+    )
+    if (old?.vehicle) {
+      this.borrowed = old.vehicle.borrowed
+      this.car.color.set(old.vehicle.paint)
+      this.retryPoint = old.retryPoint || null
+    }
     if (old?.p?.h != null) this.yaw = this.car.h = old.p.h
     if (old?.parked) {
       this.inCar = false
@@ -284,6 +301,7 @@ export class Engine {
         this.field = old.field
         fieldNext(this)
       }
+      if (!this.retryPoint) this.recordStep()
     } else {
       this.pin = old?.pin ? P[old.pin] : old?.custom ? { ...old.custom, name: 'Dropped pin' } : null
       this.selected = old?.selected || null
@@ -294,6 +312,9 @@ export class Engine {
     this.msg(free ? 'Free roam   ·   Open the map to pick a mission.' : 'Welcome back to Mumbai.')
   }
   carAt(p, id, to) {
+    this.borrowed = false
+    this.vehiclesParked = []
+    this.camD = null
     const r = route(p, to || P.tea)
     this.yaw = r.length > 1 ? dir(p, r[gap(p, r[0]) < 3 ? 1 : 0]) : dir(p, nearest(p).links[0].v)
     this.road = road(p)
@@ -328,6 +349,8 @@ export class Engine {
       return false
     const ok = save(slot, {
       roads: 2,
+      vehicle: this.vehicleInfo(),
+      retryPoint: this.task ? this.retryPoint : null,
       s: this.s,
       p: pos(this.p),
       parked: !this.inCar && !this.fight ? pos(this.car) : null,
@@ -410,7 +433,7 @@ export class Engine {
   repath() {
     this.gps = this.target
     this.path = this.field ? [this.gps] : this.gps ? route(this.p, this.gps) : []
-    this.tickGps = 0.54
+    this.tickGps = 0.19
     this.routeD = this.path.length ? gap(this.p, this.path[0]) + lengthOf(this.path) : 0
   }
   say(who, text, after, caption = '', other) {
@@ -457,6 +480,7 @@ export class Engine {
     if (this.s.done.includes(m.id)) return
     this.selected = null
     this.task = resolveLead(m, this.s)
+    if (m.job) this.task = { ...this.task, night: this.nightShift }
     this.pin = null
     this.index = 0
     this.guest = null
@@ -523,6 +547,62 @@ export class Engine {
       this.traffic.push({ rival: true, path, car: op, pace: this.routeD / Math.max(1, this.timer - 1), n: 1 })
     }
     this.show('play')
+    if (!old) this.recordStep()
+  }
+  vehicleInfo() {
+    return { id: this.car.id, paint: '#' + this.car.color.getHexString(), borrowed: this.borrowed }
+  }
+  // Immutable step snapshots stay separate from periodic and safehouse saves.
+  recordStep() {
+    if (!this.task || this.multi) return
+    this.retryPoint = clone({
+      s: this.s,
+      index: this.index,
+      vehicle: this.vehicleInfo(),
+      p: pos(this.p),
+      parked: this.inCar ? null : pos(this.car),
+      guest: this.guest,
+      field: this.field,
+      timer: this.timer,
+      shield: this.shield,
+      heat: this.heat,
+      stunt: this.stunt,
+    })
+  }
+  retry() {
+    const cp = this.retryPoint
+    if (!this.task || !cp) return this.quitRun(true)
+    const task = this.task
+    this.clearRun()
+    this.retryPoint = cp
+    this.task = task
+    this.s = clone(cp.s)
+    // Avoid repeating a failure loop if the last stop was reached on fumes.
+    this.s.hp = Math.max(60, this.s.hp)
+    this.s.condition[cp.vehicle.id] = Math.max(55, this.s.condition[cp.vehicle.id] ?? 100)
+    this.index = cp.index
+    this.stun = this.damageWait = this.pending = this.strike = this.jumping = 0
+    this.carAt(cp.parked || cp.p, cp.vehicle.id, P[this.step.p])
+    this.car.color.set(cp.vehicle.paint)
+    this.borrowed = cp.vehicle.borrowed
+    if (cp.parked) {
+      this.car.h = cp.parked.h
+      this.inCar = false
+      this.man = { ...cp.p, speed: 0 }
+      this.yaw = this.man.h
+    }
+    this.guest = cp.guest
+    this.shield = cp.shield
+    this.startStep(cp)
+    if (cp.field) {
+      this.field = clone(cp.field)
+      fieldNext(this)
+    }
+    this.save()
+    this.msg('Checkpoint ' + (this.index + 1) + ' / ' + task.steps.length + '   ·   ' + this.step.t, 4)
+  }
+  get nightShift() {
+    return this.s.hour >= 22 || this.s.hour < 6
   }
   advance() {
     const t = this.task
@@ -543,7 +623,12 @@ export class Engine {
     this.advance()
   }
   payout(t) {
-    return Math.round(t.pay * this.diff.pay * (t.job && this.s.dates.tanya >= 3 ? 1.12 : 1))
+    return Math.round(
+      t.pay *
+        this.diff.pay *
+        (t.job && (t.night ?? this.nightShift) ? 1.25 : 1) *
+        (t.job && this.s.dates.tanya >= 3 ? 1.12 : 1),
+    )
   }
   win() {
     const t = this.task,
@@ -596,6 +681,7 @@ export class Engine {
     else this.show('result')
   }
   clearRun() {
+    this.retryPoint = null
     this.bus = null
     this.task = null
     this.pin = null
@@ -643,6 +729,11 @@ export class Engine {
   interact() {
     if (this.fight || this.board || this.multi) return
     if (this.field) return fieldAct(this)
+    if (this.task && this.pin?.id === 'garage' && this.here) {
+      this.pin = null
+      this.repath()
+      return this.show('venue')
+    }
     if (this.pin && this.here) {
       if (this.selected && this.pin?.id === this.selected.from) return this.start(this.selected)
       const custom = !this.pin.id
@@ -663,6 +754,10 @@ export class Engine {
       if (st.test) return fieldStart(this, st)
       this.advance()
       return
+    }
+    if (!this.task && !this.heat && this.near) {
+      const jobs = this.available.filter((m) => m.from === this.near.id)
+      if (jobs.length === 1 && !venues[this.near.id] && this.near.id !== 'garage') return this.start(jobs[0])
     }
     if (this.near) return this.show('venue')
     if (this.target) return this.msg('Follow the gold route to ' + this.target.name)
@@ -749,16 +844,20 @@ export class Engine {
   }
   damage(speed) {
     if (this.multi || this.practice || this.damageWait > 0 || speed < 7) return
-    this.damageWait = 1.15
-    const hit = Math.min(31, Math.round((speed - 5) * 0.93))
+    this.damageWait = 1.8
+    const hit = Math.min(15, Math.round((speed - 6) * 0.54))
     this.s.condition[this.car.id] = Math.max(0, this.condition - hit)
     if (speed > 14) this.s.hp = Math.max(0, this.s.hp - Math.ceil((speed - 14) * 0.47))
-    if (this.condition > 0 && this.s.hp > 0) return
+    if (this.condition > 0 && this.s.hp > 0) {
+      if (this.condition <= 40 && this.condition + hit > 40)
+        this.msg('Engine smoking · Phone → Roadside repair or visit Roxy’s garage.', 5)
+      return
+    }
     if (this.task)
       return this.fail(
         !this.s.hp
-          ? 'Veer was injured. Retry from the start of this run.'
-          : 'Vehicle disabled. Retry from the original start or visit Roxy’s workshop.',
+          ? 'Veer was injured. Recover and retry the last checkpoint.'
+          : 'The engine stalled. Call Roxy for a roadside patch or retry this checkpoint.',
       )
     const injured = !this.s.hp
     this.s.condition[this.car.id] = 55
@@ -770,6 +869,24 @@ export class Engine {
     this.repath()
     this.save()
     this.msg(injured ? 'Recovered at home · two hours later' : 'Free tow to Roxy’s · vehicle patched up')
+  }
+  repair() {
+    if (this.multi || this.fight || this.field || this.s.hp <= 0 || this.condition >= 100) return
+    const broken = this.condition === 0
+    if (this.panel === 'fail' && !broken) return
+    const price = broken ? 0 : (100 - this.condition) * 8
+    if (price > this.s.cash) return this.msg('Need ' + cash(price - this.s.cash) + ' more.')
+    this.s.cash -= price
+    this.s.condition[this.car.id] = broken ? 60 : 100
+    this.damageWait = 2
+    this.car.put(this.car.x, this.car.z, this.car.h)
+    this.pass(0.25)
+    this.show('play')
+    this.save()
+    sound.cash()
+    this.msg(
+      broken ? 'Roxy patched the engine · 60% · stay on route' : 'Roadside service · 100% · 15 minutes',
+    )
   }
   trick(n, label, crime = false) {
     if (this.multi || this.stun > 0) return
@@ -845,7 +962,7 @@ export class Engine {
     const wait = this.board > 0 || (this.multi && (Date.now() < this.multi.start || this.multi.finish))
     if (!this.field?.room || this.field.aim) this.yaw -= input.lookX * 0.0036 * settings.sensitivity
     this.pitch = clamp(this.pitch + input.lookY * 0.002, -0.18, 0.58)
-    this.zoom = clamp(this.zoom * input.pinch, 0.78, 1.85)
+    if (!this.inCar || !this.touched) this.zoom = clamp(this.zoom * input.pinch, 0.9, 1.65)
     input.lookX = input.lookY = 0
     input.pinch = 1
     const prev = pos(this.p)
@@ -953,7 +1070,7 @@ export class Engine {
       return
     }
     if (this.timer > 0 && !wait && (this.timer -= dt) <= 0) {
-      this.fail('The clock ran out. Retry from the original start with the correct vehicle.')
+      this.fail('Time ran out. Retry this leg with the clock reset.')
       return
     }
     if (!this.multi) {

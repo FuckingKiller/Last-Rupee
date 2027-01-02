@@ -228,7 +228,7 @@ function init() {
       if (g.panel === 'intro') finishFilm()
       else if (g.panel === 'dialog') g.next()
       else if (g.panel === 'result') g.show('play')
-      else if (g.panel === 'fail') g.quitRun(true)
+      else if (g.panel === 'fail') g.retry()
     }
   })
   let last = performance.now(),
@@ -1619,6 +1619,12 @@ function Phone() {
                 onClick={() => g.navigate(null)}
               />
               <p className="muted">{g.task.pitch}</p>
+              <Row
+                icon={RotateCcw}
+                label="Retry last checkpoint"
+                detail={'Leg ' + (g.index + 1) + ' of ' + g.task.steps.length}
+                onClick={() => g.retry()}
+              />
               <Row icon={RotateCcw} label="Restart from the beginning" onClick={() => g.quitRun(true)} />
               <Row icon={X} label="Abandon this run" onClick={() => g.quitRun(false)} />
             </>
@@ -1640,9 +1646,29 @@ function Phone() {
             detail="Places, businesses, homes and shops"
             onClick={() => g.show('map')}
           />
+          {g.condition < 100 && !g.field && !g.heat && (
+            <>
+              <Row
+                icon={CarFront}
+                label="Roxy’s garage"
+                detail="Route to the workshop · ₹6 per condition point"
+                end="GPS"
+                disabled={!!g.timer}
+                onClick={() => g.navigate(P.garage)}
+              />
+              <Row
+                icon={CarFront}
+                label="Roadside repair"
+                detail={'Restore ' + (100 - g.condition) + '% · 15 minutes'}
+                disabled={s.cash < (100 - g.condition) * 8}
+                end={cash((100 - g.condition) * 8)}
+                onClick={() => g.repair()}
+              />
+            </>
+          )}
           <Row
             icon={CarFront}
-            label={'Call ' + vehicleNames[g.car.id]}
+            label={'Call ' + vehicleNames[g.borrowed ? s.car : g.car.id]}
             detail={
               g.heat || g.task?.race || g.step?.stunts
                 ? 'Unavailable during chases, stunts and races'
@@ -1919,7 +1945,7 @@ function Venue() {
         </>
       )}
       {k === 'rang' && free && <Outfit />}
-      {k === 'garage' && free && (
+      {k === 'garage' && !g.heat && !g.multi && (
         <>
           <h3 className="minor">Workshop</h3>
           <Row
@@ -1934,46 +1960,57 @@ function Venue() {
               })
             }
           />
-          {['engine', 'tires', 'nitro'].map((v, i) => (
-            <Row
-              key={v}
-              icon={CarFront}
-              label={['Engine tune', 'Sports tyres', 'Basanti nitro'][i]}
-              detail={
-                ['Acceleration and top speed', 'Tighter cornering', 'Complete Pressure test to install'][i]
-              }
-              end={s.gear.includes(v) ? 'Installed' : i === 2 ? 'Story' : cash(i ? 1200 : 2200)}
-              disabled={s.gear.includes(v) || i === 2}
-              onClick={() =>
-                g.shop('Upgrade fitted', i ? 1200 : 2200, () => {
-                  s.gear.push(v)
-                  g.carAt(a, s.car, g.target)
-                })
-              }
-            />
-          ))}
-          <h3 className="minor">Your garage</h3>
-          {Object.entries(vehicleNames).map(([v, label], i) => {
-            const have = s.cars.includes(v),
-              cost = [0, 0, 3500, 16800, 7200][i]
-            return (
-              <Row
-                key={v}
-                icon={CarFront}
-                label={label}
-                detail={i === 1 && !have ? 'Win Borrowed thunder to unlock' : have ? 'Owned' : 'Buy vehicle'}
-                disabled={!have && !cost}
-                end={have ? (s.car === v ? 'Active' : 'Drive') : cost ? cash(cost) : 'Story'}
-                onClick={() =>
-                  g.shop(label, have ? 0 : cost, () => {
-                    if (!have) s.cars.push(v)
-                    s.car = v
-                    g.carAt(a, v, g.target)
-                  })
-                }
-              />
-            )
-          })}
+          {free && (
+            <>
+              {' '}
+              {['engine', 'tires', 'nitro'].map((v, i) => (
+                <Row
+                  key={v}
+                  icon={CarFront}
+                  label={['Engine tune', 'Sports tyres', 'Basanti nitro'][i]}
+                  detail={
+                    ['Acceleration and top speed', 'Tighter cornering', 'Complete Pressure test to install'][
+                      i
+                    ]
+                  }
+                  end={s.gear.includes(v) ? 'Installed' : i === 2 ? 'Story' : cash(i ? 1200 : 2200)}
+                  disabled={s.gear.includes(v) || i === 2}
+                  onClick={() =>
+                    g.shop('Upgrade fitted', i ? 1200 : 2200, () => {
+                      s.gear.push(v)
+                      g.carAt(a, s.car, g.target)
+                    })
+                  }
+                />
+              ))}
+              <h3 className="minor">Your garage</h3>
+              {Object.entries(vehicleNames)
+                .slice(0, 5)
+                .map(([v, label], i) => {
+                  const have = s.cars.includes(v),
+                    cost = [0, 0, 3500, 16800, 7200][i]
+                  return (
+                    <Row
+                      key={v}
+                      icon={CarFront}
+                      label={label}
+                      detail={
+                        i === 1 && !have ? 'Win Borrowed thunder to unlock' : have ? 'Owned' : 'Buy vehicle'
+                      }
+                      disabled={!have && !cost}
+                      end={have ? (s.car === v ? 'Active' : 'Drive') : cost ? cash(cost) : 'Story'}
+                      onClick={() =>
+                        g.shop(label, have ? 0 : cost, () => {
+                          if (!have) s.cars.push(v)
+                          s.car = v
+                          g.carAt(a, v, g.target)
+                        })
+                      }
+                    />
+                  )
+                })}
+            </>
+          )}
         </>
       )}
       {free && k === 'salon' && !s.gear.includes('fade') && (
@@ -2292,8 +2329,16 @@ function Panels() {
     return (
       <Sheet title="Run failed" kicker={t.title} back={null}>
         <p className="lead">{g.reason}</p>
-        <button className="primary" onClick={() => g.quitRun(true)}>
-          Retry from {P[t.from].name}
+        {g.condition === 0 && g.s.hp > 0 && (
+          <button className="primary" onClick={() => g.repair()}>
+            Roadside patch · free · continue here
+          </button>
+        )}
+        <button className="primary" onClick={() => g.retry()}>
+          Retry checkpoint {(g.retryPoint?.index ?? 0) + 1} / {t.steps.length}
+        </button>
+        <button className="secondary" onClick={() => g.quitRun(true)}>
+          Restart from {P[t.from].name}
         </button>
         <button className="secondary" onClick={() => g.quitRun(false)}>
           Abandon run
