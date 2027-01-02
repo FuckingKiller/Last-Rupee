@@ -1,0 +1,315 @@
+Mumbai Overdrive 0.5.1 · Release tests · source e344feb
+
+Production build (Vite)
+dist/index.html                                                   1.03 kB │ gzip:   0.63 kB
+dist/assets/index-CQ-L3ySM.css                                   51.91 kB │ gzip:  13.86 kB
+dist/assets/index-Dz0qBill.js                                 2,156.07 kB │ gzip: 718.14 kB
+(!) Some chunks are larger than 2000 kB after minification. Consider:
+✓ built in 3.88s
+
+TypeScript, engine, campaigns, local rooms and CPU renders
+
+> mumbai-overdrive@0.5.1 typecheck
+> tsc --noEmit
+
+
+> mumbai-overdrive@0.5.1 test
+> node tools/verify.mjs && node tools/streets.mjs && node tools/contact.mjs && node tools/terms.mjs && node tools/race-gates.mjs && node tools/geometry.mjs && node tools/impact.mjs && node tools/voices.mjs && node tools/drive.mjs && node tools/night-run.mjs && node tools/night-run.mjs 1 && node tools/rooms.mjs && node tools/render.mjs
+
+1406 connected directed pairs
+Throttle distance 19.28559154946976
+Campaign 50 missions, 193383 metres in legs, 220252 rupees
+Outings { meher: 3, ananya: 3, gauri: 3, roxy: 3, tanya: 3, kiara: 3 } jobs 10 score 98500 level 14
+Last ride home complete. Sunita’s final appearance and the additional two-stop job verified.
+Race finish verified. Save slots verified.
+34 surveyed frontage signs, 90 street and beach props
+1562 road nodes, no dead ends. 2186 tree clearances and on-foot and vehicle impacts passed.
+No free-roam points, impact cooldown, sleep restrictions, overnight recovery, tow, independent saves, status and 0.3 migration passed.
+On-foot investigation resumed at the camera position, with its parked vehicle and aim task intact.
+Field and bus checkpoints survive reload, roadside patch keeps the leg, night bonus verified.
+Street car transfer, driving, save, recall, story lock, traffic pair separation, cruise collision, pedestrian strikes and recovery passed.
+Business eligibility, one deposit, save/reload, hotel confirmation, rollback, late bid, income bonus, two relationship paths and eight seconds of unguarded punch spam verified.
+Six personal shoots, gates on first outing and pursuit, exclusive trust or reputation reward, frozen style and reload passed.
+14 intermediate race gates with forward or right-angle exits.
+City geometry 1314048 unique vertices in 748 buffers. Heap 84 MB.
+Loaded and posed 35 character variants.
+510 108 km/h perimeter approaches across 255 rails, 75 bridge midpoints pass entry, exit and centre tests. Minimum hull gap to rail axis 0.340 m. 966450 local clearance checks and 2 glancing deflections passed the aim point laterally.
+Guard, damage, loss, retry from original ring and full health restore passed.
+Unique recorded lines: 365 speakers: 12 total seconds: 1796.5
+Mocked audio events: 426 recording matches, 0 device-speech lines, 426 completed.
+Missing device speech startup recovered to subtitles in less than 2.6 seconds.
+Skip, stale event, engine error, no engine and mute checks passed.
+FFmpeg decoded every original recording to non-silent PCM.
+Drove rain at LV 2 · 818 m cumulative
+Drove axle at LV 11 · 3593 m cumulative
+Drove bluerun at LV 11 · 7699 m cumulative
+Drove circuit at LV 11 · 10730 m cumulative
+Drove switchback at LV 11 · 15704 m cumulative
+Drove tide at LV 11 · 19060 m cumulative
+142 legs · 289136 frames · 188540 m with steering, throttle and brake
+Escape circle, touch stick, running, jumping, enter and exit verified
+Taxi remained in the scene and regained its lane after impact
+1 Eight minutes early · 832 m · LV 2
+2 A sleeve full of rain · 4663 m · LV 2
+3 Three cold glasses · 8094 m · LV 3
+4 The woman on channel six · 12835 m · LV 3
+5 Two stools and a kettle · 15211 m · LV 4
+6 Ringside shelter · 16557 m · LV 4
+7 Six seconds of silence · 22346 m · LV 4
+8 The test weight · 25671 m · LV 5
+9 The shelter with no beds · 29242 m · LV 5
+10 One bus, two bills · 33777 m · LV 5
+11 A coat that changes colour · 41424 m · LV 5
+12 Guest list for a flood · 46092 m · LV 6
+13 No bottle on credit · 53027 m · LV 6
+14 A face behind the glass · 57274 m · LV 6
+15 Chase the blue paint · 64638 m · LV 6
+16 The other corner · 65971 m · LV 7
+17 No return address · 68819 m · LV 7
+18 A duplicate in pink · 70817 m · LV 7
+19 The cheap ring · 71282 m · LV 7
+20 The mayor of the dry lane · 77007 m · LV 7
+21 Below the tide mark · 83426 m · LV 8
+22 A launch without lights · 87790 m · LV 8
+23 Dozens in the dark · 97404 m · LV 8
+24 Second voice · 105328 m · LV 8
+25 Black-market brass · 112690 m · LV 8
+26 Platform zero · 116204 m · LV 8
+27 Unpaid extras · 124164 m · LV 9
+28 A debt in the family · 137793 m · LV 9
+29 The dispatcher’s confession · 146219 m · LV 9
+30 The siren rehearsal · 153115 m · LV 9
+31 Green room · 158506 m · LV 9
+32 The road test · 162513 m · LV 9
+33 One working pump · 171227 m · LV 10
+34 Beds for strangers · 178231 m · LV 10
+35 The torn route · 183824 m · LV 10
+36 The first convoy · 187868 m · LV 10
+37 A mouth under the seat · 192444 m · LV 10
+38 No reserved seats · 197941 m · LV 10
+39 No retakes · 203789 m · LV 10
+40 Night freight · 208854 m · LV 11
+41 A slit for the stairs · 215106 m · LV 11
+42 House lights · 223959 m · LV 11
+43 Permission to speak · 232744 m · LV 11
+44 The woman on the bill · 247504 m · LV 11
+45 Dry shoes · 250057 m · LV 11
+46 Hold the line · 257711 m · LV 11
+47 Eight minutes late · 261067 m · LV 12
+48 The red wheel · 266840 m · LV 12
+49 Keep the change · 268896 m · LV 12
+50 First bus out · 279025 m · LV 12
+Complete. Saved and reloaded 50 missions.
+{
+  choice: 0,
+  objectives: 167,
+  frames: 348352,
+  inspections: 13,
+  bouts: 9,
+  checks: 26,
+  escapes: 5,
+  lines: 220,
+  decisions: 13,
+  retries: 0,
+  score: 71550,
+  flags: [
+    'public',      'fairpay',
+    'drivers',     'credit',
+    'forgive',     'decoy',
+    'guarantee',   'workers',
+    'nurses',      'redacted',
+    'manual',      'expose',
+    'cooperative'
+  ]
+}
+1 Eight minutes early · 819 m · LV 2
+2 The woman on channel six · 4215 m · LV 2
+3 Six seconds of silence · 6490 m · LV 3
+4 Three cold glasses · 10298 m · LV 3
+5 The test weight · 13485 m · LV 4
+6 Two stools and a kettle · 14891 m · LV 4
+7 A sleeve full of rain · 18076 m · LV 4
+8 Ringside shelter · 20054 m · LV 5
+9 The shelter with no beds · 24513 m · LV 5
+10 No return address · 28202 m · LV 5
+11 A duplicate in pink · 30200 m · LV 5
+12 The other corner · 32604 m · LV 6
+13 No bottle on credit · 39947 m · LV 6
+14 Guest list for a flood · 44741 m · LV 6
+15 A face behind the glass · 48854 m · LV 6
+16 A coat that changes colour · 56211 m · LV 7
+17 Chase the blue paint · 60795 m · LV 7
+18 One bus, two bills · 66633 m · LV 7
+19 The cheap ring · 66954 m · LV 7
+20 The mayor of the dry lane · 72677 m · LV 7
+21 A slit for the stairs · 78158 m · LV 8
+22 House lights · 87681 m · LV 8
+23 Permission to speak · 96459 m · LV 8
+24 Below the tide mark · 107045 m · LV 8
+25 A launch without lights · 111433 m · LV 8
+26 The woman on the bill · 119422 m · LV 8
+27 Black-market brass · 127161 m · LV 9
+28 Platform zero · 130675 m · LV 9
+29 Second voice · 139439 m · LV 9
+30 Unpaid extras · 153421 m · LV 9
+31 Dozens in the dark · 163015 m · LV 9
+32 A debt in the family · 168697 m · LV 9
+33 The dispatcher’s confession · 177114 m · LV 10
+34 The road test · 180785 m · LV 10
+35 Green room · 186420 m · LV 10
+36 Beds for strangers · 194037 m · LV 10
+37 The siren rehearsal · 200630 m · LV 10
+38 One working pump · 206738 m · LV 10
+39 The torn route · 213909 m · LV 11
+40 The first convoy · 217952 m · LV 11
+41 A mouth under the seat · 223737 m · LV 11
+42 No reserved seats · 229874 m · LV 11
+43 Night freight · 234418 m · LV 11
+44 No retakes · 241207 m · LV 11
+45 Dry shoes · 247457 m · LV 11
+46 Hold the line · 254969 m · LV 12
+47 Eight minutes late · 258325 m · LV 12
+48 The red wheel · 262818 m · LV 12
+49 Keep the change · 264874 m · LV 12
+50 First bus out · 275004 m · LV 12
+Complete. Saved and reloaded 50 missions.
+{
+  choice: 1,
+  objectives: 167,
+  frames: 343428,
+  inspections: 13,
+  bouts: 9,
+  checks: 26,
+  escapes: 5,
+  lines: 220,
+  decisions: 13,
+  retries: 0,
+  score: 72200,
+  flags: [
+    'alias',     'commission',
+    'sealed',    'reporter',
+    'distance',  'deposit',
+    'courtfile', 'survivors',
+    'generator', 'mechanics',
+    'override',  'settle',
+    'openline'
+  ]
+}
+4 local clients synchronized • City nights
+4 local clients synchronized • Last local
+4 local clients synchronized • Coast Run
+renderer: 1.419s
+road [ 315, 10942 ] 12 ms
+print-meher [ 70, 40135 ] 28 ms
+print-gauri [ 59, 29695 ] 24 ms
+print-ananya [ 39, 26778 ] 26 ms
+print-roxy [ 55, 32259 ] 23 ms
+print-tanya [ 64, 33945 ] 28 ms
+print-kiara [ 99, 25127 ] 23 ms
+view-terminal [ 46, 16315 ] 13 ms
+view-jetty [ 284, 17643 ] 13 ms
+view-marina [ 22, 5375 ] 9 ms
+view-courts [ 89, 23577 ] 13 ms
+view-bazaar [ 55, 15028 ] 10 ms
+view-station [ 71, 18254 ] 13 ms
+view-drive [ 77, 29504 ] 16 ms
+view-cinema [ 237, 7508 ] 12 ms
+view-flowers [ 50, 14547 ] 19 ms
+view-mill [ 67, 18904 ] 20 ms
+view-dock [ 74, 11447 ] 11 ms
+view-office [ 60, 18075 ] 14 ms
+view-hotel [ 50, 11973 ] 10 ms
+view-worli [ 135, 10126 ] 9 ms
+view-rang [ 65, 22000 ] 13 ms
+view-home [ 102, 23226 ] 12 ms
+view-garage [ 55, 17977 ] 13 ms
+impact05 [ 340, 19552 ] 12 ms
+stand05 [ 340, 18846 ] 11 ms
+line0 [ 65, 2543 ] 14 ms
+line1 [ 50, 16312 ] 16 ms
+line2 [ 94, 21053 ] 17 ms
+line3 [ 58, 41742 ] 27 ms
+line4 [ 69, 26642 ] 29 ms
+line5 [ 339, 17987 ] 20 ms
+line6 [ 304, 31867 ] 25 ms
+line7 [ 357, 27825 ] 28 ms
+line8 [ 105, 22454 ] 26 ms
+line9 [ 293, 19817 ] 23 ms
+line10 [ 106, 22240 ] 33 ms
+line11 [ 146, 42676 ] 34 ms
+line12 [ 99, 22150 ] 23 ms
+line13 [ 295, 20122 ] 25 ms
+line14 [ 82, 20463 ] 37 ms
+line15 [ 229, 25646 ] 17 ms
+line16 [ 101, 21995 ] 25 ms
+line17 [ 135, 42680 ] 26 ms
+street [ 52, 15810 ] 18 ms
+foot [ 72, 27077 ] 24 ms
+talk [ 150, 41052 ] 22 ms
+portrait-meher [ 104, 32748 ] 21 ms
+portrait-spar [ 56, 34875 ] 27 ms
+spar [ 80, 38869 ] 26 ms
+morning [ 93, 49217 ] 29 ms
+morning-two [ 63, 28277 ] 28 ms
+cast-sunita [ 73, 38247 ] 22 ms
+cast-asha [ 76, 31685 ] 21 ms
+cast-damle [ 71, 32976 ] 33 ms
+cast-meher [ 73, 40072 ] 25 ms
+cast-roxy [ 73, 37276 ] 24 ms
+cast-tanya [ 72, 33354 ] 22 ms
+cast-ananya [ 72, 37597 ] 29 ms
+cast-kiara [ 67, 33104 ] 33 ms
+cast-meena [ 74, 34077 ] 21 ms
+cast-sunita-host [ 73, 32887 ] 22 ms
+set-rang [ 150, 40995 ] 15 ms
+set-room [ 138, 31955 ] 15 ms
+set-garage [ 85, 35324 ] 13 ms
+set-radio [ 114, 34131 ] 17 ms
+set-gym [ 74, 30618 ] 15 ms
+work-garage [ 118, 13554 ] 6 ms
+work-rang [ 212, 15414 ] 8 ms
+work-room [ 180, 15090 ] 11 ms
+work-ink [ 182, 16000 ] 14 ms
+work-mall [ 221, 12164 ] 12 ms
+work-salon [ 157, 13279 ] 6 ms
+beach [ 48, 16407 ] 8 ms
+throw [ 17, 9862 ] 4 ms
+lifering [ 60, 24347 ] 9 ms
+
+Chromium · automatic film and first mission
+Opening lines ended 18
+390 844 intersections []
+844 390 intersections []
+360 800 intersections []
+412 915 intersections []
+1280 720 intersections []
+Arrival Ek minute. Count the yellow coats again.
+Reward +1,200 PTS
++₹850
++5 REP
+Continued from automatic save.
+
+Chromium · city map and repairs
+Studio, all 50 briefings, city views, three active story pins, ten job pins, venue guide, zoom, marker selection, roadside repair, Exit/Enter, keyboard map, nearby start, pause and automatic resume passed.
+
+Chromium · second mission and controls
+1 meher 6.00 seconds, ended with controls and subtitles inside 360 × 800.
+2 meher 5.23 seconds, ended with controls and subtitles inside 360 × 800.
+3 veer 3.22 seconds, ended with controls and subtitles inside 360 × 800.
+4 meher 5.62 seconds, ended with controls and subtitles inside 360 × 800.
+5 veer 3.65 seconds, ended with controls and subtitles inside 360 × 800.
+6 meher 3.98 seconds, ended with controls and subtitles inside 360 × 800.
+7 veer 2.35 seconds, ended with controls and subtitles inside 360 × 800.
+Foot controls [ 'Punch', 'Jump', 'Block' ]
+Playtest notes kept the selected mission, vehicle state and manual comment.
+
+Chromium · shooting and saving a personal portrait
+Bandra portrait, angle, lens, trust choice, crew album and replay without a second payment passed.
+
+Chromium · WebGL 2 quick run
+WebGL2 context active, SwiftShader
+390 844 intersections []
+844 390 intersections []
+360 800 intersections []
+412 915 intersections []
+1280 720 intersections []

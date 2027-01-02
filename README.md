@@ -1,12 +1,12 @@
-# Mumbai Overdrive · Night Service
+# Mumbai Overdrive 0.5.1 · Thirty Days
 
 **Created by Abhishek Gupta · Killer Abhi Gaming**
 
-[Production 0.3](https://last-rupee.vercel.app/) · [Playtest 0.4 source](mumbai-overdrive/) · [Resume development](mumbai-overdrive/RESUME.md) · [Test reports](mumbai-overdrive/qa/)
+[Play on Vercel](https://last-rupee.vercel.app/) · [Game source](mumbai-overdrive/) · [Resume development](mumbai-overdrive/RESUME.md) · [Release tests](mumbai-overdrive/qa/23-release-051.md)
 
-**Development build 0.4 · Second Billing** is on the `mumbai-overdrive` branch. Keep production on the previous release until device testing.
+Veer sold his bike to buy a ring. Kiara introduced him to her fiancé instead. In thirty days the same hotel needs a fleet of drivers. Rohan thinks Veer should park the cars. Veer wants the contract.
 
-A relief bus signs in eight minutes before it arrives. The driver is still on the radio. Cross the Sea Link in Basanti, pick up leads from the city map and follow the trail through the monsoon.
+Start Story mode or choose How to play → Watch opening to catch up without replacing your autosave. After the rescue, tap a gold letter on the map. Check Salvi Motors to see the case so far, view your business goals or file a bid. Phone → Crew holds the people you’ve actually met.
 
 The current game is in **mumbai-overdrive/**. Run `npm ci` and `npm run dev` at the repository root. The root scripts and Vercel configuration point to that same application. See the [game guide](mumbai-overdrive/README.md) for controls, installation, room codes, testing and map licences.
 
