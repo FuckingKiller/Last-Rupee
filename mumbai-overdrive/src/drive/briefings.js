@@ -1,5 +1,11 @@
 // Veer's notebook. Each entry is available BEFORE accepting the job.
 export const why = {
+  counter:
+    'Bunty has Baba’s taxi ledger. Pour chai for the night drivers and sign up the first members of Salvi Motors.',
+  duplicate: 'Asha has found bus 27 in the wedding bookings. Match the hotel invoice to the relief payment.',
+  truth: 'Kiara sold a lie on camera. Confront her at the jetty and recover the original footage.',
+  invitation:
+    'File your business bid first. Entering the hotel takes you to the day 30 press conference and closes bidding. The story stays open if you missed it.',
   rain: 'Asha has a receipt for a bus that hasn’t arrived. Meena and 23 passengers are trapped. Follow the red bus to the shutter at Worli.',
   thread:
     'Twenty-three names, twenty-four raincoats. Meher made them. Ask her who came back wearing the extra one.',
@@ -54,7 +60,7 @@ export const why = {
 export const guide = {
   home: 'Rest six hours to recover health, restore 20 condition and write a manual slot. Autosave stays separate.',
   garage:
-    'Repair here for ₹6 per point. Phone service costs ₹8 per point. If the engine stalls on a mission, Roxy can get it moving for free.',
+    'Workshop repairs cost ₹6 per point, or ₹4 with the drivers’ discount. Phone service costs ₹8 per point. If the engine stalls on a mission, Roxy can get it moving for free.',
   mall: 'Invite someone through Phone → Crew first. Buy sportswear here for the Akhara or an evening outfit for Saffron.',
   gym: 'Start a bout at the marker. Move into reach, hold Block during the wind-up and release to counter with Punch. Bring sportswear for a partner session.',
   rang: 'Choose a shirt you don’t own. The work shirt is required at the end of Meher’s first trip. Your purchases stay in the wardrobe.',
@@ -70,6 +76,11 @@ export const guide = {
   sea: 'Stay with bus 27. Steer with the stick and hold GO, or choose Cruise. Gold arrows lead to the next stop.',
 }
 export const unlocks = {
+  counter:
+    'Open the map and tap Salvi Motors. Buy the tea counter at Bunty’s for ₹2,500 or another business, earn 50 rep and file a ₹15,000 bid.',
+  duplicate: 'Kiara has the film reel. Follow K at Apollo Bunder after the depot shoot.',
+  truth: 'See Kiara in Phone → Crew. Shared plans and personal choices affect trust and your ending.',
+  invitation: 'Check the log for the outcome and meet Asha for a last run at the docks.',
   rain: 'Look for M, B and A on the map. Meher has a raincoat, Bunty remembers a stop and Asha needs a radio. Start with any of them.',
   thread:
     'Meher is in Crew. Invite her out from the phone. Visit Phoenix Market for sportswear and evening clothes.',

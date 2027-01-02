@@ -1,3 +1,4 @@
+import { choices, say } from './wedding'
 import { places } from './world'
 // Veer and every member of the crew are adults. The plot moves on player decisions,
 // never on the calendar. Each contract is a start marker and a series of checkpoints.
@@ -219,7 +220,13 @@ export function date(id, n) {
       go('marina', 'Bring the chai to the seafront at Haji Ali.'),
     )
   } else steps.push({ ...test(p, action + ' with ' + nameOf(id) + '.', kind, 3 + n), action, labels })
-  return m('date-' + id + n, title, id, who[3], '', 0, pitch, steps, memories[id][n], { date: n + 1 })
+  if (n === 0) {
+    const [prompt, a, b] = choices[id]
+    steps.push(pick(p, prompt, [a + ' · +12 trust', 'close-' + id], [b + ' · +7 rep', 'stage-' + id]))
+  }
+  const extra = { date: n + 1 }
+  if (n === 2 && (id === 'meher' || id === 'roxy')) extra.scene = [[id, pitch], say(id, 2)]
+  return m('date-' + id + n, title, id, who[3], '', 0, pitch, steps, memories[id][n], extra)
 }
 
 // Personal endings follow the crew members' plans, independent of the case.

@@ -2718,5 +2718,205 @@
     "offset": 283008,
     "size": 50444,
     "secs": 7.2
+  },
+  {
+    "who": "veer",
+    "text": "Thirty days to the wedding. He said I could park the cars, if I bought a uniform.",
+    "bank": 11,
+    "offset": 0,
+    "size": 37052,
+    "secs": 6.168
+  },
+  {
+    "who": "veer",
+    "text": "I wanted my name on every car that pulled up to that hotel.",
+    "bank": 11,
+    "offset": 37052,
+    "size": 32732,
+    "secs": 5.448
+  },
+  {
+    "who": "veer",
+    "text": "One kettle, two stools. Where am I supposed to put a fleet?",
+    "bank": 11,
+    "offset": 69784,
+    "size": 27260,
+    "secs": 4.536
+  },
+  {
+    "who": "veer",
+    "text": "So Rohan gets paid for the rescue, then hires out the very same buses?",
+    "bank": 11,
+    "offset": 97044,
+    "size": 33164,
+    "secs": 5.52
+  },
+  {
+    "who": "veer",
+    "text": "I had a whole speech ready. Four years together, and you let him do that.",
+    "bank": 11,
+    "offset": 130208,
+    "size": 33596,
+    "secs": 5.592
+  },
+  {
+    "who": "veer",
+    "text": "Tell him to come down to the rank. This time I’ll set the fare.",
+    "bank": 11,
+    "offset": 163804,
+    "size": 31580,
+    "secs": 5.256
+  },
+  {
+    "who": "veer",
+    "text": "I kept that coin to throw it back at him. Funny thing. I’d rather keep it.",
+    "bank": 11,
+    "offset": 195384,
+    "size": 30428,
+    "secs": 5.064
+  },
+  {
+    "who": "asha",
+    "text": "I’m Asha. Night dispatch. I can pay you for the run, but I need you to find my sister.",
+    "bank": 11,
+    "offset": 225812,
+    "size": 38492,
+    "secs": 6.408
+  },
+  {
+    "who": "asha",
+    "text": "Dispatch just got a booking for a wedding. Look at the bus numbers.",
+    "bank": 11,
+    "offset": 264304,
+    "size": 26684,
+    "secs": 4.44
+  },
+  {
+    "who": "asha",
+    "text": "Exactly. The hotel has the second invoice. Get me both copies before they shut the desk.",
+    "bank": 11,
+    "offset": 290988,
+    "size": 35324,
+    "secs": 5.88
+  },
+  {
+    "who": "bunty",
+    "text": "Arre, it’s me, Bunty. You still owe me for the tea at your father’s funeral.",
+    "bank": 11,
+    "offset": 326312,
+    "size": 32876,
+    "secs": 5.472
+  },
+  {
+    "who": "bunty",
+    "text": "Your dad ran a whole taxi stand from this counter. Put your name on it.",
+    "bank": 11,
+    "offset": 359188,
+    "size": 32444,
+    "secs": 5.4
+  },
+  {
+    "who": "bunty",
+    "text": "Right there. The night drivers come here to eat. Give them a reason to work for you.",
+    "bank": 11,
+    "offset": 391632,
+    "size": 31580,
+    "secs": 5.256
+  },
+  {
+    "who": "bunty",
+    "text": "Pay a driver what you promised, and she’ll bring the next one. That’s how he did it.",
+    "bank": 11,
+    "offset": 423212,
+    "size": 34748,
+    "secs": 5.784
+  },
+  {
+    "who": "kiara",
+    "text": "I told Rohan you’d take the money. That was easier than telling him I’d lied to you.",
+    "bank": 11,
+    "offset": 457960,
+    "size": 35756,
+    "secs": 5.952
+  },
+  {
+    "who": "kiara",
+    "text": "I know. I wanted the film deal. Now my face is on the side of a bus that never came.",
+    "bank": 11,
+    "offset": 493716,
+    "size": 37772,
+    "secs": 6.288
+  },
+  {
+    "who": "kiara",
+    "text": "I called off the wedding, Veer. They’ve turned the reception into a press conference.",
+    "bank": 11,
+    "offset": 531488,
+    "size": 29996,
+    "secs": 4.992
+  },
+  {
+    "who": "kiara",
+    "text": "The hotel is full of cameras. You can have your moment. What will you do with it?",
+    "bank": 11,
+    "offset": 561484,
+    "size": 31148,
+    "secs": 5.184
+  },
+  {
+    "who": "kiara",
+    "text": "I left your ring at the desk. Pick it up when you’re ready.",
+    "bank": 11,
+    "offset": 592632,
+    "size": 24524,
+    "secs": 4.08
+  },
+  {
+    "who": "meher",
+    "text": "You’re the driver? I’m Meher. I close at nine, but Asha said you found my label.",
+    "bank": 11,
+    "offset": 617156,
+    "size": 36044,
+    "secs": 6.0
+  },
+  {
+    "who": "meher",
+    "text": "Ma wants me behind the curtain. I want to walk out there wearing something I made.",
+    "bank": 11,
+    "offset": 653200,
+    "size": 35900,
+    "secs": 5.976
+  },
+  {
+    "who": "meher",
+    "text": "If you’re sitting in the front row, put that phone away. I want to see your face.",
+    "bank": 11,
+    "offset": 689100,
+    "size": 31004,
+    "secs": 5.16
+  },
+  {
+    "who": "roxy",
+    "text": "Roxy. Mechanic, on a good day. On a bad day, I make grown men race me in an auto.",
+    "bank": 11,
+    "offset": 720104,
+    "size": 40220,
+    "secs": 6.696
+  },
+  {
+    "who": "roxy",
+    "text": "No shortcuts. Win in Basanti first, and I’ll clear a bench for the nitro kit.",
+    "bank": 11,
+    "offset": 760324,
+    "size": 33740,
+    "secs": 5.616
+  },
+  {
+    "who": "roxy",
+    "text": "I kept the old meter. First time you asked me out, you left it running.",
+    "bank": 11,
+    "offset": 794064,
+    "size": 29132,
+    "secs": 4.848
   }
 ]

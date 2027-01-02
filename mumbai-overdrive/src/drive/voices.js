@@ -1,3 +1,4 @@
+import bank11 from '../assets/drive/dialogue11.bin?url'
 import bank10 from '../assets/drive/dialogue10.bin?url'
 import bank1 from '../assets/drive/dialogue1.bin?url'
 import bank2 from '../assets/drive/dialogue2.bin?url'
@@ -15,7 +16,7 @@ import { sound } from '../game/audio'
 
 let unavailable = null
 export const captionsOnly = (line) => !!line && line === unavailable
-const files = [url, bank1, bank2, bank3, bank4, bank5, bank6, bank7, bank8, bank9, bank10]
+const files = [url, bank1, bank2, bank3, bank4, bank5, bank6, bank7, bank8, bank9, bank10, bank11]
 const buffers = []
 function fetchBank(index) {
   if (!buffers[index])
@@ -65,6 +66,7 @@ export function prepareVoice() {
   return Promise.all(
     [
       10,
+      11,
       ...new Set(
         records.filter((r) => ['asha', 'veer', 'meena'].includes(r.who) && r.bank < 6).map((r) => r.bank),
       ),

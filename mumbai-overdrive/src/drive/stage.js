@@ -139,7 +139,12 @@ function memory(g, cam, set, actor, dt, t, i) {
       return bone.getWorldPosition(new T.Vector3())
     }
     const to = hand(veer)
-    if (i === -5) {
+    if (i === -6) {
+      const focus = mix(b, r, 0.5)
+      setCamera(cam, at(-1.5 + t * 0.5, -0.8 + 0.7 * t), 1.95 - t * 0.28, focus, 1.47, 47)
+    } else if (i === -7) {
+      setCamera(cam, at(0.2 + 0.28 * t, 0.6 - 0.47 * t), 1.63, a, veer.headAt().y - 0.09, 37 - 6 * t)
+    } else if (i === -5) {
       set.keepsake.visible = true
       set.keepsake.position.copy(to)
       set.keepsake.position.y += 0.07

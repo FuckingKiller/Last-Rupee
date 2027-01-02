@@ -1,7 +1,7 @@
 {
   "name": "mumbai-overdrive-workspace",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.5.1",
   "scripts": {
     "postinstall": "npm ci --prefix mumbai-overdrive --include=dev",
     "dev": "npm --prefix mumbai-overdrive run dev",

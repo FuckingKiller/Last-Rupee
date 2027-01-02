@@ -128,6 +128,7 @@ function play() {
     g.retry()
     return
   }
+  if (g.panel === 'conference') return g.confirmInvitation()
   if (g.panel === 'shop') {
     g.shop('White cotton shirt', g.s.cash >= 400 ? 400 : 0, () => {
       g.s.outfit = 'clean'

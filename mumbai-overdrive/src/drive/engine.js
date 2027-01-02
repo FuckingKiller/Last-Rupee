@@ -1,3 +1,4 @@
+import { tender, affinity } from './wedding'
 import { cityTraffic } from './traffic'
 import { keepInside, fieldStart, fieldAct, fieldNext, fieldStatus } from './field'
 import { reliefBus } from './relief'
@@ -126,6 +127,7 @@ export class Engine {
     this.zoom = 1
   }
   reset() {
+    this.conferenceConfirmed = false
     this.retryPoint = null
     this.checkpoint = null
     this.borrowed = false
@@ -493,6 +495,14 @@ export class Engine {
       return
     }
     if (this.s.done.includes(m.id)) return
+    if (m.date && m.date !== (this.s.dates[m.who] || 0) + 1) return this.msg('Open Crew for the next outing.')
+    if (m.date && affinity(this.s, m.who)) return this.msg(affinity(this.s, m.who), 5)
+    if (m.id === 'invitation' && !here && !this.conferenceConfirmed) {
+      this.selected = m
+      this.show('conference')
+      return
+    }
+    this.conferenceConfirmed = false
     this.selected = null
     this.task = resolveLead(m, this.s)
     if (m.job) this.task = { ...this.task, night: this.nightShift }
@@ -507,8 +517,15 @@ export class Engine {
     this.checkpoint = { p: pos(P[m.from]), s: clone(this.s) }
     this.launch()
   }
+  confirmInvitation() {
+    if (this.panel !== 'conference' || this.selected?.id !== 'invitation') return
+    this.conferenceConfirmed = true
+    this.start(this.selected)
+  }
   launch() {
     const m = this.task
+    if (m.id === 'invitation' && this.s.day <= 30)
+      this.pass(Math.max(0, (30 - this.s.day) * 24 + 18 - this.s.hour))
     this.carAt(this.checkpoint.p, m.loan ? 'sport' : m.auto ? 'rani' : this.s.car, P[this.step.p])
     this.show('play')
     const next = () => {
@@ -563,6 +580,7 @@ export class Engine {
     }
     this.show('play')
     if (!old) this.recordStep()
+    if (st.choices && !st.walk && this.here && !this.board) this.msg('Stop here · choose what to do next', 3)
   }
   vehicleInfo() {
     return { id: this.car.id, paint: '#' + this.car.color.getHexString(), borrowed: this.borrowed }
@@ -616,6 +634,18 @@ export class Engine {
     this.save()
     this.msg('Checkpoint ' + (this.index + 1) + ' / ' + task.steps.length + '   ·   ' + this.step.t, 4)
   }
+  get repairRate() {
+    return this.s.flags.includes('fairpay') ? 4 : 6
+  }
+  fileBid() {
+    if (this.multi || this.task || this.practice || !tender(this.s).can) return
+    this.s.fleetDay = this.s.day
+    this.s.cash -= 15000
+    this.save()
+    sound.cash()
+    this.msg('Bid lodged · Salvi Motors · ₹15,000 deposit', 3)
+    this.notify()
+  }
   get nightShift() {
     return this.s.hour >= 22 || this.s.hour < 6
   }
@@ -633,14 +663,28 @@ export class Engine {
   }
   choose(i) {
     if (!this.step?.choices) return
-    this.s.flags.push(this.step.choices[i][1])
-    this.s.rep += i === 0 ? 3 : 1
+    const flag = this.step.choices[i]?.[1]
+    if (!flag) return
+    const s = this.s
+    if (!s.flags.includes(flag)) {
+      s.flags.push(flag)
+      const who = flag === 'forgive' ? 'kiara' : this.task.who
+      if (flag.startsWith('close-') || flag === 'forgive') s.xp[who] = Math.min(100, (s.xp[who] || 0) + 12)
+      else if (flag === 'distance') s.cash += 2000
+      else if (flag === 'settle') s.cash += 6000
+      else if (flag === 'fairpay') s.rep += 8
+      else if (flag === 'expose') s.rep += 15
+      else if (flag.startsWith('stage-')) s.rep += 7
+      else s.rep += i === 0 ? 3 : 1
+    }
     this.advance()
   }
   payout(t) {
     return Math.round(
       t.pay *
         this.diff.pay *
+        (t.job && this.s.flags.includes('commission') ? 1.1 : 1) *
+        (t.job && this.s.done.includes('invitation') && this.s.fleetDay ? 1.3 : 1) *
         (t.job && (t.night ?? this.nightShift) ? 1.25 : 1) *
         (t.job && this.s.dates.tanya >= 3 ? 1.12 : 1),
     )
@@ -686,7 +730,10 @@ export class Engine {
     this.add(pts)
     this.clearRun()
     if (t.date || t.id === 'visit') this.companion = this.guest = t.who
-    this.pass(0.55)
+    this.pass(t.job ? 0.55 : t.date ? 2.5 : s.done.length <= 4 || t.id === 'invitation' || t.final ? 0.55 : 6)
+    if (t.id === 'invitation' && s.fleetDay) {
+      s.cash += 15000
+    }
     if (t.final) this.pass((6.45 - this.s.hour + 24) % 24)
     this.save()
     this.result = { t, earned, pts, bonus, safe, gain: s.rep - (this.checkpoint?.s.rep ?? 0) }
@@ -760,7 +807,7 @@ export class Engine {
       if (st.stunts) return this.msg('Drive, drift, clip cones and pass traffic.')
       if (st.heat && this.heat) return this.msg('Break away from the police, then come back.')
       if (st.walk && this.inCar) return this.msg('Stop and get out to inspect the marker.')
-      if (this.task.auto && ((!this.inCar && !st.walk) || this.car.id !== 'rani'))
+      if (this.task.auto && ((!this.inCar && !st.walk && !st.choices) || this.car.id !== 'rani'))
         return this.msg('Get back in Basanti first.')
       if (st.buy && !this.s.closet.includes(st.buy)) return this.show('shop')
       if (st.choices) return this.show('decision')

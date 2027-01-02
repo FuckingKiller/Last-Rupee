@@ -85,7 +85,7 @@ const fs = require('node:fs')
     if (!process.env.QUICK) {
       const lines = await p.evaluate(() => window.linesPlayed.filter((l) => l.line && l.ended))
       console.log('Opening lines ended', lines.length)
-      assert(new Set(lines.map((q) => q.line)).size >= 16)
+      assert(new Set(lines.map((q) => q.line)).size >= 18)
     }
     await p.evaluate(() => (document.fullscreenElement ? document.exitFullscreen() : undefined))
     for (const [width, height] of sizes) {
@@ -104,6 +104,8 @@ const fs = require('node:fs')
           '.rideDoor',
           '.padKey.go',
           '.padKey.brake',
+          '.padKey.horn',
+          '.padKey.drift',
           '.routepill',
         ]
         return groups.flatMap((a, i) =>

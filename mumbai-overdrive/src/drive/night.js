@@ -1,3 +1,4 @@
+import { lines, say, bill } from './wedding'
 // Night Service. Every stop is a playable location from the road graph.
 // Strings in this file are also the phone journal and the speech transcript.
 const prologue = [
@@ -42,6 +43,12 @@ const prologue = [
     where: 'Sea Link approach · 02:05',
   },
 ]
+prologue.splice(
+  3,
+  0,
+  { text: lines.veer[0], who: 'veer', memory: true, i: -6, secs: 5, where: 'Samudra · The invitation' },
+  { text: lines.veer[1], who: 'veer', memory: true, i: -7, secs: 4, where: '30 days to the wedding' },
+)
 export const opening = [
   ...prologue,
   ...[
@@ -1014,6 +1021,176 @@ list
     'veer',
     'I knew that voice. Last time I heard it, Kiara was slipping my ring back into its box.',
   ])
+// The contract chain can be joined from a save already partway through the case.
+const find = (id) => list.find((m) => m.id === id)
+const insert = (before, m) => list.splice(list.indexOf(find(before)), 0, m)
+find('thread').scene.unshift(say('meher', 0))
+find('chai').scene.unshift(say('bunty', 0))
+find('axle').scene.unshift(say('roxy', 0))
+find('axle').scene.push(say('roxy', 1))
+find('inkline').scene.unshift(say('meher', 1))
+for (const [id, who] of [
+  ['rings', 'gauri'],
+  ['hiss', 'ananya'],
+  ['cover', 'tanya'],
+]) {
+  const text = {
+    gauri: 'A sponsor asked me to lighten my skin for a poster. I sent them a photo of my medal instead.',
+    ananya: 'I can speak to a million people in the dark. The stage lights still get to me.',
+    tanya: 'Being his sister gets me on every list. It also means people keep asking for favours.',
+  }
+  find(id).scene.unshift([who, text[who]])
+}
+const filed = (p, t, test, ...labels) => step(p, t, { test, labels, action: labels[0] })
+insert('rings', {
+  id: 'counter',
+  title: 'Two stools and a kettle',
+  who: 'bunty',
+  from: 'tea',
+  need: ['chai'],
+  pay: 1150,
+  chapter: 'Salvi Motors',
+  scene: [say('bunty', 1), say('veer', 2), say('bunty', 2)],
+  pitch: lines.bunty[1],
+  steps: [
+    filed(
+      'tea',
+      'Serve the drivers. Ask who needs a night shift.',
+      'Pour',
+      'Fill the steel kettle',
+      'Serve the depot porter',
+      'Ask the first driver',
+      'Recruit the night driver',
+    ),
+    decide(
+      'tea',
+      'Who takes the first cut of every paid job?',
+      ['Pay the drivers first · +8 rep and cheaper workshop repairs', 'fairpay'],
+      ['Keep a commission · +10% on jobs', 'commission'],
+    ),
+    filed(
+      'stand',
+      'Sign the stand register at Mahim.',
+      'Collect',
+      'Take the ledger',
+      'Meet the union rep',
+      'Stamp Salvi Motors',
+    ),
+  ],
+  closing:
+    'Bunty opens Baba’s register. The first entry is a single rupee. To bid against Rohan, own one business, hold ₹15,000 and earn 50 rep by day 30. File on the map.',
+})
+insert('inkline', {
+  id: 'duplicate',
+  title: 'One bus, two bills',
+  who: 'asha',
+  from: 'office',
+  need: ['gate', 'counter'],
+  pay: 2650,
+  chapter: 'The wedding contract',
+  scene: [say('asha', 1), say('veer', 3), say('asha', 2)],
+  pitch: lines.asha[1],
+  steps: [
+    filed(
+      'office',
+      'Photograph the emergency invoice at Khurana Tower.',
+      'Focus',
+      'Unpack the camera',
+      'Frame bus 27’s invoice',
+    ),
+    filed(
+      'hotel',
+      'Find the matching booking at Hotel Samudra.',
+      'Collect',
+      'Pick up the guest list',
+      'Ask the night clerk',
+      'Compare the bus numbers',
+    ),
+    decide(
+      'hotel',
+      'Both invoices say bus 27. Who gets a copy first?',
+      ['Send it to Meher’s driver network', 'drivers'],
+      ['Give the press an exclusive', 'reporter'],
+    ),
+  ],
+  closing:
+    'The city paid to move families. Rohan rented the same buses for his wedding. The relief records show every family arrived, even the ones still missing.',
+})
+insert('keys', {
+  id: 'truth',
+  title: 'The cheap ring',
+  who: 'kiara',
+  from: 'jetty',
+  need: ['negative', 'duplicate'],
+  pay: 3200,
+  chapter: 'The wedding contract',
+  scene: [say('kiara', 0), say('veer', 4), say('kiara', 1)],
+  pitch: lines.kiara[0],
+  steps: [
+    filed(
+      'jetty',
+      'Record the audio left on Kiara’s location tape.',
+      'Listen',
+      'Set up the recorder',
+      'Isolate the depot call',
+    ),
+    decide(
+      'jetty',
+      'The tape clears Meena. Kiara asks if she can call you again.',
+      ['Hear her out · trust +12', 'forgive'],
+      ['Keep it professional · press fee ₹2,000', 'distance'],
+    ),
+    filed(
+      'cinema',
+      'Project the uncut reel at Regal.',
+      'Fit',
+      'Open the projection case',
+      'Splice the depot shot',
+      'Run the original reel',
+    ),
+  ],
+  closing:
+    'An empty bus pulls up behind the extras. Meena was still at the flooded gate when the advert was filmed. Kiara agrees to testify.',
+})
+find('keys').need.push('truth')
+insert('end', {
+  id: 'invitation',
+  title: 'Keep the change',
+  who: 'kiara',
+  from: 'hotel',
+  need: ['sluice', 'truth'],
+  pay: 6800,
+  chapter: 'The wedding night',
+  scene: [say('kiara', 2), say('veer', 5), say('kiara', 3)],
+  pitch: lines.kiara[2],
+  steps: [
+    filed(
+      'hotel',
+      'Walk into the press room. Wire the microphone to the ballroom speakers.',
+      'Beat',
+      'Unpack the microphone',
+      'Patch the ballroom feed',
+      'Start the conference',
+    ),
+    decide(
+      'hotel',
+      'Rohan offers a settlement. You have both invoices and a room full of cameras.',
+      ['Expose Rohan on the ballroom screen · +15 rep', 'expose'],
+      ['Hold the screening until the drivers are paid · ₹6,000', 'settle'],
+    ),
+    filed(
+      'hotel',
+      'Sign the dispatch book and return the valet badge.',
+      'Collect',
+      'Pick up the register',
+      'Meet the head driver',
+      'Sign the first shift',
+    ),
+  ],
+  closing:
+    'A line of black and yellow cabs stretches to the gate. Rohan has to walk past every driver he tried to replace.',
+})
+find('end').need.push('invitation')
 export const story = list
 export function resolveLead(m, s) {
   if (!m.steps.some((step) => step.branch)) return m
@@ -1029,6 +1206,7 @@ export function resolveLead(m, s) {
 export function ending(s) {
   const flag = (k) => s.flags.includes(k)
   return [
+    bill(s),
     flag('cooperative')
       ? 'Meena becomes the first elected route captain. Each driver gets one vote.'
       : 'Asha gives the radio desk to the commuters. Anyone with a receiver can call a ride.',
@@ -1057,6 +1235,8 @@ export function ending(s) {
 export function aftermath(m, s) {
   const has = (k) => s.flags.includes(k)
   const scenes = {
+    counter: ['bunty', [say('bunty', 3)]],
+    invitation: ['kiara', [say('kiara', 4), say('veer', 6)]],
     meterdown: [
       'sunita',
       [
@@ -1094,6 +1274,7 @@ export function aftermath(m, s) {
         ['asha', 'That driver is my sister. Meena, can you hear me?'],
         ['veer', 'The radio’s here on the ground. There’s a name sewn into the strap. Rangrez.'],
         ['asha', 'Find Meher in Bandra. I’ll keep calling.'],
+        say('asha', 0),
       ],
     ],
     thread: [

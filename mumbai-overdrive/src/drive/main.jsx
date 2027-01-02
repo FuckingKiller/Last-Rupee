@@ -1,3 +1,4 @@
+import { tender, bill, recap, styleResult, confidence, affinity, background } from './wedding'
 import { why, guide, unlocks, symbol, placePins } from './briefings'
 import { yes, merchandise, inviteLine, sunitaLines, lastRide } from './side'
 import { actionName, fieldStatus } from './field'
@@ -708,7 +709,7 @@ function Title() {
       </div>
       <div className="base">
         <div className="credit">
-          Created by <strong>Abhishek Gupta</strong> <small className="buildNo">0.5</small>
+          Created by <strong>Abhishek Gupta</strong> <small className="buildNo">0.5.1</small>
         </div>
         {!g.touched && (
           <div className="keys">
@@ -1081,13 +1082,17 @@ function Brawl() {
       : 'Down'
     : f.wind
       ? 'Block now'
-      : f.linger
-        ? f.feedback
-        : f.guard
-          ? 'Guard up'
-          : g.touched
-            ? 'Close in · tap Punch'
-            : 'Move with WASD  ·  J punches  ·  Hold K to guard'
+      : f.counter
+        ? 'Release Block · punch now!'
+        : f.linger
+          ? f.feedback
+          : f.guard
+            ? 'Guard up'
+            : g.touched
+              ? f.id === 'gauri'
+                ? 'Block her swing, then punch · 3 counters'
+                : 'Close in · tap Punch'
+              : 'Move with WASD · hold K to guard · release and hit J'
   const bar = (name, v) => (
     <div>
       <b>{name}</b>
@@ -1100,7 +1105,14 @@ function Brawl() {
     <div className={'hud sparring ' + (g.touched ? 'mobile' : '')}>
       <div className="fighters">
         {bar('Veer', f.hp)}
-        {bar(f.id === 'gauri' ? 'Gauri' : g.step.p === 'gym' ? 'Akhara' : 'Collector', f.enemy)}
+        {bar(
+          f.id === 'gauri'
+            ? 'Gauri · ' + Math.min(3, f.counters) + '/3 counters'
+            : g.step.p === 'gym'
+              ? 'Akhara'
+              : 'Collector',
+          f.enemy,
+        )}
       </div>
       <button className="round pauseFight" aria-label="Pause" onClick={() => g.show('pause')}>
         <Pause size={18} />
@@ -1616,6 +1628,7 @@ function BigMap() {
           />
         )}
         <div className="scroll" key={view}>
+          {!g.multi && !filter && view === 'Story' && <Plan />}
           {g.multi?.roam && (
             <>
               {calls.slice(1).map((c, i) => (
@@ -1687,6 +1700,67 @@ function BigMap() {
     </div>
   )
 }
+function Plan({ open = false }) {
+  const s = g.s,
+    f = tender(s)
+  return (
+    <details className="fleet" open={open || undefined}>
+      <summary>
+        Salvi Motors <span>{f.bid ? 'Bid filed' : f.closed ? 'Outcome' : 'Day ' + s.day + ' / 30'}</span>
+      </summary>
+      <p>{recap(s)}</p>
+      {s.done.includes('invitation') ? (
+        <p>
+          {bill(s)} {f.bid ? 'Your deposit was returned. Jobs now pay 30% more.' : ''}
+        </p>
+      ) : (
+        <>
+          <h4>Win the hotel transport contract</h4>
+          <p>
+            Rohan offered you a valet uniform. Start a competing fleet before the wedding. The case continues
+            even if you miss the bid.
+          </p>
+          <ul>
+            {[
+              [f.shops.length > 0, 'Own one business · ' + f.shops.length + ' owned'],
+              [s.rep >= 50, 'Earn 50 rep · ' + s.rep + ' now'],
+              [s.cash >= 15000 || f.bid, 'Deposit ₹15,000 · ' + cash(s.cash) + ' on hand'],
+            ].map(([ok, text]) => (
+              <li key={text} className={ok ? 'met' : ''}>
+                {ok ? '✓' : '○'} {text}
+              </li>
+            ))}
+          </ul>
+          {f.bid || f.closed ? (
+            <strong>{f.status}</strong>
+          ) : (
+            <>
+              {!f.shops.length && !g.task && (
+                <button className="secondary" onClick={() => g.navigate(P.tea)}>
+                  Visit Bunty’s · counter ₹2,500
+                </button>
+              )}
+              <p>
+                Jobs pay extra after 10 pm. Businesses pay at midnight. After the first four cases, allow six
+                hours per story assignment plus travel.
+              </p>
+              <button
+                className="primary"
+                disabled={!f.can || !!g.task || g.practice}
+                onClick={() => g.fileBid()}
+              >
+                {g.task ? 'Finish your run to file' : 'File bid · pay ₹15,000'}
+              </button>
+              <p>The deposit comes back after the hotel meeting. Winning adds 30% to paid jobs.</p>
+            </>
+          )}
+        </>
+      )}
+      {s.flags.includes('fairpay') && <p>Your drivers get first cut. Roxy charges ₹4 per repair point.</p>}
+      {s.flags.includes('commission') && <p>Dispatch commission adds 10% to job income.</p>}
+    </details>
+  )
+}
 function MissionRow({ m }) {
   const at = gap(P[m.from], g.p) < 15
   return (
@@ -1697,6 +1771,10 @@ function MissionRow({ m }) {
       label={m.job || m.date ? m.title : nameOf(m.who) + ' · ' + m.title}
       detail={
         <>
+          {!m.job &&
+            !m.date &&
+            !g.s.done.some((k) => story.find((x) => x.id === k)?.who === m.who) &&
+            background[m.who] && <span className="contactIntro">{background[m.who]}</span>}
           {!m.date && <span className="why">{why[m.id] || m.pitch}</span>}
           {P[m.from].name +
             ' · ' +
@@ -1724,7 +1802,7 @@ function Crew({ id }) {
     rep = s.rep,
     xp = s.xp[id] || 0
   const stage = outings[id][n],
-    enough = who[4] <= rep,
+    enough = who[4] <= rep && !affinity(s, id),
     look = s.styles[id] || {}
   const perks = {
     gauri: 'Steadier hands when aiming',
@@ -1753,6 +1831,22 @@ function Crew({ id }) {
         </div>
       </div>
       <p className="lead">“{who[5]}”</p>
+      <p className="howHere">
+        Confidence {confidence(s, id)} / 100 ·{' '}
+        {styleResult(s, id) || 'Your first outing ends with a choice between trust and a public opportunity.'}
+      </p>
+      {n > 0 && (
+        <p className="muted">
+          {[
+            look.hair && 'New hairstyle',
+            look.ink && 'Tattoo',
+            look.pierce && 'Piercing',
+            look.kit || (look.outfit && 'New wardrobe'),
+          ]
+            .filter(Boolean)
+            .join(' · ') || 'Original look'}
+        </p>
+      )}
       <p className="muted">
         {n === 3 ? 'Crew benefit' : 'After three outings'} · {perks[id]}
       </p>
@@ -1771,9 +1865,11 @@ function Crew({ id }) {
             detail={
               s.partner
                 ? 'You are already committed to ' + nameOf(s.partner)
-                : 'Choosing one partner changes Veer’s ending.'
+                : xp < 80
+                  ? 'Build 80 trust together. Shop together or help with a story mission.'
+                  : 'Choosing one partner changes Veer’s ending.'
             }
-            disabled={!!s.partner || !!g.task}
+            disabled={!!s.partner || !!g.task || xp < 80}
             onClick={() => {
               s.partner = id
               g.save()
@@ -1784,7 +1880,7 @@ function Crew({ id }) {
       ) : (
         <Row
           icon={Lock}
-          label={'Earn ' + who[4] + ' reputation'}
+          label={affinity(s, id) || 'Earn ' + who[4] + ' reputation'}
           detail={'Current reputation   ' + rep + ' · Help people and complete jobs.'}
           disabled
         />
@@ -1896,7 +1992,7 @@ function Phone() {
               <Row
                 icon={CarFront}
                 label="Roxy’s garage"
-                detail="Route to the workshop · ₹6 per condition point"
+                detail="Route to the workshop · ₹4–6 per condition point"
                 end="GPS"
                 disabled={!!g.timer}
                 onClick={() => g.navigate(P.garage)}
@@ -1977,6 +2073,7 @@ function Phone() {
         )
       ) : (
         <>
+          <Plan open />
           <div className="stats">
             {[
               ['Story', s.done.length + ' / ' + story.length],
@@ -2197,9 +2294,9 @@ function Venue() {
             label={'Repair ' + vehicleNames[g.car.id]}
             detail={'Condition ' + g.condition + '% · Full service'}
             disabled={g.condition >= 100}
-            end={cash((100 - g.condition) * 6)}
+            end={cash((100 - g.condition) * g.repairRate)}
             onClick={() =>
-              g.shop('Repairs complete', (100 - g.condition) * 6, () => {
+              g.shop('Repairs complete', (100 - g.condition) * g.repairRate, () => {
                 s.condition[g.car.id] = 100
               })
             }
@@ -2277,11 +2374,16 @@ function Venue() {
           icon={Heart}
           label={activity[1] + ' with ' + nameOf(crew)}
           detail={
-            style?.kit === activity[0]
-              ? 'Ready'
-              : 'Pick up a ' + activity[0] + ' outfit at ' + (k === 'beach' ? 'the beach shop.' : 'the mall.')
+            confidence(s, crew) < (k === 'club' ? 45 : 30)
+              ? 'Build confidence on another outing together.'
+              : style?.kit === activity[0]
+                ? 'Ready'
+                : 'Pick up a ' +
+                  activity[0] +
+                  ' outfit at ' +
+                  (k === 'beach' ? 'the beach shop.' : 'the mall.')
           }
-          disabled={style?.kit !== activity[0]}
+          disabled={style?.kit !== activity[0] || confidence(s, crew) < (k === 'club' ? 45 : 30)}
           onClick={() =>
             g.start({
               id: 'visit',
@@ -2356,7 +2458,9 @@ function epilogue() {
   return (
     ending(g.s) +
     ' ' +
-    (g.s.partner ? together[g.s.partner] : 'Veer takes the empty seat beside his driver for once.')
+    (g.s.partner
+      ? together[g.s.partner] + ' ' + styleResult(g.s, g.s.partner)
+      : 'Veer takes the empty seat beside his driver for once.')
   )
 }
 function PlaytestNotes() {
@@ -2366,7 +2470,7 @@ function PlaytestNotes() {
   const point = g.p
   const title = g.task?.title || g.multi?.mode || 'Free roam'
   const details = [
-    'Mumbai Overdrive 0.5 · ' + title + (g.task ? ' · ' + (g.index + 1) + '/' + g.task.steps.length : ''),
+    'Mumbai Overdrive 0.5.1 · ' + title + (g.task ? ' · ' + (g.index + 1) + '/' + g.task.steps.length : ''),
     g.field?.at.name || g.step?.t || g.pin?.name,
     district(point) +
       ' · ' +
@@ -2411,7 +2515,7 @@ function PlaytestNotes() {
     }
   }
   return (
-    <Sheet title="Playtest notes" kicker="Mumbai Overdrive 0.5" back={() => g.show('pause')}>
+    <Sheet title="Playtest notes" kicker="Mumbai Overdrive 0.5.1" back={() => g.show('pause')}>
       <p className="lead">Capture the spot where you found a problem. Nothing is sent automatically.</p>
       <label className="reviewNote">
         What happened?
@@ -2481,6 +2585,24 @@ function Panels() {
   const a = g.panel,
     t = g.task,
     d = g.dialog
+  if (a === 'conference')
+    return (
+      <Sheet kicker="Hotel Samudra · Day 30" title="Enter the ballroom?" back={() => g.show('play')}>
+        <p>
+          {g.s.day <= 30
+            ? 'The city clock will advance to the evening of day 30.'
+            : 'The conference is waiting for you.'}{' '}
+          This closes the transport bid. You can stay in the city and come back later.
+        </p>
+        <Plan open />
+        <button className="primary" onClick={() => g.confirmInvitation()}>
+          Go to the conference
+        </button>
+        <button className="secondary" onClick={() => g.show('play')}>
+          Stay in the city
+        </button>
+      </Sheet>
+    )
   if (a === 'review') return <PlaytestNotes />
   if (a === 'phone') return <Phone />
   if (a === 'map') return <BigMap />
@@ -2585,6 +2707,22 @@ function Panels() {
         </div>
         {t.final && <p className="lead">{epilogue()}</p>}
         <Rewards result={g.result} />
+        {t.date && styleResult(g.s, t.who) && (
+          <p className="howHere">
+            {styleResult(g.s, t.who)} · Trust {g.s.xp[t.who]} · Confidence {confidence(g.s, t.who)}
+          </p>
+        )}
+        {t.id === 'invitation' && (
+          <p className="howHere">
+            {bill(g.s)} {g.s.fleetDay ? '₹15,000 deposit returned. +30% on jobs.' : ''}
+          </p>
+        )}
+        {!t.job && !t.date && !t.final && t.id !== 'invitation' && (
+          <p className="caseNote">
+            <b>Veer’s next move · Day {g.s.day}</b>
+            {recap(g.s)}
+          </p>
+        )}
         {t.night && <p className="muted">Includes the 25% night shift bonus.</p>}
         {g.result.bonus > 0 && (
           <p>
@@ -2649,6 +2787,7 @@ function Panels() {
       kicker={district(g.p) + '   /   ' + clock(g.s.hour) + '   /   ' + g.view}
     >
       <Row icon={Play} active label="Resume" onClick={() => g.show('play')} />
+      {!g.multi && !g.practice && <Plan />}
       {!g.multi && g.inCar && !g.board && (
         <Row
           icon={CarFront}

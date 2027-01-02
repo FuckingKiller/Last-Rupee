@@ -16,7 +16,12 @@ export function enterBout(g, step) {
     id,
     hp: g.s.hp,
     enemy: 100,
-    damage: 100 / step.n + 0.01,
+    // Gauri asks for three clean counters. Against tougher opponents, bait the guard and step back in.
+    damage: 100 / (10 + step.n * 1.75),
+    counters: 0,
+    guarded: 0,
+    combo: 0,
+    away: 0,
     danger: Math.min(1, (step.n - 2) * 0.15 + g.lvl * 0.025),
     wind: 0,
     wait: 0.85,
@@ -94,11 +99,23 @@ export function spar(g, dt) {
     for (const p of [m, o]) Object.assign(p, shift(p, p.h, (d - 0.78) * 0.5))
   }
   if (f.impact > 0 && (f.impact -= dt) <= 0) {
-    if (d <= 1.46 && !g.jumping) {
-      f.enemy = Math.max(0, f.enemy - f.damage * (f.counter ? 1.65 : 1))
+    if (d <= 1.46 && !g.jumping && !f.counter && f.combo >= 2) {
+      f.combo = 0
+      f.guarded++
+      Object.assign(o, shift(o, o.h, -0.44))
+      f.wait = 0
+      note('Blocked · guard, then counter')
+    } else if (d <= 1.46 && !g.jumping) {
+      if (f.counter) {
+        f.counters++
+        f.combo = 0
+      } else f.combo++
+      f.enemy = Math.max(0, f.enemy - f.damage * (f.counter ? 2.2 : 1))
+      if (f.id === 'gauri' && f.counters < 3) f.enemy = Math.max(f.enemy, 1)
       f.stagger = 0.17
       Object.assign(o, shift(o, o.h, -0.24))
       note(f.counter ? 'Counter!' : 'Hit')
+      if (f.id === 'gauri' && f.counters < 3 && f.enemy <= 15) note('Counter her next punch')
       f.counter = 0
       sound.thud()
     } else note('Step closer')
@@ -116,7 +133,8 @@ export function spar(g, dt) {
     }
     if (!f.wind) {
       f.turn++
-      f.wait = 1.03 - f.danger * 0.36
+      f.combo = 0
+      f.wait = 1.12 - f.danger * 0.32 + (f.turn % 3) * 0.12
       if (d > 1.62 || g.jumping > 0.27) {
         note('Dodged')
         f.counter = 0.59

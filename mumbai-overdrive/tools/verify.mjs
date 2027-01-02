@@ -102,7 +102,7 @@ while (g.dialog) {
   first.push(g.dialog.text)
   g.next()
 }
-assert.equal(new Set(first).size, 6)
+assert.equal(new Set(first).size, 7)
 assert.deepEqual(g.s.met, ['meher'])
 g.begin('auto')
 assert.equal(g.car.id, 'rani')
@@ -120,6 +120,7 @@ assert(!g.companion)
 function simulate(m) {
   g.carAt(P[m.from], g.s.car, P.tea)
   g.start(m)
+  if (g.panel === 'conference') g.confirmInvitation()
   assert(g.task?.id === m.id, 'Failed start ' + m.title)
   while (g.dialog) g.next()
   if (m.race) {

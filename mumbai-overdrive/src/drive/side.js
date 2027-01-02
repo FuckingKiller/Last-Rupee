@@ -1,4 +1,5 @@
 // Fixed dialogue for social scenes and walk-up shifts.
+import { lines } from './wedding'
 import { contacts, outings, memories, people, jobs, gig } from './campaign'
 export const yes = {
   meher: 'I left a second key under the machine. Please don’t make me sew it into your pocket.',
@@ -54,6 +55,7 @@ export function sideLines() {
         .flat()
         .map((q) => q[5]),
     ]
+  for (const id of ['meher', 'roxy']) sheet[id].push(lines[id][2])
   sheet.sunita = sunitaLines
   for (const [id] of jobs) {
     const j = gig(id, 0, 'tea')

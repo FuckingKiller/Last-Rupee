@@ -17,7 +17,7 @@ const fps = 24,
   rate = 24000,
   samples = rate / fps
 const banks = await Promise.all(
-  Array.from({ length: 11 }, (_, i) => readFile('src/assets/drive/dialogue' + (i || '') + '.bin')),
+  Array.from({ length: 12 }, (_, i) => readFile('src/assets/drive/dialogue' + (i || '') + '.bin')),
 )
 const records = JSON.parse(await readFile('src/drive/cast.json', 'utf8'))
 const takes = shots.map((shot) => {
