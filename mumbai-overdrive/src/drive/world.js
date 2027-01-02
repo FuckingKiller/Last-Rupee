@@ -117,7 +117,7 @@ export function route(p, q) {
     }
   }
   const out = [b]
-  for (let n = b; prev.has(n); ) {
+  for (let n = b; prev.has(n);) {
     n = prev.get(n)
     out.push(n)
   }
@@ -131,14 +131,22 @@ for (const e of edges) {
   if (e.d < 14 || e.bridge) continue
   for (let side of [-1, 1]) {
     const p = shift(e.a, e.h, e.d * (0.3 + rng() * 0.4), side * (e.w + 1.65))
-    const curb=road(p)
-    if (curb.d < curb.e.w + 1.24 || nearby(p,22,'edges').some(l=> {
-      const t=clamp(((p.x-l.a.x)*(l.b.x-l.a.x)+(p.z-l.a.z)*(l.b.z-l.a.z))/(l.d*l.d),0,1)
-      return gap(mix(l.a,l.b,t),p)<l.w+1.12
-    })) continue
-    if(nearby(p,5,'trees').some(t=>gap(t,p)<5.8))continue
+    const curb = road(p)
+    if (
+      curb.d < curb.e.w + 1.24 ||
+      nearby(p, 22, 'edges').some((l) => {
+        const t = clamp(
+          ((p.x - l.a.x) * (l.b.x - l.a.x) + (p.z - l.a.z) * (l.b.z - l.a.z)) / (l.d * l.d),
+          0,
+          1,
+        )
+        return gap(mix(l.a, l.b, t), p) < l.w + 1.12
+      })
+    )
+      continue
+    if (nearby(p, 5, 'trees').some((t) => gap(t, p) < 5.8)) continue
     const t = { ...p, k: rng(), size: 0.74 + rng() * 0.65, h: e.h - side * 1.57 }
-    t.radius=(t.k>.69?.18:t.k>.48?.29:.26)*t.size
+    t.radius = (t.k > 0.69 ? 0.18 : t.k > 0.48 ? 0.29 : 0.26) * t.size
     cell(t).trees.push(t)
     trees.push(t)
   }

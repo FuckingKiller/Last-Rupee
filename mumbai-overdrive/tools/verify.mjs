@@ -1,4 +1,4 @@
-import {walkSite} from './field-bot.mjs'
+import { walkSite } from './field-bot.mjs'
 import { build } from 'esbuild'
 import assert from 'node:assert/strict'
 import { writeFile, mkdir } from 'node:fs/promises'
@@ -181,12 +181,16 @@ function simulate(m) {
       g.advance()
     } else if (g.panel === 'decision') g.choose(0)
     else if (g.field) {
-      walkSite(g,input,dir,()=>g.tick(1/30))
-      if(!g.inCar && g.playing)g.call()
+      walkSite(g, input, dir, () => g.tick(1 / 30))
+      if (!g.inCar && g.playing) g.call()
     }
   }
   while (g.dialog) g.next()
-  assert(!g.task, m.title+JSON.stringify([g.index,g.here,g.field,g.panel,g.inCar,g.board,g.toast,g.step,g.p.x,g.p.z]))
+  assert(
+    !g.task,
+    m.title +
+      JSON.stringify([g.index, g.here, g.field, g.panel, g.inCar, g.board, g.toast, g.step, g.p.x, g.p.z]),
+  )
   assert.equal(g.panel, 'result', m.id)
   g.show('play')
 }
@@ -197,7 +201,15 @@ while (g.available.length) {
   if (m.id === 'pressure') assert(g.canBoost)
 }
 assert.equal(g.s.done.length, story.length)
-console.log('Campaign', g.s.done.length, 'missions,', mileage.toFixed(0), 'metres in legs,', g.s.cash, 'rupees')
+console.log(
+  'Campaign',
+  g.s.done.length,
+  'missions,',
+  mileage.toFixed(0),
+  'metres in legs,',
+  g.s.cash,
+  'rupees',
+)
 for (const id of contacts) for (let i = 0; i < 3; i++) simulate(date(id, i))
 for (const j of jobs) simulate(gig(j[0], 1, 'radio'))
 assert.equal(g.s.gigs, 10)

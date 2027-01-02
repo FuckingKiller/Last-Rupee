@@ -1686,5 +1686,981 @@
     "offset": 972576,
     "size": 14976,
     "secs": 2.496
+  },
+  {
+    "who": "ananya",
+    "text": "I can speak to a million people in the dark. The stage lights still get to me.",
+    "bank": 6,
+    "offset": 0,
+    "size": 42048,
+    "secs": 7.008
+  },
+  {
+    "who": "ananya",
+    "text": "I should probably say yes off air first. Yes, Veer. And now I’m turning the mic back on.",
+    "bank": 6,
+    "offset": 42048,
+    "size": 43632,
+    "secs": 7.272
+  },
+  {
+    "who": "ananya",
+    "text": "Help me pick a cut for the first show where they’ll actually see me.",
+    "bank": 6,
+    "offset": 85680,
+    "size": 32256,
+    "secs": 5.376
+  },
+  {
+    "who": "ananya",
+    "text": "I used to borrow Amma’s earrings. Roxy has offered to pierce my ears today.",
+    "bank": 6,
+    "offset": 117936,
+    "size": 33696,
+    "secs": 5.616
+  },
+  {
+    "who": "ananya",
+    "text": "My first paid headline slot. Can you do the lights?",
+    "bank": 6,
+    "offset": 151632,
+    "size": 24912,
+    "secs": 4.152
+  },
+  {
+    "who": "ananya",
+    "text": "I usually turn away from the mirror at the salon. This time I watched the whole thing. Let’s send the photo to the station before I change my mind.",
+    "bank": 6,
+    "offset": 176544,
+    "size": 65520,
+    "secs": 10.92
+  },
+  {
+    "who": "ananya",
+    "text": "The silver rings catch the headphones a little. I’ll wear the big studio pair for a week. Roxy sent me home with instructions and two laddoos.",
+    "bank": 6,
+    "offset": 242064,
+    "size": 59328,
+    "secs": 9.888
+  },
+  {
+    "who": "ananya",
+    "text": "You killed the lights one beat early and I could hear everyone singing in the dark. Keep that mistake. It’s going in the show.",
+    "bank": 6,
+    "offset": 301392,
+    "size": 55008,
+    "secs": 9.168
+  },
+  {
+    "who": "ananya",
+    "text": "Ready? Let’s try this together.",
+    "bank": 6,
+    "offset": 356400,
+    "size": 14688,
+    "secs": 2.448
+  },
+  {
+    "who": "ananya",
+    "text": "We can finally train together at the Akhara.",
+    "bank": 6,
+    "offset": 371088,
+    "size": 20016,
+    "secs": 3.336
+  },
+  {
+    "who": "ananya",
+    "text": "I’m ready for a night at Saffron. Save me the first dance.",
+    "bank": 6,
+    "offset": 391104,
+    "size": 29664,
+    "secs": 4.944
+  },
+  {
+    "who": "ananya",
+    "text": "Race you to the water.",
+    "bank": 6,
+    "offset": 420768,
+    "size": 13536,
+    "secs": 2.256
+  },
+  {
+    "who": "ananya",
+    "text": "That design is my story. I’m glad I waited.",
+    "bank": 6,
+    "offset": 434304,
+    "size": 23184,
+    "secs": 3.864
+  },
+  {
+    "who": "ananya",
+    "text": "I picked these out weeks ago. I wanted to be sure.",
+    "bank": 6,
+    "offset": 457488,
+    "size": 26640,
+    "secs": 4.44
+  },
+  {
+    "who": "ananya",
+    "text": "I could get used to seeing this face in the mirror.",
+    "bank": 6,
+    "offset": 484128,
+    "size": 25776,
+    "secs": 4.296
+  },
+  {
+    "who": "ananya",
+    "text": "That red catches every light on the promenade.",
+    "bank": 6,
+    "offset": 509904,
+    "size": 19872,
+    "secs": 3.312
+  },
+  {
+    "who": "ananya",
+    "text": "Meher remembered the pockets. Always ask for pockets.",
+    "bank": 6,
+    "offset": 529776,
+    "size": 22032,
+    "secs": 3.672
+  },
+  {
+    "who": "ananya",
+    "text": "I used to wait for the right occasion. I’ll make one.",
+    "bank": 6,
+    "offset": 551808,
+    "size": 27504,
+    "secs": 4.584
+  },
+  {
+    "who": "ananya",
+    "text": "Set the stage and bring the mic live.",
+    "bank": 6,
+    "offset": 579312,
+    "size": 20016,
+    "secs": 3.336
+  },
+  {
+    "who": "bunty",
+    "text": "Take a rider to a new destination.",
+    "bank": 6,
+    "offset": 599328,
+    "size": 20592,
+    "secs": 3.432
+  },
+  {
+    "who": "bunty",
+    "text": "Deliver three tiffins before your shift ends.",
+    "bank": 6,
+    "offset": 619920,
+    "size": 18432,
+    "secs": 3.072
+  },
+  {
+    "who": "bunty",
+    "text": "Chain drifts, cone hits and close calls for points.",
+    "bank": 6,
+    "offset": 638352,
+    "size": 22896,
+    "secs": 3.816
+  },
+  {
+    "who": "bunty",
+    "text": "Bring a life ring to the stranded swimmer.",
+    "bank": 6,
+    "offset": 661248,
+    "size": 19872,
+    "secs": 3.312
+  },
+  {
+    "who": "bunty",
+    "text": "Set a clean time to Worli.",
+    "bank": 6,
+    "offset": 681120,
+    "size": 16128,
+    "secs": 2.688
+  },
+  {
+    "who": "bunty",
+    "text": "Break line of sight and evade the police.",
+    "bank": 6,
+    "offset": 697248,
+    "size": 20160,
+    "secs": 3.36
+  },
+  {
+    "who": "bunty",
+    "text": "Capture the shoreline for Kiara.",
+    "bank": 6,
+    "offset": 717408,
+    "size": 14400,
+    "secs": 2.4
+  },
+  {
+    "who": "bunty",
+    "text": "Keep the kettles moving through rush hour.",
+    "bank": 6,
+    "offset": 731808,
+    "size": 18288,
+    "secs": 3.048
+  },
+  {
+    "who": "gauri",
+    "text": "A sponsor asked me to lighten my skin for a poster. I sent them a photo of my medal instead.",
+    "bank": 6,
+    "offset": 750096,
+    "size": 48384,
+    "secs": 8.064
+  },
+  {
+    "who": "gauri",
+    "text": "I want us to be a team. Even on the days when neither of us wins.",
+    "bank": 6,
+    "offset": 798480,
+    "size": 37152,
+    "secs": 6.192
+  },
+  {
+    "who": "gauri",
+    "text": "I need a proper training kit before I take the advanced class.",
+    "bank": 6,
+    "offset": 835632,
+    "size": 27504,
+    "secs": 4.584
+  },
+  {
+    "who": "gauri",
+    "text": "See those girls on the ropes? They were my first students. Help me coach?",
+    "bank": 6,
+    "offset": 863136,
+    "size": 34560,
+    "secs": 5.76
+  },
+  {
+    "who": "gauri",
+    "text": "I promised myself I’d learn to swim after the cup. Let’s start at the beach shop.",
+    "bank": 6,
+    "offset": 897696,
+    "size": 37584,
+    "secs": 6.264
+  },
+  {
+    "who": "gauri",
+    "text": "The salesman kept asking you what size I wear. You gave him my number. My weight class, Veer. He wrote it on the bag.",
+    "bank": 6,
+    "offset": 935280,
+    "size": 57312,
+    "secs": 9.552
+  },
+  {
+    "who": "gauri",
+    "text": "You held those pads the wrong way round for half a round and my youngest student taught you to fix them. That’s the first time she’s spoken up in class.",
+    "bank": 7,
+    "offset": 0,
+    "size": 67104,
+    "secs": 11.184
+  },
+  {
+    "who": "gauri",
+    "text": "Three strokes without touching the sand. Next Sunday I’ll get to five. You can stop pretending you need a swimming lesson now.",
+    "bank": 7,
+    "offset": 67104,
+    "size": 51264,
+    "secs": 8.544
+  },
+  {
+    "who": "gauri",
+    "text": "Ready? Let’s try this together.",
+    "bank": 7,
+    "offset": 118368,
+    "size": 14832,
+    "secs": 2.472
+  },
+  {
+    "who": "gauri",
+    "text": "We can finally train together at the Akhara.",
+    "bank": 7,
+    "offset": 133200,
+    "size": 19728,
+    "secs": 3.288
+  },
+  {
+    "who": "gauri",
+    "text": "I’m ready for a night at Saffron. Save me the first dance.",
+    "bank": 7,
+    "offset": 152928,
+    "size": 29088,
+    "secs": 4.848
+  },
+  {
+    "who": "gauri",
+    "text": "Race you to the water.",
+    "bank": 7,
+    "offset": 182016,
+    "size": 13680,
+    "secs": 2.28
+  },
+  {
+    "who": "gauri",
+    "text": "That design is my story. I’m glad I waited.",
+    "bank": 7,
+    "offset": 195696,
+    "size": 22896,
+    "secs": 3.816
+  },
+  {
+    "who": "gauri",
+    "text": "I picked these out weeks ago. I wanted to be sure.",
+    "bank": 7,
+    "offset": 218592,
+    "size": 27360,
+    "secs": 4.56
+  },
+  {
+    "who": "gauri",
+    "text": "I could get used to seeing this face in the mirror.",
+    "bank": 7,
+    "offset": 245952,
+    "size": 27216,
+    "secs": 4.536
+  },
+  {
+    "who": "gauri",
+    "text": "That red catches every light on the promenade.",
+    "bank": 7,
+    "offset": 273168,
+    "size": 19872,
+    "secs": 3.312
+  },
+  {
+    "who": "gauri",
+    "text": "Meher remembered the pockets. Always ask for pockets.",
+    "bank": 7,
+    "offset": 293040,
+    "size": 21168,
+    "secs": 3.528
+  },
+  {
+    "who": "gauri",
+    "text": "I used to wait for the right occasion. I’ll make one.",
+    "bank": 7,
+    "offset": 314208,
+    "size": 26928,
+    "secs": 4.488
+  },
+  {
+    "who": "gauri",
+    "text": "Move, guard and land clean punches in the ring.",
+    "bank": 7,
+    "offset": 341136,
+    "size": 23616,
+    "secs": 3.936
+  },
+  {
+    "who": "kiara",
+    "text": "When I sit on those steps I get ten minutes without a camera. Can you give me that?",
+    "bank": 7,
+    "offset": 364752,
+    "size": 44208,
+    "secs": 7.368
+  },
+  {
+    "who": "kiara",
+    "text": "Let’s go somewhere nobody knows us. I want to introduce you as my partner, just once.",
+    "bank": 7,
+    "offset": 408960,
+    "size": 38880,
+    "secs": 6.48
+  },
+  {
+    "who": "kiara",
+    "text": "Back row, no flash. This was my first film.",
+    "bank": 7,
+    "offset": 447840,
+    "size": 25344,
+    "secs": 4.224
+  },
+  {
+    "who": "kiara",
+    "text": "Time to name the producer who sold the footage.",
+    "bank": 7,
+    "offset": 473184,
+    "size": 22320,
+    "secs": 3.72
+  },
+  {
+    "who": "kiara",
+    "text": "Leave the phones in Basanti. I got us two ferry tickets.",
+    "bank": 7,
+    "offset": 495504,
+    "size": 27360,
+    "secs": 4.56
+  },
+  {
+    "who": "kiara",
+    "text": "I was on screen for six seconds. You clapped before the credits. The projectionist remembers my name, too.",
+    "bank": 7,
+    "offset": 522864,
+    "size": 43920,
+    "secs": 7.32
+  },
+  {
+    "who": "kiara",
+    "text": "I gave the reporter the uncut interview and told her to use my name. I’ve spent years waiting for a director to tell me when to speak.",
+    "bank": 7,
+    "offset": 566784,
+    "size": 60480,
+    "secs": 10.08
+  },
+  {
+    "who": "kiara",
+    "text": "The ferry man tore our tickets in half and handed me both stubs. I’m keeping one. Put the other in Basanti’s meter, next to the key.",
+    "bank": 7,
+    "offset": 627264,
+    "size": 60480,
+    "secs": 10.08
+  },
+  {
+    "who": "kiara",
+    "text": "Ready? Let’s try this together.",
+    "bank": 7,
+    "offset": 687744,
+    "size": 15120,
+    "secs": 2.52
+  },
+  {
+    "who": "kiara",
+    "text": "We can finally train together at the Akhara.",
+    "bank": 7,
+    "offset": 702864,
+    "size": 19872,
+    "secs": 3.312
+  },
+  {
+    "who": "kiara",
+    "text": "I’m ready for a night at Saffron. Save me the first dance.",
+    "bank": 7,
+    "offset": 722736,
+    "size": 29520,
+    "secs": 4.92
+  },
+  {
+    "who": "kiara",
+    "text": "Race you to the water.",
+    "bank": 7,
+    "offset": 752256,
+    "size": 13824,
+    "secs": 2.304
+  },
+  {
+    "who": "kiara",
+    "text": "That design is my story. I’m glad I waited.",
+    "bank": 7,
+    "offset": 766080,
+    "size": 23472,
+    "secs": 3.912
+  },
+  {
+    "who": "kiara",
+    "text": "I picked these out weeks ago. I wanted to be sure.",
+    "bank": 7,
+    "offset": 789552,
+    "size": 27504,
+    "secs": 4.584
+  },
+  {
+    "who": "kiara",
+    "text": "I could get used to seeing this face in the mirror.",
+    "bank": 7,
+    "offset": 817056,
+    "size": 26352,
+    "secs": 4.392
+  },
+  {
+    "who": "kiara",
+    "text": "That red catches every light on the promenade.",
+    "bank": 7,
+    "offset": 843408,
+    "size": 20736,
+    "secs": 3.456
+  },
+  {
+    "who": "kiara",
+    "text": "Meher remembered the pockets. Always ask for pockets.",
+    "bank": 7,
+    "offset": 864144,
+    "size": 21456,
+    "secs": 3.576
+  },
+  {
+    "who": "kiara",
+    "text": "I used to wait for the right occasion. I’ll make one.",
+    "bank": 7,
+    "offset": 885600,
+    "size": 27936,
+    "secs": 4.656
+  },
+  {
+    "who": "meher",
+    "text": "My mother kept our first sewing machine under the bed. I want my name on the door.",
+    "bank": 7,
+    "offset": 913536,
+    "size": 42048,
+    "secs": 7.008
+  },
+  {
+    "who": "meher",
+    "text": "I left a second key under the machine. Please don’t make me sew it into your pocket.",
+    "bank": 7,
+    "offset": 955584,
+    "size": 39744,
+    "secs": 6.624
+  },
+  {
+    "who": "meher",
+    "text": "Help me price my own collection. I’ve spent years sewing other people’s labels into it.",
+    "bank": 8,
+    "offset": 0,
+    "size": 35712,
+    "secs": 5.952
+  },
+  {
+    "who": "meher",
+    "text": "Roxy drew a tiny needle and thread based on Ma’s signature. I’m ready.",
+    "bank": 8,
+    "offset": 35712,
+    "size": 31104,
+    "secs": 5.184
+  },
+  {
+    "who": "meher",
+    "text": "Tonight I’m showing the collection. Sit in the front row?",
+    "bank": 8,
+    "offset": 66816,
+    "size": 25056,
+    "secs": 4.176
+  },
+  {
+    "who": "meher",
+    "text": "The first customer turned the collar over and read my name out loud. I wrote the date on the back of the receipt. Will you keep it for me?",
+    "bank": 8,
+    "offset": 91872,
+    "size": 65664,
+    "secs": 10.944
+  },
+  {
+    "who": "meher",
+    "text": "Roxy traced the loop in Ma’s Q from the back of an old pattern. The same signature that nearly cost us our home. Now it’s mine to carry.",
+    "bank": 8,
+    "offset": 157536,
+    "size": 63936,
+    "secs": 10.656
+  },
+  {
+    "who": "meher",
+    "text": "We sold eleven pieces. Twelve, if you count the white shirt you think I haven’t noticed you wearing again. I kept the shop window empty for tomorrow’s designs.",
+    "bank": 8,
+    "offset": 221472,
+    "size": 64512,
+    "secs": 10.752
+  },
+  {
+    "who": "meher",
+    "text": "Ready? Let’s try this together.",
+    "bank": 8,
+    "offset": 285984,
+    "size": 14688,
+    "secs": 2.448
+  },
+  {
+    "who": "meher",
+    "text": "We can finally train together at the Akhara.",
+    "bank": 8,
+    "offset": 300672,
+    "size": 20016,
+    "secs": 3.336
+  },
+  {
+    "who": "meher",
+    "text": "I’m ready for a night at Saffron. Save me the first dance.",
+    "bank": 8,
+    "offset": 320688,
+    "size": 29520,
+    "secs": 4.92
+  },
+  {
+    "who": "meher",
+    "text": "Race you to the water.",
+    "bank": 8,
+    "offset": 350208,
+    "size": 13968,
+    "secs": 2.328
+  },
+  {
+    "who": "meher",
+    "text": "That design is my story. I’m glad I waited.",
+    "bank": 8,
+    "offset": 364176,
+    "size": 23184,
+    "secs": 3.864
+  },
+  {
+    "who": "meher",
+    "text": "I picked these out weeks ago. I wanted to be sure.",
+    "bank": 8,
+    "offset": 387360,
+    "size": 27936,
+    "secs": 4.656
+  },
+  {
+    "who": "meher",
+    "text": "I could get used to seeing this face in the mirror.",
+    "bank": 8,
+    "offset": 415296,
+    "size": 26352,
+    "secs": 4.392
+  },
+  {
+    "who": "meher",
+    "text": "That red catches every light on the promenade.",
+    "bank": 8,
+    "offset": 441648,
+    "size": 20016,
+    "secs": 3.336
+  },
+  {
+    "who": "meher",
+    "text": "Meher remembered the pockets. Always ask for pockets.",
+    "bank": 8,
+    "offset": 461664,
+    "size": 21456,
+    "secs": 3.576
+  },
+  {
+    "who": "meher",
+    "text": "I used to wait for the right occasion. I’ll make one.",
+    "bank": 8,
+    "offset": 483120,
+    "size": 27504,
+    "secs": 4.584
+  },
+  {
+    "who": "roxy",
+    "text": "Earn your place on my starting grid. Then we can talk about dinner.",
+    "bank": 8,
+    "offset": 510624,
+    "size": 33696,
+    "secs": 5.616
+  },
+  {
+    "who": "roxy",
+    "text": "I love you, but I’m keeping my own garage. You can have the other side of the bed.",
+    "bank": 8,
+    "offset": 544320,
+    "size": 42336,
+    "secs": 7.056
+  },
+  {
+    "who": "roxy",
+    "text": "We can build a school kart from a broken gearbox.",
+    "bank": 8,
+    "offset": 586656,
+    "size": 24048,
+    "secs": 4.008
+  },
+  {
+    "who": "roxy",
+    "text": "Come see the first mural I’ve ever signed.",
+    "bank": 8,
+    "offset": 610704,
+    "size": 20304,
+    "secs": 3.384
+  },
+  {
+    "who": "roxy",
+    "text": "No stopwatches today. Just the water and us.",
+    "bank": 8,
+    "offset": 631008,
+    "size": 21168,
+    "secs": 3.528
+  },
+  {
+    "who": "roxy",
+    "text": "The gearbox fits. Five kids signed the bonnet before the paint dried, so I’m putting clear coat over the lot. They built it too.",
+    "bank": 8,
+    "offset": 652176,
+    "size": 56448,
+    "secs": 9.408
+  },
+  {
+    "who": "roxy",
+    "text": "I was going to sign the mural with just an R. Look at that wall. Roxy D’Costa, a metre high. Mum can read it from the bus.",
+    "bank": 8,
+    "offset": 708624,
+    "size": 63648,
+    "secs": 10.608
+  },
+  {
+    "who": "roxy",
+    "text": "The mechanic in me wants to fix that rattle. The rest of me wants to see how far we get before the chai goes cold.",
+    "bank": 8,
+    "offset": 772272,
+    "size": 56592,
+    "secs": 9.432
+  },
+  {
+    "who": "roxy",
+    "text": "Ready? Let’s try this together.",
+    "bank": 8,
+    "offset": 828864,
+    "size": 14688,
+    "secs": 2.448
+  },
+  {
+    "who": "roxy",
+    "text": "We can finally train together at the Akhara.",
+    "bank": 8,
+    "offset": 843552,
+    "size": 20160,
+    "secs": 3.36
+  },
+  {
+    "who": "roxy",
+    "text": "I’m ready for a night at Saffron. Save me the first dance.",
+    "bank": 8,
+    "offset": 863712,
+    "size": 29520,
+    "secs": 4.92
+  },
+  {
+    "who": "roxy",
+    "text": "Race you to the water.",
+    "bank": 8,
+    "offset": 893232,
+    "size": 13536,
+    "secs": 2.256
+  },
+  {
+    "who": "roxy",
+    "text": "That design is my story. I’m glad I waited.",
+    "bank": 8,
+    "offset": 906768,
+    "size": 24480,
+    "secs": 4.08
+  },
+  {
+    "who": "roxy",
+    "text": "I picked these out weeks ago. I wanted to be sure.",
+    "bank": 8,
+    "offset": 931248,
+    "size": 27360,
+    "secs": 4.56
+  },
+  {
+    "who": "roxy",
+    "text": "I could get used to seeing this face in the mirror.",
+    "bank": 8,
+    "offset": 958608,
+    "size": 25776,
+    "secs": 4.296
+  },
+  {
+    "who": "roxy",
+    "text": "That red catches every light on the promenade.",
+    "bank": 9,
+    "offset": 0,
+    "size": 20016,
+    "secs": 3.336
+  },
+  {
+    "who": "roxy",
+    "text": "Meher remembered the pockets. Always ask for pockets.",
+    "bank": 9,
+    "offset": 20016,
+    "size": 21312,
+    "secs": 3.552
+  },
+  {
+    "who": "roxy",
+    "text": "I used to wait for the right occasion. I’ll make one.",
+    "bank": 9,
+    "offset": 41328,
+    "size": 27216,
+    "secs": 4.536
+  },
+  {
+    "who": "sunita",
+    "text": "I can run this place with my eyes closed. I’d still rather have the lights on.",
+    "bank": 9,
+    "offset": 68544,
+    "size": 40032,
+    "secs": 6.672
+  },
+  {
+    "who": "sunita",
+    "text": "You kept six women’s names off the news. Tonight their names go up on that board, by choice.",
+    "bank": 9,
+    "offset": 108576,
+    "size": 42192,
+    "secs": 7.032
+  },
+  {
+    "who": "sunita",
+    "text": "The last show is for the night shift. If the buses can’t bring them in, could the autos?",
+    "bank": 9,
+    "offset": 150768,
+    "size": 42336,
+    "secs": 7.056
+  },
+  {
+    "who": "sunita",
+    "text": "I put two seats aside for Meena and her sister. Right at the front.",
+    "bank": 9,
+    "offset": 193104,
+    "size": 33696,
+    "secs": 5.616
+  },
+  {
+    "who": "tanya",
+    "text": "Being his sister gets me on every list. It also means people keep asking for favours.",
+    "bank": 9,
+    "offset": 226800,
+    "size": 39888,
+    "secs": 6.648
+  },
+  {
+    "who": "tanya",
+    "text": "I’ve spent years putting people on lists. Tonight I only want one name. Yours.",
+    "bank": 9,
+    "offset": 266688,
+    "size": 37152,
+    "secs": 6.192
+  },
+  {
+    "who": "tanya",
+    "text": "I want to meet the staff my brother fired.",
+    "bank": 9,
+    "offset": 303840,
+    "size": 22320,
+    "secs": 3.72
+  },
+  {
+    "who": "tanya",
+    "text": "Let’s return the tips the company held back.",
+    "bank": 9,
+    "offset": 326160,
+    "size": 19872,
+    "secs": 3.312
+  },
+  {
+    "who": "tanya",
+    "text": "You owe me one walk without anyone asking my surname.",
+    "bank": 9,
+    "offset": 346032,
+    "size": 24480,
+    "secs": 4.08
+  },
+  {
+    "who": "tanya",
+    "text": "The bartender kept his own copy of the payroll. He put it on the table before I could order. First time in years I paid the bill myself.",
+    "bank": 9,
+    "offset": 370512,
+    "size": 63936,
+    "secs": 10.656
+  },
+  {
+    "who": "tanya",
+    "text": "Nobody thanked me. I think I expected them to, which is embarrassing. It was their money. I’m going back tomorrow to do the night shift.",
+    "bank": 9,
+    "offset": 434448,
+    "size": 59328,
+    "secs": 9.888
+  },
+  {
+    "who": "tanya",
+    "text": "A little boy asked me to guard his slippers while he went in the water. Most responsibility anyone has given me without a phone call to my brother.",
+    "bank": 9,
+    "offset": 493776,
+    "size": 65952,
+    "secs": 10.992
+  },
+  {
+    "who": "tanya",
+    "text": "Ready? Let’s try this together.",
+    "bank": 9,
+    "offset": 559728,
+    "size": 14544,
+    "secs": 2.424
+  },
+  {
+    "who": "tanya",
+    "text": "We can finally train together at the Akhara.",
+    "bank": 9,
+    "offset": 574272,
+    "size": 19584,
+    "secs": 3.264
+  },
+  {
+    "who": "tanya",
+    "text": "I’m ready for a night at Saffron. Save me the first dance.",
+    "bank": 9,
+    "offset": 593856,
+    "size": 28800,
+    "secs": 4.8
+  },
+  {
+    "who": "tanya",
+    "text": "Race you to the water.",
+    "bank": 9,
+    "offset": 622656,
+    "size": 12960,
+    "secs": 2.16
+  },
+  {
+    "who": "tanya",
+    "text": "That design is my story. I’m glad I waited.",
+    "bank": 9,
+    "offset": 635616,
+    "size": 23184,
+    "secs": 3.864
+  },
+  {
+    "who": "tanya",
+    "text": "I picked these out weeks ago. I wanted to be sure.",
+    "bank": 9,
+    "offset": 658800,
+    "size": 29520,
+    "secs": 4.92
+  },
+  {
+    "who": "tanya",
+    "text": "I could get used to seeing this face in the mirror.",
+    "bank": 9,
+    "offset": 688320,
+    "size": 25776,
+    "secs": 4.296
+  },
+  {
+    "who": "tanya",
+    "text": "That red catches every light on the promenade.",
+    "bank": 9,
+    "offset": 714096,
+    "size": 20448,
+    "secs": 3.408
+  },
+  {
+    "who": "tanya",
+    "text": "Meher remembered the pockets. Always ask for pockets.",
+    "bank": 9,
+    "offset": 734544,
+    "size": 23328,
+    "secs": 3.888
+  },
+  {
+    "who": "tanya",
+    "text": "I used to wait for the right occasion. I’ll make one.",
+    "bank": 9,
+    "offset": 757872,
+    "size": 27360,
+    "secs": 4.56
   }
 ]

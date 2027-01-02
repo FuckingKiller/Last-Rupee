@@ -1,0 +1,11 @@
+Opening lines ended 11
+390 844 intersections []
+844 390 intersections []
+360 800 intersections []
+412 915 intersections []
+1280 720 intersections []
+Arrival Ek minute. Count the yellow coats again.
+Reward +1,200 PTS
+₹850
++5 REP
+Continued from automatic save.

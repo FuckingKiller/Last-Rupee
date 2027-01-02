@@ -2,7 +2,9 @@
 
 **Created by Abhishek Gupta · Killer Abhi Gaming**
 
-[Play on Vercel](https://last-rupee.vercel.app/) · [Current source](mumbai-overdrive/) · [Resume development](mumbai-overdrive/RESUME.md) · [Test reports](mumbai-overdrive/qa/)
+[Production 0.3](https://last-rupee.vercel.app/) · [Playtest 0.4 source](mumbai-overdrive/) · [Resume development](mumbai-overdrive/RESUME.md) · [Test reports](mumbai-overdrive/qa/)
+
+**Development build 0.4 · Second Billing** is on the `mumbai-overdrive` branch. Keep production on the previous release until device testing.
 
 A relief bus signs in eight minutes before it arrives. The driver is still on the radio. Cross the Sea Link in Basanti, pick up leads from the city map and follow the trail through the monsoon.
 

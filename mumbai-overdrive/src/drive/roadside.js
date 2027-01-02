@@ -39,17 +39,26 @@ export function safeExit(car) {
       )
     )
       continue
-    if(nearby(q,4,'trees').some(t=>gap(t,q)<t.radius+.69))continue
+    if (nearby(q, 4, 'trees').some((t) => gap(t, q) < t.radius + 0.69)) continue
     return q
   }
   return null
 }
 // Five overlapping circles keep the nose, side panels and tail clear through
 // turns. Resolve the normal component only, so a glancing hit keeps momentum.
-export function trunkSet(body){
-  return nearby(body,9,'trees').filter(o=>Math.abs(o.x-body.x)<8 && Math.abs(o.z-body.z)<8 && !o.mesh?.state)
+export function trunkSet(body) {
+  return nearby(body, 9, 'trees').filter(
+    (o) => Math.abs(o.x - body.x) < 8 && Math.abs(o.z - body.z) < 8 && !o.mesh?.state,
+  )
 }
-export function constrainBody(body, vehicle = true, solids = [], bars = deckRails(body), trunks=trunkSet(body),hitProp) {
+export function constrainBody(
+  body,
+  vehicle = true,
+  solids = [],
+  bars = deckRails(body),
+  trunks = trunkSet(body),
+  hitProp,
+) {
   if (!bars?.length && !solids.length && !trunks.length) return 0
   const radius = vehicle ? body.spec.W * 0.51 + 0.07 : 0.39
   const extent = vehicle ? Math.max(0, body.spec.L * 0.5 - radius + 0.14) : 0
@@ -101,15 +110,18 @@ export function constrainBody(body, vehicle = true, solids = [], bars = deckRail
         }
         if (push(px, pz, radius + 0.34, k)) hit = true
       }
-      for(const t of trunks){
-        if(t.mesh?.state)continue
-        const xdist=x-t.x,zdist=z-t.z
-        const r=radius+t.radius
-        if(xdist*xdist+zdist*zdist>=r*r)continue
-        const vx=body.vx, vz=body.vz
-        if(push(xdist||.00001,zdist,r,k)){
-          hit=true
-          if(vehicle && hitProp && Math.hypot(vx-body.vx,vz-body.vz)>(t.k>.69?9:14)) hitProp(t,vx,vz)
+      for (const t of trunks) {
+        if (t.mesh?.state) continue
+        const xdist = x - t.x,
+          zdist = z - t.z
+        const r = radius + t.radius
+        if (xdist * xdist + zdist * zdist >= r * r) continue
+        const vx = body.vx,
+          vz = body.vz
+        if (push(xdist || 0.00001, zdist, r, k)) {
+          hit = true
+          if (vehicle && hitProp && Math.hypot(vx - body.vx, vz - body.vz) > (t.k > 0.69 ? 9 : 14))
+            hitProp(t, vx, vz)
         }
       }
       for (const b of solids) {

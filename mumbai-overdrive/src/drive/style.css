@@ -1793,7 +1793,13 @@ details p + p {
 }
 .intro.film,
 .dialogue.film {
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.93), transparent 34%, transparent 88%, rgba(0, 0, 0, 0.35));
+  background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.93),
+    transparent 34%,
+    transparent 88%,
+    rgba(0, 0, 0, 0.35)
+  );
   border-block: 4.4vh solid #040609;
 }
 .film .location {
@@ -2718,33 +2724,229 @@ details p + p {
 
 /* Drive instruments stay in the cash column, clear of both thumbs. */
 .hud .statusMeter {
-  width:184px; margin-top:4px; padding:6px 9px; background:#0c151ef2; border-radius:6px;
-  font:700 14px/1.05 var(--display);color:#f7f4ec; font-variant-numeric:tabular-nums;
-  display:grid;gap:4px; pointer-events:none;align-self:flex-end
+  width: 184px;
+  margin-top: 4px;
+  padding: 6px 9px;
+  background: #0c151ef2;
+  border-radius: 6px;
+  font: 700 14px/1.05 var(--display);
+  color: #f7f4ec;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  gap: 4px;
+  pointer-events: none;
+  align-self: flex-end;
 }
-.statusMeter header,.meter {display:flex;align-items:center;justify-content:space-between;gap:5px}
-.statusMeter header b {color:#fed274}
-.meter span {width:40px}
-.meter b {min-width:18px;text-align:right}
-.meter progress {display:block; appearance:none; background:#435261; border:none; border-radius:3px; height:6px;flex:1;width:0;overflow:hidden;--tone:#76dfa1}
-.meter.vehicle progress {--tone:#6acaef}
-.meter.critical progress {--tone:#ff7252}
-.meter progress::-webkit-progress-bar{background:#435261}
-.meter progress::-webkit-progress-value{background:var(--tone)}
-.meter progress::-moz-progress-bar {background:var(--tone)}
-.statusMeter small,.saveResult {color:#90efbe;font-weight:700;letter-spacing:.025em}
-.hud.mobile .statusMeter{order:-1;margin-top:0;width:154px;font-size:13px}
-.hud.mobile .guest{top:calc(var(--top) + 164px)}
-@media(orientation:portrait){
- .hud.mobile .statusMeter{width:98px;font-size:12px;padding:5px;gap:4px}
- .hud.mobile .meter span{width:29px}
- .hud.mobile .meter{gap:3px}
- .hud.mobile .guest{top:calc(var(--top) + 228px)}
+.statusMeter header,
+.meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
 }
-@media(max-height:460px) and (orientation:landscape) {
- .hud.mobile .statusMeter{width:135px;font-size:12px;padding:4px 6px;gap:2px}
- .hud.mobile .guest{right:auto;left:var(--left);top:calc(var(--top) + 152px)}
+.statusMeter header b {
+  color: #fed274;
 }
-.visor{pointer-events:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(55vw,360px);height:min(35vh,206px);display:grid;place-items:center;color:#fff;border:2px solid currentColor;outline:1px solid #1118;box-shadow:0 0 0 110vmax #02091155;font:600 23px/1 var(--display);border-radius:6px}
-.visor.locked{color:#7affc3}
-.shutter{position:absolute;inset:0;background:white;pointer-events:none}
+.meter span {
+  width: 40px;
+}
+.meter b {
+  min-width: 18px;
+  text-align: right;
+}
+.meter progress {
+  display: block;
+  appearance: none;
+  background: #435261;
+  border: none;
+  border-radius: 3px;
+  height: 6px;
+  flex: 1;
+  width: 0;
+  overflow: hidden;
+  --tone: #76dfa1;
+}
+.meter.vehicle progress {
+  --tone: #6acaef;
+}
+.meter.critical progress {
+  --tone: #ff7252;
+}
+.meter progress::-webkit-progress-bar {
+  background: #435261;
+}
+.meter progress::-webkit-progress-value {
+  background: var(--tone);
+}
+.meter progress::-moz-progress-bar {
+  background: var(--tone);
+}
+.statusMeter small,
+.saveResult {
+  color: #90efbe;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+.hud.mobile .statusMeter {
+  order: -1;
+  margin-top: 0;
+  width: 154px;
+  font-size: 13px;
+}
+.hud.mobile .guest {
+  top: calc(var(--top) + 164px);
+}
+@media (orientation: portrait) {
+  .hud.mobile .statusMeter {
+    width: 98px;
+    font-size: 12px;
+    padding: 5px;
+    gap: 4px;
+  }
+  .hud.mobile .meter span {
+    width: 29px;
+  }
+  .hud.mobile .meter {
+    gap: 3px;
+  }
+  .hud.mobile .guest {
+    top: calc(var(--top) + 228px);
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .hud.mobile .statusMeter {
+    width: 135px;
+    font-size: 12px;
+    padding: 4px 6px;
+    gap: 2px;
+  }
+  .hud.mobile .guest {
+    right: auto;
+    left: var(--left);
+    top: calc(var(--top) + 152px);
+  }
+}
+.visor {
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(55vw, 360px);
+  height: min(35vh, 206px);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  border: 2px solid currentColor;
+  outline: 1px solid #1118;
+  box-shadow: 0 0 0 110vmax #02091155;
+  font: 600 23px/1 var(--display);
+  border-radius: 6px;
+}
+.visor.locked {
+  color: #7affc3;
+}
+.shutter {
+  position: absolute;
+  inset: 0;
+  background: white;
+  pointer-events: none;
+}
+
+/* The bridge is drawn with the title so cables and paint stay crisp at any scale. */
+.sealSpan {
+  position: absolute;
+  bottom: calc(100% - 0.01em);
+  width: 100%;
+  height: auto;
+  left: 0.04em;
+  filter: drop-shadow(0 3px 0 #241816);
+}
+.wordmark em {
+  filter: drop-shadow(1px 3px 0 #37151c);
+  text-shadow: 1px 1px 0 #ffc06f;
+}
+.title .brand svg {
+  height: 2.45em;
+  filter: drop-shadow(0 2px 3px #1d100f);
+}
+.title .brand {
+  font-size: clamp(15px, 1.98vh, 22px);
+  gap: 0.52em;
+}
+.title .brand span {
+  color: #ffc961;
+}
+.title .menu .wordmark {
+  margin-top: 0.13em;
+}
+@media (orientation: portrait) {
+  .hud.mobile .objective {
+    left: calc(115px + var(--left));
+    width: calc(100% - var(--left) - var(--right) - 222px);
+    top: var(--top);
+    max-height: 149px;
+  }
+  .hud.mobile .hints:not(:has(.act)) {
+    left: var(--left);
+    transform: none;
+    top: calc(164px + var(--top));
+    width: calc(100% - 143px);
+    max-width: calc(100% - 143px);
+    align-items: flex-start;
+  }
+  .hud.mobile .hints:not(:has(.act)) .tip {
+    text-align: left;
+    width: 100%;
+    margin: 0;
+    line-height: 1.24;
+  }
+  .hud.mobile .guest {
+    left: var(--left);
+    right: auto;
+    top: auto;
+    bottom: calc(186px + env(safe-area-inset-bottom));
+  }
+  .hud.mobile .statusMeter {
+    width: 100px;
+  }
+  .hud.mobile .wallet {
+    width: 100px;
+  }
+  .hud.mobile .wallet span {
+    font-size: 13px;
+  }
+  .hud.mobile .wallet strong {
+    font-size: 17px;
+  }
+}
+@media (max-width: 379px) and (orientation: portrait) {
+  .hud.mobile .objective {
+    left: calc(110px + var(--left));
+    width: calc(100% - var(--left) - var(--right) - 216px);
+    padding: 6px;
+  }
+  .hud.mobile .objective p {
+    font-size: 12px;
+  }
+  .hud.mobile .objective > div {
+    font-size: 15px;
+  }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .title .menu .wordmark {
+    margin-top: 0.25em;
+  }
+  .hud.mobile .statusMeter {
+    margin-top: -2px;
+  }
+  .hud.mobile .statusMeter small {
+    position: absolute;
+    right: calc(100% + 6px);
+    top: 58px;
+    background: #10151bee;
+    padding: 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+}

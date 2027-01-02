@@ -1,4 +1,5 @@
-import {actionName,fieldStatus} from './field'
+import { yes, merchandise, inviteLine, sunitaLines } from './side'
+import { actionName, fieldStatus } from './field'
 import { TouchControls } from './Touch'
 import React, { useState, useRef, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -220,7 +221,7 @@ function init() {
     if (!['enter', 'e', ' '].includes(k)) return
     if (['intro', 'dialog', 'result', 'fail'].includes(g.panel)) {
       e.preventDefault()
-if (g.panel === 'intro') finishFilm()
+      if (g.panel === 'intro') finishFilm()
       else if (g.panel === 'dialog') g.next()
       else if (g.panel === 'result') g.show('play')
       else if (g.panel === 'fail') g.quitRun(true)
@@ -314,9 +315,10 @@ function leave() {
 }
 const Logo = () => (
   <div className="brand">
-    <svg viewBox="0 0 58 44" fill="currentColor" aria-hidden="true">
+    <svg viewBox="-6 -7 71 58" fill="currentColor" aria-hidden="true">
+      <path d="M-4 32L4-4H53M11 48H58L54 35" stroke="currentColor" strokeWidth="1.6" fill="none" />
       <path d="M9 2H21L11 42H0ZM23 2H30L27 14L41 2H56L31 23L43 42H28L19 27L15 42H13Z" fillRule="evenodd" />
-      <path d="M37 25L46 17L56 42H47Z" />
+      <path fill="#fff2c9" d="M37 25L46 17L56 42H47Z" />
     </svg>
     <div>
       KILLER ABHI<span>GAMING</span>
@@ -326,6 +328,28 @@ const Logo = () => (
 function Wordmark() {
   return (
     <h1 className="wordmark" aria-label="Mumbai Overdrive">
+      <svg aria-hidden="true" className="sealSpan" viewBox="0 0 480 60">
+        <defs>
+          <linearGradient id="sealEdge">
+            <stop stopColor="#ff712e" />
+            <stop offset="1" stopColor="#ffd067" />
+          </linearGradient>
+        </defs>
+        <path
+          fill="url(#sealEdge)"
+          d="M0 53L22 51V41H29V33H34V50H42V19H50V14H54V20H60V50H70V27H84V49H89V37H100V26H107V46H119V39H136V50H343V37H354V50H366V32H375V22H381V31H389V49H395V10H401V4H404V10H413V49H423V21H439V41H446V34H452V50L480 53V57H0Z"
+        />
+        <path
+          fill="none"
+          stroke="#ffd16c"
+          strokeWidth="2.8"
+          d="M101 52L194 12L278 52M129 52L194 15L251 52M152 52L194 19L228 52M174 52L194 21L210 52M205 52L287 12L371 52M230 52L287 15L346 52M253 52L287 19L324 52M273 52L287 21L302 52"
+        />
+        <path
+          d="M180 53L192 1H197L205 53H197L194 11L188 53ZM273 53L285 1H290L298 53H290L287 11L281 53Z"
+          fill="#ffe2a0"
+        />
+      </svg>
       <span>MUMBAI</span>
       <em>
         Overdrive
@@ -456,7 +480,7 @@ function Preferences() {
           ['touch', 'Touch controls', ['auto', 'on', 'off']],
           ['look', 'Mouse look', [true, false]],
           ['music', 'Music', [true, false]],
-          ['voices', 'Dialogue & device speech', [true, false]],
+          ['voices', 'Recorded dialogue', [true, false]],
         ].map(([key, t, options]) => (
           <div key={key}>
             <strong>{t}</strong>
@@ -489,8 +513,8 @@ function Preferences() {
         ))}
       </div>
       <p className="muted">
-        Auto selects WebGL or CPU 3D. Both draw the same models. High and Ultra increase resolution and shadows
-        on WebGL. {g.view && 'Current renderer · ' + g.view}
+        Auto selects WebGL or CPU 3D. Both draw the same models. High and Ultra increase resolution and
+        shadows on WebGL. {g.view && 'Current renderer · ' + g.view}
       </p>
       <details>
         <summary>Credits & map data</summary>
@@ -662,7 +686,9 @@ function Title() {
                   key={k}
                   icon={Save}
                   label={k === 'auto' ? 'Autosave' : 'Slot ' + k}
-                  detail={a ? 'Day ' + a.s.day + ' · ' + a.label + ' · ' + points(a.s.score) + ' pts' : 'Empty'}
+                  detail={
+                    a ? 'Day ' + a.s.day + ' · ' + a.label + ' · ' + points(a.s.score) + ' pts' : 'Empty'
+                  }
                   disabled={!a}
                   onClick={() => start(k)}
                 />
@@ -941,7 +967,7 @@ function Touch() {
   return (
     <>
       <TouchControls inCar={g.inCar} kit={g.canBoost ? 1 : 0} nitro={g.boost} />
-      {!g.fight && !g.task?.race && !g.board && (
+      {!g.fight && !g.field && !g.task?.race && !g.board && (
         <button
           className="doorButton"
           aria-label={race ? 'Reset at gate' : g.inCar ? 'Step out' : far ? 'Call vehicle' : 'Enter vehicle'}
@@ -1018,34 +1044,39 @@ function Hud() {
   useEffect(() => {
     if (mm.current) drawMap(mm.current, g)
   })
-  const text = g.field ? (g.field.i+1)+'/'+g.field.stops.length+' · '+fieldStatus(g).hint : m
-    ? m.roam
-      ? m.mode === 'City nights'
-        ? taskPoint
-          ? 'Meet at ' + taskPoint.name
-          : 'M for meeting spots · F to walk'
-        : g.net.stops.length +
-          '/8 · ' +
-          mmss(Math.max(0, 420 - (Date.now() - m.start) / 1000)) +
-          ' · ' +
-          (taskPoint?.name || 'Waiting for dispatch')
-      : 'Gate ' + m.idx + ' of 6 · ' + taskPoint.name
-    : g.board
-      ? nameOf(g.guest) + ' is getting in…'
-      : g.pin
-        ? 'Go to ' + (g.pin.name || 'dropped pin')
-        : g.step?.stunts
-          ? 'Stunts   ' + g.stunt + ' / ' + g.stuntGoal
-          : g.step?.choices && !g.here
-            ? 'Reach ' + taskPoint.name + ' to decide what happens next.'
-            : g.step?.t || 'Open the phone to choose a lead or job.'
+  const text = g.field
+    ? g.field.i + 1 + '/' + g.field.stops.length + ' · ' + fieldStatus(g).hint
+    : m
+      ? m.roam
+        ? m.mode === 'City nights'
+          ? taskPoint
+            ? 'Meet at ' + taskPoint.name
+            : 'M for meeting spots · F to walk'
+          : g.net.stops.length +
+            '/8 · ' +
+            mmss(Math.max(0, 420 - (Date.now() - m.start) / 1000)) +
+            ' · ' +
+            (taskPoint?.name || 'Waiting for dispatch')
+        : 'Gate ' + m.idx + ' of 6 · ' + taskPoint.name
+      : g.board
+        ? nameOf(g.guest) + ' is getting in…'
+        : g.pin
+          ? 'Go to ' + (g.pin.name || 'dropped pin')
+          : g.step?.stunts
+            ? 'Stunts   ' + g.stunt + ' / ' + g.stuntGoal
+            : g.step?.choices && !g.here
+              ? 'Reach ' + taskPoint.name + ' to decide what happens next.'
+              : g.step?.t || 'Open the phone to choose a lead or job.'
   const street = g.road?.e?.name || district(g.p),
     here = g.here && taskPoint
   const theta = taskPoint ? wrapAngle(g.yaw - dir(g.p, guidePoint(g, 16))) : 0
   const level = g.lvl,
     progress = (s.score - startOf(level)) / (startOf(level + 1) - startOf(level))
-  const prompt =
-    g.field ? (g.here ? g.field.at.name : null) : here && !g.step?.stunts
+  const prompt = g.field
+    ? g.here
+      ? g.field.at.name
+      : null
+    : here && !g.step?.stunts
       ? g.step?.walk && !g.pin
         ? g.inCar
           ? 'Step out'
@@ -1104,7 +1135,7 @@ function Hud() {
             <>
               <strong>{cash(s.cash)}</strong>
               <span>
-                {points(s.score)} pts · LV {level}
+                {points(s.score)} PTS · LV {level}
               </span>
               <div className="xp">
                 <i style={{ width: progress * 100 + '%' }} />
@@ -1112,14 +1143,27 @@ function Hud() {
             </>
           )}
         </div>
-        {!m && <div className="statusMeter">
-          <header><time>D{s.day} · {clock(s.hour)}</time><b>REP {s.rep}</b></header>
-          {[[s.hp,'Veer'],[g.condition,vehicleNames[g.car.id]]].map(([v,label],i)=>
-            <div key={i} className={'meter '+(v<30?'critical':i?'vehicle':'')}>
-              <span>{label}</span><progress aria-label={label+' health'} max="100" value={v}/><b>{Math.ceil(v)}</b>
-            </div>)}
-          {g.savedFor>0 && <small role="status">✓ {g.saveLabel}</small>}
-        </div>}
+        {!m && (
+          <div className="statusMeter">
+            <header>
+              <time>
+                D{s.day} · {clock(s.hour)}
+              </time>
+              <b>REP {s.rep}</b>
+            </header>
+            {[
+              [s.hp, 'Veer'],
+              [g.condition, vehicleNames[g.car.id]],
+            ].map(([v, label], i) => (
+              <div key={i} className={'meter ' + (v < 30 ? 'critical' : i ? 'vehicle' : '')}>
+                <span>{label}</span>
+                <progress aria-label={label + ' health'} max="100" value={v} />
+                <b>{Math.ceil(v)}</b>
+              </div>
+            ))}
+            {g.savedFor > 0 && <small role="status">✓ {g.saveLabel}</small>}
+          </div>
+        )}
         <div className="quick">
           {g.touched && (
             <button aria-label="Camera" className="round" onClick={() => input.press('camera')}>
@@ -1153,8 +1197,8 @@ function Hud() {
           </button>
         </div>
       </div>
-      {g.field?.aim && <div className={'visor '+(here?'locked':'')}>＋</div>}
-      {g.flash>0 && <div className="shutter" style={{opacity:g.flash*3}}/>}
+      {g.field?.aim && <div className={'visor ' + (here ? 'locked' : '')}>＋</div>}
+      {g.flash > 0 && <div className="shutter" style={{ opacity: g.flash * 3 }} />}
       {taskPoint && !here && !g.field?.aim && (
         <div className="routepill">
           <Navigation
@@ -1162,7 +1206,7 @@ function Hud() {
             fill="currentColor"
             style={{ transform: 'rotate(' + (theta - Math.PI * 0.25) + 'rad)' }}
           />
-          {g.field?g.field.at.name:turnCue(g.path, g.p) || meters(g.routeD || gap(g.p, taskPoint))}
+          {g.field ? g.field.at.name : turnCue(g.path, g.p) || meters(g.routeD || gap(g.p, taskPoint))}
         </div>
       )}
       <div className="corner">
@@ -1203,7 +1247,9 @@ function Hud() {
           {nameOf(g.guest)}
         </div>
       )}
-      {m && Date.now() < m.start && <div className="countdown">{Math.ceil((m.start - Date.now()) / 1000)}</div>}
+      {m && Date.now() < m.start && (
+        <div className="countdown">{Math.ceil((m.start - Date.now()) / 1000)}</div>
+      )}
       <div className="hints">
         {prompt && !m && !g.board ? (
           <button
@@ -1474,12 +1520,7 @@ function Crew({ id }) {
             onClick={() => {
               s.partner = id
               g.save()
-              g.say(
-                id,
-                'No more disappearing when things get hard, okay? I’ll be at your side if you’re at mine.',
-                null,
-                'Together',
-              )
+              g.say(id, yes[id], null, 'Together')
             }}
           />
         )
@@ -1754,33 +1795,7 @@ function Studio({ k, id }) {
     look = (s.styles[id] ??= {}),
     xp = s.xp[id] || 0,
     n = s.dates[id] || 0
-  const items =
-    {
-      mall: [
-        ['Training set', 'kit', 'sports', 750, 1, 'We can finally train together at the Akhara.'],
-        [
-          'Evening collection',
-          'kit',
-          'evening',
-          1300,
-          2,
-          'I’m ready for a night at Saffron. Save me the first dance.',
-        ],
-      ],
-      beach: [['Beach set', 'kit', 'swim', 600, 1, 'Race you to the water.']],
-      ink: [
-        ['Fine-line tattoo', 'ink', 1, 900, 2, 'That design is my story. I’m glad I waited.'],
-        ['Silver piercing', 'pierce', 1, 550, 2, 'I picked these out weeks ago. I wanted to be sure.'],
-      ],
-      salon: [
-        ['New cut', 'hair', 1, 450, 1, 'I could get used to seeing this face in the mirror.'],
-        ['Colour and finish', 'hair', 2, 800, 2, 'That red catches every light on the promenade.'],
-      ],
-      rang: [
-        ['Everyday look', 'outfit', 1, 480, 1, 'Meher remembered the pockets. Always ask for pockets.'],
-        ['Premiere outfit', 'outfit', 3, 1000, 3, 'I used to wait for the right occasion. I’ll make one.'],
-      ],
-    }[k] || []
+  const items = merchandise[k] || []
   return (
     <>
       <h3 className="minor">With {nameOf(id)}</h3>
@@ -1861,8 +1876,10 @@ function Venue() {
               onClick={() => g.start(makeJob(id))}
             />
           ))}
-      {k==='room' && !s.done.includes('encore') && <p className="lead">The sound desk opens for investment after The woman on the bill.</p>}
-      {asset && !own && free && (k!=='room'||s.done.includes('encore')) && (
+      {k === 'room' && !s.done.includes('encore') && (
+        <p className="lead">The sound desk opens for investment after The woman on the bill.</p>
+      )}
+      {asset && !own && free && (k !== 'room' || s.done.includes('encore')) && (
         <Row
           icon={Home}
           label={'Buy ' + asset[0]}
@@ -1877,7 +1894,8 @@ function Venue() {
       {house && own && free && (
         <>
           <p className="lead">
-            Rest six hours for full health and 20 vehicle condition. Choose a manual slot. The autosave is separate. No story leads expire.
+            Rest six hours for full health and 20 vehicle condition. Choose a manual slot. The autosave is
+            separate. No story leads expire.
           </p>
           {['1', '2', '3'].map((n) => (
             <Row
@@ -1895,9 +1913,18 @@ function Venue() {
       {k === 'garage' && free && (
         <>
           <h3 className="minor">Workshop</h3>
-          <Row icon={CarFront} label={'Repair '+vehicleNames[g.car.id]} detail={'Condition '+g.condition+'% · Full service'} disabled={g.condition>=100}
-            end={cash((100-g.condition)*6)}
-            onClick={()=>g.shop('Repairs complete',(100-g.condition)*6,()=>{s.condition[g.car.id]=100})}/>
+          <Row
+            icon={CarFront}
+            label={'Repair ' + vehicleNames[g.car.id]}
+            detail={'Condition ' + g.condition + '% · Full service'}
+            disabled={g.condition >= 100}
+            end={cash((100 - g.condition) * 6)}
+            onClick={() =>
+              g.shop('Repairs complete', (100 - g.condition) * 6, () => {
+                s.condition[g.car.id] = 100
+              })
+            }
+          />
           {['engine', 'tires', 'nitro'].map((v, i) => (
             <Row
               key={v}
@@ -1973,12 +2000,50 @@ function Venue() {
               who: crew,
               job: true,
               pay: 0,
-              pitch: 'Ready? Let’s try this together.',
+              pitch: inviteLine,
               steps: [{ p: k, t: activity[1], test: activity[2], n: 5 }],
               closing: 'Same time next week?',
             })
           }
         />
+      )}
+      {free && k === 'room' && s.done.includes('encore') && (
+        <>
+          <Row
+            face="sunita"
+            label="Backstage with Sunita"
+            detail="Talk after the show"
+            onClick={() => {
+              const i = s.clubVisit || 0
+              s.clubVisit = (i + 1) % sunitaLines.length
+              g.save()
+              g.say('sunita', sunitaLines[i], null, 'Monsoon Room · After hours')
+            }}
+          />
+          <Row
+            icon={CarFront}
+            label="Last ride home"
+            detail="Ferry the night shift from the cabaret to the terminus and the station."
+            end={cash(g.payout({ job: true, pay: 1400 }))}
+            onClick={() =>
+              g.start({
+                id: 'job-show',
+                job: true,
+                who: 'sunita',
+                title: 'Last ride home',
+                from: 'room',
+                pay: 1400,
+                pitch: sunitaLines[2],
+                steps: [
+                  { p: 'terminal', board: true, t: 'Drop the performers at CSMT.' },
+                  { p: 'station', t: 'Take Sunita back to Bandra Station.' },
+                ],
+                closing:
+                  'Sunita keeps the late set on the programme. The performers have a standing ride home.',
+              })
+            }
+          />
+        </>
       )}
       {free && person && (
         <Row
@@ -2119,9 +2184,20 @@ function Panels() {
           <b>{cash(earned)}</b>
           <b>+{g.result.gain} rep</b>
         </div>
-        {g.result.bonus>0 && <p>Includes {g.result.bonus} bonus points for {g.result.safe?'passenger safety, ':''}route length and reputation.</p>}
-        <p role="status" className="saveResult">{g.saveLabel ? '✓ '+g.saveLabel+' · '+clock(g.s.hour) : 'Save unavailable · Check browser storage'}</p>
-        {t.look && t.look!=='sunita' && <p>{nameOf(t.look)} has a new style. Check in through Crew to continue her story.</p>}
+        {g.result.bonus > 0 && (
+          <p>
+            Includes {g.result.bonus} bonus points for {g.result.safe ? 'passenger safety, ' : ''}route length
+            and reputation.
+          </p>
+        )}
+        <p role="status" className="saveResult">
+          {g.saveLabel
+            ? '✓ ' + g.saveLabel + ' · ' + clock(g.s.hour)
+            : 'Save unavailable · Check browser storage'}
+        </p>
+        {t.look && t.look !== 'sunita' && (
+          <p>{nameOf(t.look)} has a new style. Check in through Crew to continue her story.</p>
+        )}
         <button className="primary" onClick={() => g.show('phone')}>
           <Smartphone />
           Open phone · {g.available.length || 'No active'} leads

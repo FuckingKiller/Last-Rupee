@@ -28,7 +28,8 @@ const fight = (p, t, n) => step(p, t, { test: 'Box', n })
 const race = (p, t) => step(p, t, { race: true })
 const escape = (p, t, heat = 2) => step(p, t, { heat })
 const decide = (p, t, a, b) => step(p, t, { choices: [a, b] })
-const turn = (p, t, flag, alternate, otherText) => step(p, t, { branch: { flag, p: alternate, t: otherText } })
+const turn = (p, t, flag, alternate, otherText) =>
+  step(p, t, { branch: { flag, p: alternate, t: otherText } })
 const list = []
 function lead(id, title, who, from, need, pitch, answer, reply, steps, closing, extra = {}) {
   const i = list.length
@@ -344,7 +345,13 @@ lead(
   [
     ride('drive', 'Take Asha down Marine Drive.'),
     photo('beach2', 'Read the outlet number at Girgaon.'),
-    turn('press', 'Give the pipe map to the press.', 'alias', 'radio', 'Deliver the map privately to Ananya.'),
+    turn(
+      'press',
+      'Give the pipe map to the press.',
+      'alias',
+      'radio',
+      'Deliver the map privately to Ananya.',
+    ),
     escape('flat', 'Break patrol contact and regroup in Worli.'),
   ],
   'Pump Six. When it opens, water leaves the private road and enters the public bus yard.',
@@ -660,7 +667,13 @@ lead(
   'What did you tell him?',
   'A seat is a seat. Get them home.',
   [
-    turn('gym', 'Bring the first bus to the Akhara.', 'nurses', 'club', 'Reach the nurses waiting at Saffron.'),
+    turn(
+      'gym',
+      'Bring the first bus to the Akhara.',
+      'nurses',
+      'club',
+      'Reach the nurses waiting at Saffron.',
+    ),
     step('tea', 'Collect the last two drivers.'),
     step('terminal', 'Bring everyone to the night platform.'),
   ],
@@ -772,7 +785,13 @@ lead(
   'The needle’s moving the wrong way.',
   'Cut the second motor. I’ll take her place.',
   [
-    turn('mill', 'Cut power manually at the mill.', 'override', 'office', 'Use Damle’s override at the tower.'),
+    turn(
+      'mill',
+      'Cut power manually at the mill.',
+      'override',
+      'office',
+      'Use Damle’s override at the tower.',
+    ),
     turn(
       'garage',
       'Collect the emergency crank.',
@@ -810,68 +829,138 @@ lead(
 // A parallel story intersects the main investigation twice. Preserve the
 // existing IDs and payouts so 0.3 autosaves can pick up the new thread.
 
-lead('meterdown','No return address','sunita','flowers','gate',
+lead(
+  'meterdown',
+  'No return address',
+  'sunita',
+  'flowers',
+  'gate',
   'Bunty said you know how to take a fare without putting the address on the radio.',
   'I can switch it off. Where to?',
   'My aunt is waiting at the market. My husband hit me again. I already have a bag there.',
-  [ride('dadar','Pick up Sunita’s bag from her aunt at the market.'),
-   walk('khau','Leave Basanti and meet the night canteen steward by the counter.'),
-   step('room','Take Sunita to her old theatre. Use the staff entrance.')],
+  [
+    ride('dadar', 'Pick up Sunita’s bag from her aunt at the market.'),
+    walk('khau', 'Leave Basanti and meet the night canteen steward by the counter.'),
+    step('room', 'Take Sunita to her old theatre. Use the staff entrance.'),
+  ],
   'The steward changes the door code. Sunita has a room, her own account and a paid shift. There is one strange name on tonight’s call sheet.',
-  {chapter:'Second billing',respect:25})
-lead('receipt','A duplicate in pink','sunita','room','meterdown',
+  { chapter: 'Second billing', respect: 25 },
+)
+lead(
+  'receipt',
+  'A duplicate in pink',
+  'sunita',
+  'room',
+  'meterdown',
   'I used to do the books here. Look. Two dozen bus tickets, billed as dancers. The dressing room holds six.',
   'Could the manager have hired a second company?',
   'I asked. He paid the same six women three times and somebody pocketed the fourth fee.',
-  [ride('bar','Ask the Blue Door staff where they kept their shift slips.'),
-   photo('cinema','Document the original theatre register.'),
-   walk('press','Give the two carbon copies to the night editor.')],
+  [
+    ride('bar', 'Ask the Blue Door staff where they kept their shift slips.'),
+    photo('cinema', 'Document the original theatre register.'),
+    walk('press', 'Give the two carbon copies to the night editor.'),
+  ],
   'The booking agent signed with Damle’s office stamp. The receipts give Veer a way into the dry lane.',
-  {chapter:'Second billing'})
-lead('fitting','A slit for the stairs','sunita','rang','keys receipt',
+  { chapter: 'Second billing' },
+)
+lead(
+  'fitting',
+  'A slit for the stairs',
+  'sunita',
+  'rang',
+  'keys receipt',
   'Tanya wants me on the mic at the Monsoon Room. I told her a stage manager belongs in the wings.',
   'And what did you tell Meher?',
   'Wine red, bare shoulders and a slit so I can run up the stairs. I said yes before I could talk myself out of it.',
-  [ride('mall','Collect Meher’s bolts of red silk at Phoenix Market.'),
-   walk('salon','Walk Sunita to her appointment with the stylist.'),
-   step('rang','Return to Rangrez for the final fitting.')],
+  [
+    ride('mall', 'Collect Meher’s bolts of red silk at Phoenix Market.'),
+    walk('salon', 'Walk Sunita to her appointment with the stylist.'),
+    step('rang', 'Return to Rangrez for the final fitting.'),
+  ],
   'Meher stitches a pocket into the lining for the keys to Sunita’s first rented flat. She keeps the old teal kurta for work.',
-  {chapter:'Second billing',look:'sunita',respect:60})
-lead('house','House lights','sunita','room','fitting',
+  { chapter: 'Second billing', look: 'sunita', respect: 60 },
+)
+lead(
+  'house',
+  'House lights',
+  'sunita',
+  'room',
+  'fitting',
   'My husband came for my wages. The staff kept him outside. But the sound desk is gone.',
   'The one with the recorder on it?',
   'He sold it to pay off a loan. Roxy saw the serial number on a crate at the docks.',
-  [ride('garage','Pick up the technician’s invoice at Roxy’s.'),
-   walk('dock','Get out and identify the consignment by its shipping label.'),
-   fight('mill','Defend the sound crew against the broker’s enforcer.',4),
-   install('room','Reconnect the sound desk before the doors open.')],
+  [
+    ride('garage', 'Pick up the technician’s invoice at Roxy’s.'),
+    walk('dock', 'Get out and identify the consignment by its shipping label.'),
+    fight('mill', 'Defend the sound crew against the broker’s enforcer.', 4),
+    install('room', 'Reconnect the sound desk before the doors open.'),
+  ],
   'The recorder is still running. It has Damle offering cash to the booker in return for the false head count.',
-  {chapter:'Second billing'})
-lead('aircheck','Permission to speak','sunita','radio','house',
+  { chapter: 'Second billing' },
+)
+lead(
+  'aircheck',
+  'Permission to speak',
+  'sunita',
+  'radio',
+  'house',
   'The tape would put the booker in court. It would also put six women’s real names on the radio.',
   'How much of it have they heard?',
   'Every word. They want the names kept off air. We can redact it, or file the original under seal.',
-  [ride('press','Get a witnessed transcript of the cash offer.'),
-   decide('courts','How will the six witnesses be protected?',
-      ['Give the station a cut with the names removed','redacted'],
-      ['File the uncut recording under seal','courtfile']),
-   turn('courts','Hand over the sealed master to the clerk.','redacted','radio','Take the anonymous edit to the producer.')],
+  [
+    ride('press', 'Get a witnessed transcript of the cash offer.'),
+    decide(
+      'courts',
+      'How will the six witnesses be protected?',
+      ['Give the station a cut with the names removed', 'redacted'],
+      ['File the uncut recording under seal', 'courtfile'],
+    ),
+    turn(
+      'courts',
+      'Hand over the sealed master to the clerk.',
+      'redacted',
+      'radio',
+      'Take the anonymous edit to the producer.',
+    ),
+  ],
   'The crew signs the release together. For the first time the booker cannot decide who gets a credit.',
-  {chapter:'Second billing'})
-lead('encore','The woman on the bill','sunita','club','aircheck',
+  { chapter: 'Second billing' },
+)
+lead(
+  'encore',
+  'The woman on the bill',
+  'sunita',
+  'club',
+  'aircheck',
   'I filed for separation today. I thought I would cry on the train. I spent the entire ride writing jokes.',
   'Do any of them involve a certain auto driver?',
   'All of them. Come on. You’re taking the long way. I need a rehearsal.',
-  [ride('beach2','Take Sunita to the promenade for a last run through the opening.'),
-   turn('courts','Collect the stamped hearing order.','redacted','radio','Collect the first listener statements from the studio.'),
-   step('room','Bring Sunita to the Monsoon Room for her first show.'),
-   walk('room','Park and join the crew by the stage door.')],
+  [
+    ride('beach2', 'Take Sunita to the promenade for a last run through the opening.'),
+    turn(
+      'courts',
+      'Collect the stamped hearing order.',
+      'redacted',
+      'radio',
+      'Collect the first listener statements from the studio.',
+    ),
+    step('room', 'Bring Sunita to the Monsoon Room for her first show.'),
+    walk('room', 'Park and join the crew by the stage door.'),
+  ],
   'The house sells out. Sunita buys into the cabaret with the other performers. The sound desk is open for investment.',
-  {chapter:'Second billing',respect:90})
+  { chapter: 'Second billing', respect: 90 },
+)
 // Put the parallel leads ahead of their dependent missions in the journal.
-for(const [i,before] of ['keys','keys','price','price','price','price'].entries()){
-  const m=list.splice(list.findIndex(a=>a.id===['meterdown','receipt','fitting','house','aircheck','encore'][i]),1)[0]
-  list.splice(list.findIndex(a=>a.id===before),0,m)
+for (const [i, before] of ['keys', 'keys', 'price', 'price', 'price', 'price'].entries()) {
+  const m = list.splice(
+    list.findIndex((a) => a.id === ['meterdown', 'receipt', 'fitting', 'house', 'aircheck', 'encore'][i]),
+    1,
+  )[0]
+  list.splice(
+    list.findIndex((a) => a.id === before),
+    0,
+    m,
+  )
 }
 export const story = list
 export function resolveLead(m, s) {
@@ -900,7 +989,11 @@ export function ending(s) {
     flag('workers')
       ? 'The night staff buy the first relief bus together.'
       : 'The generator keeps the shelter lit through the next monsoon.',
-    flag('redacted') ? 'Six women hear their evidence on air. The Monsoon Room becomes a night stop.' : flag('courtfile') ? 'The judge opens the sealed file. Sunita installs a free night bus bell by the stage.' : '',
+    flag('redacted')
+      ? 'Six women hear their evidence on air. The Monsoon Room becomes a night stop.'
+      : flag('courtfile')
+        ? 'The judge opens the sealed file. Sunita installs a free night bus bell by the stage.'
+        : '',
     flag('credit')
       ? 'Kiara names every extra in the closing credits.'
       : 'The anonymous reel plays free outside the station.',
@@ -912,18 +1005,35 @@ export function ending(s) {
 export function aftermath(m, s) {
   const has = (k) => s.flags.includes(k)
   const scenes = {
-    meterdown:['sunita',[
-      ['sunita','You can start the meter again now.'],
-      ['veer','It was off before you got in.'],
-      ['sunita','I know. I’m hiring you for tomorrow. I want a receipt.']]],
-    fitting:['sunita',[
-      ['sunita','Why are you staring?'],
-      ['veer','I didn’t know you could whistle like that.'],
-      ['sunita','Seven years getting dancers off a stage. You learn.']]],
-    encore:['sunita',[
-      ['sunita',has('redacted')?'The phones didn’t stop ringing after the broadcast.':'The court sent a summons to the booking agent.'],
-      ['veer','They want you back out there.'],
-      ['sunita','Good. I’ve only done the clean half of the set.']]],
+    meterdown: [
+      'sunita',
+      [
+        ['sunita', 'You can start the meter again now.'],
+        ['veer', 'It was off before you got in.'],
+        ['sunita', 'I know. I’m hiring you for tomorrow. I want a receipt.'],
+      ],
+    ],
+    fitting: [
+      'sunita',
+      [
+        ['sunita', 'Why are you staring?'],
+        ['veer', 'I didn’t know you could whistle like that.'],
+        ['sunita', 'Seven years getting dancers off a stage. You learn.'],
+      ],
+    ],
+    encore: [
+      'sunita',
+      [
+        [
+          'sunita',
+          has('redacted')
+            ? 'The phones didn’t stop ringing after the broadcast.'
+            : 'The court sent a summons to the booking agent.',
+        ],
+        ['veer', 'They want you back out there.'],
+        ['sunita', 'Good. I’ve only done the clean half of the set.'],
+      ],
+    ],
     rain: [
       'asha',
       [

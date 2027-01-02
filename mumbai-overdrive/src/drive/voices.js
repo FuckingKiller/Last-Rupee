@@ -3,6 +3,10 @@ import bank2 from '../assets/drive/dialogue2.bin?url'
 import bank3 from '../assets/drive/dialogue3.bin?url'
 import bank4 from '../assets/drive/dialogue4.bin?url'
 import bank5 from '../assets/drive/dialogue5.bin?url'
+import bank6 from '../assets/drive/dialogue6.bin?url'
+import bank7 from '../assets/drive/dialogue7.bin?url'
+import bank8 from '../assets/drive/dialogue8.bin?url'
+import bank9 from '../assets/drive/dialogue9.bin?url'
 import url from '../assets/drive/dialogue.bin?url'
 import records from './cast.json'
 import { bytes } from '../game/people'
@@ -10,13 +14,14 @@ import { sound } from '../game/audio'
 
 let unavailable = null
 export const captionsOnly = (line) => !!line && line === unavailable
-const files=[url,bank1,bank2,bank3,bank4,bank5]
-const buffers=[]
-function fetchBank(index){
-  if(!buffers[index]) buffers[index]=bytes(files[index]).catch(()=>{
-    buffers[index]=null
-    return null
-  })
+const files = [url, bank1, bank2, bank3, bank4, bank5, bank6, bank7, bank8, bank9]
+const buffers = []
+function fetchBank(index) {
+  if (!buffers[index])
+    buffers[index] = bytes(files[index]).catch(() => {
+      buffers[index] = null
+      return null
+    })
   return buffers[index]
 }
 let active,
@@ -56,7 +61,7 @@ function available() {
 }
 export function prepareVoice() {
   available()
-  return Promise.all(files.map((_,i)=>fetchBank(i)))
+  return Promise.all(files.slice(0, 6).map((_, i) => fetchBank(i)))
 }
 export const speaking = (line) => spoken === line
 export function silence() {
@@ -129,10 +134,15 @@ export async function voice(line, settings) {
   const rec = records.find((r) => r.who === line.who && r.text === line.text)
   if (rec && c && c.state === 'running') {
     try {
-      const timeout=new Promise((_,reject)=>{ watchdog=setTimeout(()=>reject(new Error('Voice loading timeout')),10000) })
-      const all=await Promise.race([fetchBank(rec.bank),timeout])
+      const timeout = new Promise((_, reject) => {
+        watchdog = setTimeout(() => reject(new Error('Voice loading timeout')), 10000)
+      })
+      const all = await Promise.race([fetchBank(rec.bank), timeout])
       if (turn !== ticket) return
-      const buffer = await Promise.race([c.decodeAudioData(all.slice(rec.offset, rec.offset + rec.size).buffer),timeout])
+      const buffer = await Promise.race([
+        c.decodeAudioData(all.slice(rec.offset, rec.offset + rec.size).buffer),
+        timeout,
+      ])
       if (turn !== ticket) return
       clearTimeout(watchdog)
       if (!analyser || analyser.context !== c) {
@@ -159,7 +169,7 @@ export async function voice(line, settings) {
       return
     } catch {}
   }
-  if(turn===ticket)clearTimeout(watchdog)
+  if (turn === ticket) clearTimeout(watchdog)
   device(line, settings, turn)
 }
 export function amplitude() {

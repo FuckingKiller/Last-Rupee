@@ -1,0 +1,5 @@
+Unique recorded lines: 333 speakers: 12 total seconds: 1611.9
+Mocked audio events: 386 recording matches, 0 device-speech lines, 386 completed.
+Missing device speech startup recovered to subtitles in less than 2.6 seconds.
+Skip, stale event, engine error, no engine and mute checks passed.
+FFmpeg decoded every original recording to non-silent PCM.

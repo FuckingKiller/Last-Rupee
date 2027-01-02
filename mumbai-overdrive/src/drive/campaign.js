@@ -93,7 +93,11 @@ export const outings = {
   gauri: [
     ['mall', 'Second wind', 'I need a proper training kit before I take the advanced class.'],
     ['gym', 'In your corner', 'See those girls on the ropes? They were my first students. Help me coach?'],
-    ['beach', 'Rest day', 'I promised myself I’d learn to swim after the cup. Let’s start at the beach shop.'],
+    [
+      'beach',
+      'Rest day',
+      'I promised myself I’d learn to swim after the cup. Let’s start at the beach shop.',
+    ],
   ],
   ananya: [
     ['salon', 'Off the air', 'Help me pick a cut for the first show where they’ll actually see me.'],
@@ -151,7 +155,10 @@ export function gig(k, r, d) {
     swim: [test('beach', 'Meet the lifeguard for a rescue.', 'Swim', 3 + r)],
     sprint: [run('span', 'Hold your line.'), run('worli', 'Finish on the sea face.')],
     night: [heat('mill', 'Lose the patrol before reaching the mills.')],
-    photo: [test('jetty', 'Line up the shot.', 'Focus', 3), test('drive', 'Get the second shot.', 'Focus', 3)],
+    photo: [
+      test('jetty', 'Line up the shot.', 'Focus', 3),
+      test('drive', 'Get the second shot.', 'Focus', 3),
+    ],
     train: [test('terminal', 'Catch the rush.', 'Pour', 3 + r)],
   }[k]
   return m(
@@ -183,7 +190,15 @@ export function date(id, n) {
       test(
         p,
         'Help ' + nameOf(id) + ' with ' + title.toLowerCase() + '.',
-        p === 'gym' ? 'Box' : p === 'club' ? 'Beat' : p === 'beach' ? 'Swim' : p === 'ink' ? 'Trace' : 'Focus',
+        p === 'gym'
+          ? 'Box'
+          : p === 'club'
+            ? 'Beat'
+            : p === 'beach'
+              ? 'Swim'
+              : p === 'ink'
+                ? 'Trace'
+                : 'Focus',
         3 + n,
       ),
     ],

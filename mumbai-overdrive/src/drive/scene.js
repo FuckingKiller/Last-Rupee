@@ -1,4 +1,5 @@
-import {equipment} from './equipment'
+import { locations } from './interiors'
+import { equipment } from './equipment'
 import { surfaces } from './roadside'
 import { software } from './raster'
 import { nightSet, direction, exchange } from './stage'
@@ -182,12 +183,17 @@ export function buildMumbai(scene) {
   beams.castShadow = true
   scene.add(beams)
   const props = new Props()
-  for (const p of trees){
-    p.mesh=props.put(p.k > 0.69 ? 'lamp' : p.k > 0.48 ? (p.k>.59?'tree2':'tree') : p.k > 0.25 ? 'palm2' : 'palm', p.x, p.z, {
-      s: p.size,
-      y: 0,
-      rot: p.h,
-    })
+  for (const p of trees) {
+    p.mesh = props.put(
+      p.k > 0.69 ? 'lamp' : p.k > 0.48 ? (p.k > 0.59 ? 'tree2' : 'tree') : p.k > 0.25 ? 'palm2' : 'palm',
+      p.x,
+      p.z,
+      {
+        s: p.size,
+        y: 0,
+        rot: p.h,
+      },
+    )
   }
   for (const p of businessSigns) {
     const m = label(p.name, '#134952', '#fff5de', 6.6)
@@ -245,14 +251,25 @@ function wardrobe(id, s) {
   if (id === 'sunita') {
     const host = v.outfit >= 2
     return {
-      shape:'f3', tall:1.012, hair:host?'wavy':'bun', hairColor:host?'#421e26':'#191216',
-      iris:'#58301e', bangles:host?'#ffcd77':'#cd9948',
-      wear:host?[
-        {id:'gown',color:'#991b42',rough:0.35},{id:'stiletto',color:'#201620'},
-        {id:'hoops',color:'#e8ae59'},{id:'pearls',color:'#fce3a4'}
-      ]:[
-        {id:'sweater',color:'#316f79',rough:0.82,puff:1},
-        {id:'kurta',color:'#316f79',puff:15},{id:'harem',color:'#f8d9a2',puff:1},{id:'flats',color:'#643525'}]
+      shape: 'f3',
+      tall: 1.012,
+      hair: host ? 'wavy' : 'bun',
+      hairColor: host ? '#421e26' : '#191216',
+      iris: '#58301e',
+      bangles: host ? '#ffcd77' : '#cd9948',
+      wear: host
+        ? [
+            { id: 'gown', color: '#991b42', rough: 0.35 },
+            { id: 'stiletto', color: '#201620' },
+            { id: 'hoops', color: '#e8ae59' },
+            { id: 'pearls', color: '#fce3a4' },
+          ]
+        : [
+            { id: 'sweater', color: '#316f79', rough: 0.82, puff: 1 },
+            { id: 'kurta', color: '#316f79', puff: 15 },
+            { id: 'harem', color: '#f8d9a2', puff: 1 },
+            { id: 'flats', color: '#643525' },
+          ],
     }
   }
   if (id === 'meena')
@@ -352,8 +369,11 @@ export async function webGL(canvas, gl, game) {
   const props = buildMumbai(city),
     stream = streetscape(city, label, cpu)
   const set = nightSet(scene, label)
-  const displayKit=equipment(city)
-  game.propHit=(ob,x,z)=>{if(ob.mesh)props.knock(ob.mesh,x,z)}
+  const displayKit = equipment(city)
+  const showLocation = locations(scene, label)
+  game.propHit = (ob, x, z) => {
+    if (ob.mesh) props.knock(ob.mesh, x, z)
+  }
   const fill = new T.DirectionalLight('#ffe7ca', 0)
   scene.add(fill, fill.target)
   set.group.visible = false
@@ -449,10 +469,10 @@ export async function webGL(canvas, gl, game) {
   }
   function render(g, dt) {
     props.update(dt)
-    displayKit(g.playing?g.field?.at:null)
+    displayKit(g.playing ? g.field?.at : null)
     const intro = g.panel === 'intro',
       talking = g.panel === 'dialog'
-    city.visible = true
+    city.visible = !showLocation(g)
     set.group.visible = intro
     fill.intensity = intro ? 2.35 : talking || g.fight ? 1.9 : 0
     if (intro) {
@@ -577,17 +597,18 @@ export async function webGL(canvas, gl, game) {
       plate.visible = false
       pool.sync(g.dialog.set ? [set.bus, set.auto] : [], sky.night)
     }
-    if(g.field && !talking){
-      const item=g.field.at
-      if(item.type==='person')actor('client',g.field.kind==='Swim'?'riderf':'riderm',item,0,dir(item,p),'talk',0,dt)
-      if(g.field.aim){
-        const eye=shift(p,g.yaw,.36)
-        cam.position.set(eye.x,1.62,eye.z)
-        const look=shift(eye,g.yaw,12)
-        cam.lookAt(look.x,1.35,look.z)
-        cam.fov=43
+    if (g.field && !talking) {
+      const item = g.field.at
+      if (item.type === 'person')
+        actor('client', g.field.kind === 'Swim' ? 'riderf' : 'riderm', item, 0, dir(item, p), 'talk', 0, dt)
+      if (g.field.aim) {
+        const eye = shift(p, g.yaw, 0.36)
+        cam.position.set(eye.x, 1.62, eye.z)
+        const look = shift(eye, g.yaw, 12)
+        cam.lookAt(look.x, 1.35, look.z)
+        cam.fov = 43
         cam.updateProjectionMatrix()
-        if(cast.has('me'))cast.get('me').body.root.visible=false
+        if (cast.has('me')) cast.get('me').body.root.visible = false
       }
     }
     const near = g.walkers.filter((w) => gap(w, p) < (cpu ? 25 : 55)).slice(0, talking ? 0 : cpu ? 2 : 6)
@@ -629,7 +650,7 @@ export async function webGL(canvas, gl, game) {
     marker.visible = rim.visible = ring.visible = !!g.target && !talking && !f && !g.field?.aim
     marker.scale.setScalar(g.field ? 0.22 : 0.91)
     rim.scale.setScalar(g.field ? 0.28 : 1)
-    if(g.field)ring.visible=false
+    if (g.field) ring.visible = false
     if (g.target) {
       ring.position.set(g.target.x, 1.4, g.target.z)
       rim.position.set(g.target.x, 0.075, g.target.z)
