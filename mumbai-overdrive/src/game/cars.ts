@@ -862,16 +862,20 @@ export function collideCars(a: Car, b: Car): number {
   let nz = 0;
   let ta = 0;
   let tb = 0;
-  for (let i = -1; i <= 1; i++)
-    for (let j = -1; j <= 1; j++) {
+  // Cover long buses with overlapping hull discs, including the side doors.
+  const ar = Math.max(1, Math.ceil(oa / (ra * 1.3)));
+  const br = Math.max(1, Math.ceil(ob / (rb * 1.3)));
+  for (let ai = -ar; ai <= ar; ai++)
+    for (let bi = -br; bi <= br; bi++) {
+      const i = ai / ar, j = bi / br;
       const ex = b.x + bs * ob * j - (a.x + as * oa * i);
       const ez = b.z + bk * ob * j - (a.z + ak * oa * i);
       const d = Math.hypot(ex, ez) || 1e-3;
       const p = ra + rb - d;
       if (p > pen) {
         pen = p;
-        nx = ex / d;
-        nz = ez / d;
+        nx = ex || ez ? ex / d : ak;
+        nz = ex || ez ? ez / d : -as;
         ta = oa * i;
         tb = ob * j;
       }

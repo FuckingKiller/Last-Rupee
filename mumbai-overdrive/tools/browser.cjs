@@ -100,6 +100,7 @@ const fs = require('node:fs')
           '.cruise',
           '.hints .tip',
           '.doorButton',
+          '.rideDoor',
           '.padKey.go',
           '.padKey.brake',
           '.routepill',

@@ -125,7 +125,7 @@ function play() {
   if (g.panel === 'fail') {
     console.log('Retry', context())
     if (++retries > 8) throw Error(context())
-    g.quitRun(true)
+    g.retry()
     return
   }
   if (g.panel === 'shop') {

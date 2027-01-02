@@ -53,6 +53,7 @@ export function throwPunch(g) {
   g.strike = 0.635
   sound.swish()
   if (f) f.impact = 0.207
+  else if (!g.field && !g.multi) g.punchAt = g.time + 0.19
 }
 export function spar(g, dt) {
   const f = g.fight,

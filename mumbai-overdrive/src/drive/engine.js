@@ -1,9 +1,10 @@
+import { cityTraffic } from './traffic'
 import { keepInside, fieldStart, fieldAct, fieldNext, fieldStatus } from './field'
 import { reliefBus } from './relief'
 import { enterBout, throwPunch, spar } from './fight'
 import { trunkSet, deckRails, constrainBody, safeExit } from './roadside'
 import { resolveLead, aftermath } from './night'
-import { Car, collideCars } from '../game/cars'
+import { Car } from '../game/cars'
 import { input } from '../game/input'
 import { sound } from '../game/audio'
 import { levelFor, keepBest, difficulty } from '../game/score'
@@ -21,7 +22,6 @@ import {
   closest,
   nearest,
   lengthOf,
-  nextStreet,
   race,
 } from './world'
 import { story, people, contacts, venues, date, gig, nameOf } from './campaign'
@@ -65,6 +65,12 @@ export const vehicleNames = {
   sedan: 'Regal',
   super: 'Falcon',
   suv: 'Monsoon',
+  auto: 'City auto',
+  taxi: 'Taxi',
+  hatch: 'Compact',
+  van: 'Van',
+  bus: 'City bus',
+  muscle: 'V8',
 }
 export function fresh() {
   return {
@@ -122,7 +128,7 @@ export class Engine {
     this.retryPoint = null
     this.checkpoint = null
     this.borrowed = false
-    this.vehiclesParked = []
+    this.populationTime = this.contactUntil = 0
     this.zoom = 1
     this.camD = null
     this.pedSerial = 0
@@ -313,7 +319,7 @@ export class Engine {
   }
   carAt(p, id, to) {
     this.borrowed = false
-    this.vehiclesParked = []
+    this.populationTime = this.contactUntil = 0
     this.camD = null
     const r = route(p, to || P.tea)
     this.yaw = r.length > 1 ? dir(p, r[gap(p, r[0]) < 3 ? 1 : 0]) : dir(p, nearest(p).links[0].v)
@@ -763,6 +769,29 @@ export class Engine {
     if (this.target) return this.msg('Follow the gold route to ' + this.target.name)
     this.show('phone')
   }
+  get lockedRide() {
+    return this.task?.auto
+      ? 'Basanti'
+      : this.task?.loan
+        ? 'Nitro'
+        : this.task?.race || this.guest
+          ? 'Assigned ride'
+          : ''
+  }
+  get nearbyRide() {
+    if (this.inCar || this.multi || this.field || this.fight) return
+    let nearest,
+      dist = Math.min(4.6, gap(this.man, this.car))
+    for (const t of this.traffic) {
+      if (t.rival || t.car.speed > 3.2) continue
+      const d = gap(this.man, t.car)
+      if (d < dist) {
+        dist = d
+        nearest = t
+      }
+    }
+    return nearest
+  }
   vehicle() {
     if (this.field) return this.msg(fieldStatus(this).hint, 1.5)
     if (this.fight) return
@@ -775,12 +804,36 @@ export class Engine {
       this.man = { ...outside, h: this.car.h, speed: 0 }
       this.car.put(this.car.x, this.car.z, this.car.h)
       this.inCar = false
+      if (!this.task && !this.multi)
+        this.msg('Walk to a stopped car and tap Drive. Call yours from Phone.', 4)
     } else {
-      if (gap(this.man, this.car) > 5) return this.msg('Move closer, or call your vehicle from the phone.')
+      const t = this.nearbyRide
+      if (t && !this.lockedRide) {
+        const previous = this.car
+        this.car = t.car
+        this.traffic = this.traffic.filter((other) => other !== t)
+        previous.role = 'parked'
+        this.traffic.push({ car: previous, parked: true, pace: 0, personal: !this.borrowed })
+        this.borrowed = !t.personal
+        this.car.role = 'player'
+        this.car.put(this.car.x, this.car.z, this.car.h)
+        this.msg(
+          vehicleNames[this.car.id] +
+            (this.borrowed ? ' · Phone to recall ' + vehicleNames[this.s.car] : ' · Personal vehicle'),
+        )
+      } else if (gap(this.man, this.car) > 5)
+        return this.msg(
+          this.lockedRide
+            ? this.lockedRide + ' needed for this ride · call from Phone'
+            : 'Walk up to a parked or stopped car, or call yours.',
+        )
+
       this.inCar = true
       this.yaw = this.car.h
       this.pitch = 0
     }
+    this.camD = null
+    this.punchAt = 0
     sound.door()
     this.repath()
   }
@@ -801,10 +854,24 @@ export class Engine {
     if (this.field) return this.msg(fieldStatus(this).hint, 1.5)
     if ((this.multi && !this.multi.roam) || this.heat || this.task?.race || this.step?.stunts) return
     const p = road(this.p).pt
-    this.carAt(p, this.car.id, this.target)
+    this.carAt(p, this.borrowed ? this.s.car : this.car.id, this.target)
     this.repath()
     this.show('play')
     this.msg(vehicleNames[this.car.id] + ' ready')
+  }
+  unstick() {
+    if (this.multi || !this.inCar || this.board || this.car.speed > 3) return
+    const { pt, e } = road(this.car)
+    const angle = this.target
+      ? dir(pt, route(pt, this.target).find((q) => gap(q, pt) > 3) || this.target)
+      : this.car.h
+    const h = e.h + (Math.cos(e.h - angle) < 0 ? Math.PI : 0)
+    this.car.put(pt.x, pt.z, h)
+    this.camD = null
+    this.yaw = h
+    this.cruise = false
+    this.repath()
+    this.msg('Back on the road')
   }
   assist() {
     if (this.field) return this.msg(fieldStatus(this).hint, 1.5)
@@ -1013,20 +1080,10 @@ export class Engine {
       if (!this.inCar) constrainBody(p, false, nearby(p, 22, 'blocks'))
     }
     this.s.distance += gap(prev, p)
-    if (this.bus) {
-      this.bus.update(this.car, dt)
-      if (this.inCar && !this.cruise && gap(this.car, this.bus.car) < 9) {
-        const impact = collideCars(this.car, this.bus.car)
-        if (impact > 3 && this.stun <= 0) {
-          this.damage(impact)
-          sound.crash(0.32)
-          this.stun = 0.8
-        }
-      }
-    }
+    if (this.bus) this.bus.update(this.car, dt)
     if (!this.field) this.updateTraffic(dt)
     if (!this.playing) return
-    if (this.inCar && !this.cruise)
+    if (this.inCar)
       constrainBody(
         c,
         true,
@@ -1036,6 +1093,13 @@ export class Engine {
       )
     if (this.heat) this.patrol(dt)
     if (!this.playing) return
+    if (this.inCar && !this.cruise && input.drive().thr > 0.35 && this.car.speed < 0.65 && !wait) {
+      this.wedged = (this.wedged || 0) + dt
+      if (this.wedged > 2.8) {
+        this.wedged = 0
+        this.unstick()
+      }
+    } else this.wedged = 0
     if ((this.tickGps <= 0 && !this.cruise) || this.gps !== this.target) this.repath()
     if (this.target && !this.field) {
       while (this.path.length > 1 && gap(p, this.path[0]) < (this.cruise ? 1 : 6)) this.path.shift()
@@ -1149,109 +1213,7 @@ export class Engine {
     else if (c.speed > 22 && this.chain < 2.1) this.trick(50, 'Speed run')
   }
   updateTraffic(dt) {
-    const p = this.p
-    const nearbyEdges = nearby(p, 125, 'edges')
-    const spawn = () => nearbyEdges[Math.floor(Math.random() * nearbyEdges.length)]
-    if (nearbyEdges.length) {
-      for (let i = 0; i < 3 && this.traffic.length < (this.multi ? 0 : 12 * this.diff.traffic); i++) {
-        const e = spawn()
-        if (gap(p, e.a) < 26 || gap(p, e.a) > 145) continue
-        const [a, b] = Math.random() < 0.5 ? [e.a, e.b] : [e.b, e.a]
-        const id = ['auto', 'hatch', 'sedan', 'bus', 'taxi', 'taxi', 'van'][Math.floor(Math.random() * 7)]
-        const c = new Car(
-          id,
-          id === 'auto' || id === 'taxi'
-            ? '#f8ba26'
-            : id === 'bus'
-              ? '#dc3431'
-              : ['#318291', '#d3d7d5', '#687484', '#b33939'][i % 4],
-        ).put(a.x, a.z, dir(a, b))
-        c.role = 'traffic'
-        this.traffic.push({ car: c, a, b, t: 0, pace: 6 + Math.random() * 7, passed: false })
-      }
-      if (this.walkers.length < 9) {
-        const e = spawn()
-        if (!e.bridge && e.d > 12)
-          this.walkers.push({ e, t: Math.random(), side: Math.random() < 0.5 ? 1 : -1, k: Math.random() })
-      }
-    }
-    this.walkers = this.walkers.filter((q) => {
-      q.t += (dt * (1 + q.k * 0.65)) / q.e.d
-      Object.assign(q, shift(mix(q.e.a, q.e.b, q.t), q.e.h, 0, q.side * (q.e.w + 1.1)))
-      q.h = q.e.h
-      return gap(p, q) < 155 && q.t < 1
-    })
-    this.traffic = this.traffic.filter((t) => {
-      const c = t.car
-      if (t.rival) {
-        const to = t.path[t.n]
-        if (!to) return false
-        const h = dir(c, to)
-        c.h = dampAngle(c.h, h, 10, dt)
-        Object.assign(c, shift(c, h, dt * t.pace))
-        if (gap(c, to) < 2) t.n++
-        return true
-      }
-      t.t += (dt * t.pace) / gap(t.a, t.b)
-      if (t.t >= 1) {
-        const extra = (t.t - 1) * gap(t.a, t.b)
-        const next = nextStreet(t.a, t.b, c.h)
-        t.a = t.b
-        t.b = next
-        t.t = extra / gap(t.a, t.b)
-      }
-      const forward = dir(t.a, t.b)
-      c.h = dampAngle(c.h, forward, 10, dt)
-      const lane = shift(mix(t.a, t.b, t.t), c.h, 0, -2.66)
-      if (t.bounce > 0) {
-        t.bounce -= dt
-        if (t.bounce > 0.94) {
-          c.vx *= Math.exp(-dt * 2.6)
-          c.vz *= Math.exp(-dt * 2.6)
-          c.x += c.vx * dt
-          c.z += c.vz * dt
-          c.h += c.r * dt
-          c.r *= Math.exp(-dt * 3)
-        } else Object.assign(c, mix(c, lane, 1 - Math.exp(-dt * 6)))
-      } else {
-        Object.assign(c, lane)
-        c.vx = Math.sin(forward) * t.pace
-        c.vz = Math.cos(forward) * t.pace
-      }
-      if (deckRails(c)) constrainBody(c)
-      c.spin += (dt * t.pace) / 0.3
-      c.lights = 1
-      const d = gap(c, p)
-      if (d < 7 && this.inCar && !this.cruise && !(t.bounce > 0)) {
-        const speed = this.car.speed
-        const before = [this.car.vx, this.car.vz]
-        const impact = collideCars(this.car, c)
-        if (impact > 1.4) {
-          t.bounce = 1.4
-          t.passed = true
-          // Side swipes clear the lane as the other driver recovers.
-          const opposed = Math.cos(c.h - this.car.h) < -0.4
-          const strength = opposed ? 0.44 : 0.29
-          this.car.vx = before[0] + (this.car.vx - before[0]) * strength
-          this.car.vz = before[1] + (this.car.vz - before[1]) * strength
-          this.car.r *= 0.43
-          sound.crash(Math.min(1, impact / 17))
-          if (speed > 4) this.damage(impact * 0.68)
-          if (speed > 4) this.trick(115, 'Traffic hit', impact > 6)
-        }
-      }
-      if (
-        d < (this.step?.stunts ? 5.1 : 3.85) &&
-        !t.passed &&
-        this.inCar &&
-        this.car.speed > 8 &&
-        !this.cruise
-      ) {
-        this.trick(80, 'Close call')
-        t.passed = true
-      }
-      return d < 180 || t.bounce > 0
-    })
+    cityTraffic(this, dt)
   }
   get searchRadius() {
     return (52 + Math.min(24, this.s.record * 4) + Math.max(0, this.heat - 1) * 6) * this.diff.search

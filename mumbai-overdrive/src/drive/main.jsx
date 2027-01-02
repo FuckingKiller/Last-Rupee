@@ -249,7 +249,10 @@ function init() {
     const live = !title && !intro && !lobby
     if ((live || intro) && (!render || quality !== settings.quality) && !loading) build()
     if (g.multi) g.net?.render(dt)
-    if (live && render) g.tick(dt)
+    if (live && render) {
+      const steps = Math.ceil(dt * 30)
+      for (let i = 0; i < steps; i++) g.tick(dt / steps)
+    }
     if (intro && render) g.time += dt
     g.amp = amplitude()
     const spoken = g.panel === 'dialog' ? g.dialog : intro ? g.shot : null
@@ -972,11 +975,11 @@ function App() {
 createRoot(document.getElementById('root')).render(<App />)
 function Touch() {
   const race = g.multi && !g.multi.roam,
-    far = !g.inCar && gap(g.p, g.car) > 5
+    far = !g.inCar && gap(g.p, g.car) > 5 && (!g.nearbyRide || g.lockedRide)
   return (
     <>
       <TouchControls inCar={g.inCar} kit={g.canBoost ? 1 : 0} nitro={g.boost} />
-      {!g.fight && !g.field && !g.task?.race && !g.board && (
+      {g.multi && !g.fight && !g.field && !g.task?.race && !g.board && (
         <button
           className="doorButton"
           aria-label={race ? 'Reset at gate' : g.inCar ? 'Step out' : far ? 'Call vehicle' : 'Enter vehicle'}
@@ -1258,6 +1261,24 @@ function Hud() {
       )}
       {m && Date.now() < m.start && (
         <div className="countdown">{Math.ceil((m.start - Date.now()) / 1000)}</div>
+      )}
+      {!g.board && !m && !g.field && !t?.race && (
+        <button
+          className="rideDoor"
+          onClick={() =>
+            g.inCar || gap(g.p, g.car) <= 5 || (g.nearbyRide && !g.lockedRide) ? g.vehicle() : g.call()
+          }
+        >
+          {g.inCar ? <Footprints size={16} /> : <CarFront size={16} />}
+          {g.inCar
+            ? 'Exit'
+            : g.nearbyRide && !g.lockedRide
+              ? 'Drive ' + vehicleNames[g.nearbyRide.car.id]
+              : gap(g.p, g.car) <= 5
+                ? 'Enter ' + vehicleNames[g.car.id]
+                : 'Call ' + vehicleNames[g.borrowed ? s.car : g.car.id]}
+          {!g.touched && <kbd>F</kbd>}
+        </button>
       )}
       <div className="hints">
         {prompt && !m && !g.board ? (
@@ -2357,6 +2378,18 @@ function Panels() {
       kicker={district(g.p) + '   /   ' + clock(g.s.hour) + '   /   ' + g.view}
     >
       <Row icon={Play} active label="Resume" onClick={() => g.show('play')} />
+      {!g.multi && g.inCar && !g.board && (
+        <Row
+          icon={CarFront}
+          label="Return to road"
+          detail="Stop first to move out of a tight corner."
+          disabled={g.car.speed > 3}
+          onClick={() => {
+            g.unstick()
+            g.show('play')
+          }}
+        />
+      )}
       {!g.multi && (
         <>
           <Row icon={Smartphone} label="Phone" onClick={() => g.show('phone')} />

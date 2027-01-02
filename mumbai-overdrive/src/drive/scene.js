@@ -431,6 +431,49 @@ export async function webGL(canvas, gl, game) {
   mat.rotation.x = -Math.PI / 2
   city.add(mat)
   let previousShotLocation = null
+  const wear = new T.Group()
+  city.add(wear)
+  const scars = []
+  for (const side of [-1, 1])
+    for (let i = 0; i < 4; i++) {
+      const mark = new T.Mesh(
+        new T.BoxGeometry(0.022, 0.019, 0.24 + i * 0.087),
+        new T.MeshBasicMaterial({ color: i % 2 ? 0x342f2f : 0xb8aca1 }),
+      )
+      mark.rotation.x = 0.12 + i * 0.048
+      wear.add(mark)
+      scars.push({ mark, side, i })
+    }
+  const smoke = Array.from({ length: 9 }, (_, i) => {
+    const puff = new T.Mesh(
+      new T.IcosahedronGeometry(1, 1),
+      new T.MeshBasicMaterial({ color: i % 2 ? 0x696a70 : 0x444344, transparent: true, depthWrite: false }),
+    )
+    wear.add(puff)
+    return puff
+  })
+  function updateWear(g, c) {
+    wear.visible = g.condition < 89 && !g.field?.room && g.panel !== 'dialog'
+    if (!wear.visible) return
+    wear.position.set(c.x, 0.03, c.z)
+    wear.rotation.y = c.h
+    for (const { mark, i, side } of scars) {
+      mark.visible = g.condition < 89 - i * 14
+      mark.position.set(side * c.spec.W * 0.497, 0.49 + 0.048 * i, -c.spec.L * 0.16 + 0.12 * i)
+    }
+    smoke.forEach((puff, i) => {
+      puff.visible = g.condition <= 40
+      if (!puff.visible) return
+      const life = (i / 9 + g.time * 0.77) % 1
+      puff.position.set(
+        0.16 + Math.sin(i * 13 + life * 4) * life * 0.32,
+        0.66 + life * 2.6,
+        -c.spec.L * 0.42 - life * (0.44 + c.speed * 0.19),
+      )
+      puff.scale.setScalar(0.065 + life * (g.condition < 16 ? 0.59 : 0.36))
+      puff.material.opacity = (1 - life) * 0.74
+    })
+  }
   const plate = label('BASANTI', '#ecab21', '#241912', 0.53)
   city.add(plate)
   const o = new T.Object3D(),
@@ -478,6 +521,7 @@ export async function webGL(canvas, gl, game) {
     set.group.visible = intro
     fill.intensity = intro ? 2.35 : talking || g.fight ? 1.9 : 0
     if (intro) {
+      wear.visible = false
       shoreActivity(g, actor, dt)
       if (!g.shot) return
       characters.clear()
@@ -539,6 +583,7 @@ export async function webGL(canvas, gl, game) {
     c.lights = sky.night
     c.brakeLit = c.brk
     pool.sync(cars, sky.night)
+    updateWear(g, c)
     plate.visible = c.id === 'rani'
     const rear = shift(c, c.h, -1.366)
     plate.rotation.y = c.h + Math.PI
@@ -549,7 +594,11 @@ export async function webGL(canvas, gl, game) {
       tick = 0.18
     }
     characters.clear()
-    if (!talking && (!g.inCar || c.id === 'rani') && !(cpu && g.inCar && Math.cos(g.yaw - c.h) > 0.6))
+    if (
+      !talking &&
+      (!g.inCar || c.id === 'rani' || c.id === 'auto') &&
+      !(cpu && g.inCar && Math.cos(g.yaw - c.h) > 0.6)
+    )
       actor(
         'me',
         'veer',
@@ -635,12 +684,34 @@ export async function webGL(canvas, gl, game) {
         if (cast.has('me')) cast.get('me').body.root.visible = false
       }
     }
+    // Stable walker IDs hold onto both the mesh and the physical skeleton.
     const near = g.walkers
-      .filter((w) => gap(w, p) < (cpu ? 25 : 55))
-      .slice(0, talking || g.field ? 0 : cpu ? 2 : 6)
-    near.forEach((w, i) =>
-      actor('ped' + i, ['manf', 'manm', 'riderf', 'riderm'][i % 4], w, 0, w.h, 'move', 1.35, dt),
-    )
+      .filter((w) => gap(w, p) < (cpu ? 29 : 62))
+      .sort((a, b) => (b.down > 0) - (a.down > 0) || gap(a, p) - gap(b, p))
+      .slice(0, talking || g.field ? 0 : cpu ? 4 : 10)
+    for (const w of near) {
+      const body = actor(
+        'ped' + w.id,
+        w.look,
+        w,
+        0,
+        w.h,
+        w.down > 0 && w.down <= 1.2 ? 'getup' : 'move',
+        w.down > 0 ? 0 : w.pace,
+        dt,
+      )
+      if (!body) continue
+      if (w.down > 1.2) {
+        if (!body.doll) body.fall(new T.Vector3(w.vx, 1.5 + Math.hypot(w.vx, w.vz) * 0.12, w.vz), 0.58)
+        const mid = body.tumble(dt, () => 0.06)
+        w.rest = { x: mid.x, z: mid.z }
+      } else if (body.doll) {
+        w.h = body.getUp()
+        // The hips provide the starting point for the get-up animation.
+        if (w.rest) Object.assign(w, w.rest)
+        body.root.rotation.y = w.h
+      }
+    }
     for (const [key, a] of cast)
       if (!characters.has(key)) {
         a.body.dispose()

@@ -2982,3 +2982,23 @@ details p + p {
   color: #c7d5df;
   font-size: 14px;
 }
+
+/* Keep the original thumb controls, with an additional labelled centre action. */
+.hud .rideDoor {
+  position:absolute; bottom:calc(env(safe-area-inset-bottom) + 104px); left:50%;
+  transform:translateX(-50%); border:1px solid #f4f1e869; background:#0e1822e6;
+  color:#f9f6ee; padding:10px 16px; border-radius:24px; min-height:44px;
+  display:flex; align-items:center; justify-content:center; gap:7px; font-weight:750;
+  pointer-events:auto; z-index:5; font-size:14px; line-height:1.1;
+}
+.hud.mobile .rideDoor{bottom:calc(env(safe-area-inset-bottom) + 94px);max-width:calc(100% - 355px)}
+@media(orientation:portrait){
+  .hud.mobile .rideDoor{bottom:calc(env(safe-area-inset-bottom) + 127px);max-width:145px}
+}
+@media(orientation:portrait) and (max-height:700px){
+  .hud.mobile .rideDoor{bottom:calc(env(safe-area-inset-bottom) + 129px);max-width:134px}
+}
+@media(orientation:portrait) {
+  .hud.mobile .rideDoor {bottom:calc(env(safe-area-inset-bottom) + 146px)}
+  .hud.mobile:has(.guest) .rideDoor {left:66%;max-width:120px}
+}

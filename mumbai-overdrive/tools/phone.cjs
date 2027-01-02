@@ -78,7 +78,7 @@ const assert = require('node:assert/strict')
     }
     await p.locator('.hud .guest').waitFor()
     await p.waitForTimeout(3200)
-    await p.locator('.doorButton').tap()
+    await p.locator('.rideDoor').tap()
     await p
       .locator('.speed')
       .filter({ hasText: /on foot/i })
