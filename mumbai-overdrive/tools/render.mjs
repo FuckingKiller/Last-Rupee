@@ -60,7 +60,7 @@ async function capture(name, n = 5) {
 }
 await capture('road')
 g.show('intro')
-for (const idx of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+for (const idx of shots.keys()) {
   g.shot = shots[idx]
   g.progress = 0.3
   g.amp = 0.4

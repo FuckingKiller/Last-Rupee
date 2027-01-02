@@ -79,6 +79,7 @@ import { amplitude, prepareVoice, voice, silence, speaking, captionsOnly } from 
 import { webGL } from './scene'
 import { guidePoint } from './scenery'
 import './style.css'
+import fanfare from '../assets/drive/fare.mp3'
 import mapData from '../assets/drive/map-data.zip?url'
 
 function Badge({ id }) {
@@ -257,12 +258,27 @@ function init() {
     g.amp = amplitude()
     const spoken = g.panel === 'dialog' ? g.dialog : intro ? g.shot : null
     if (spoken !== g.playingLine) {
+      g.readSince = now
+      g.endedAt = 0
+      g.hold = false
       g.playingLine = spoken
       if (spoken) voice(spoken, settings)
       else silence()
     }
+    if (g.panel === 'dialog' && spoken && !speaking(spoken)) {
+      g.endedAt ||= now
+      const read = Math.max(1450, spoken.text.split(/\s+/).length * 320)
+      if (!g.hold && now - g.endedAt > 350 && now - g.readSince > read) {
+        g.next()
+        return
+      }
+    }
     const track = g.heat || g.multi || g.task?.race ? 'chase' : 'night'
-    sound.play(track, g.panel === 'dialog' || (intro && g.shot) ? 0.23 : g.playing ? 0.61 : 1, dt)
+    sound.play(
+      track,
+      g.panel === 'result' ? 0.09 : g.panel === 'dialog' || (intro && g.shot) ? 0.23 : g.playing ? 0.61 : 1,
+      dt,
+    )
     if (
       (live || intro) &&
       render &&
@@ -278,16 +294,22 @@ function init() {
         dpr,
         Math.sqrt(
           (g.view === 'CPU 3D'
-            ? g.touched
-              ? 500000
-              : 950000
+            ? intro || g.panel === 'dialog'
+              ? 340000
+              : g.touched
+                ? 500000
+                : 950000
             : quality === 'Ultra'
               ? 8200000
               : quality === 'High'
                 ? 4400000
                 : quality === 'CPU'
                   ? 1150000
-                  : 2750000) /
+                  : intro || g.panel === 'dialog'
+                    ? 1250000
+                    : g.touched
+                      ? 1500000
+                      : 2450000) /
             (innerWidth * innerHeight),
         ),
       )
@@ -738,11 +760,11 @@ function Intro() {
       if (cancel || g.panel !== 'intro') return
       if (!document.hidden) elapsed += Math.max(0, now - last)
       last = now
-      if (!line && (!g.models || elapsed < 2820)) {
+      if (!line && (!g.models || elapsed < 260)) {
         handle = requestAnimationFrame(next)
         return
       }
-      const duration = (line?.secs || 0) * 1000 + 560
+      const duration = (line?.secs || 0) * 1000
       g.progress = Math.min(1, elapsed / duration)
       if (!line || (elapsed >= duration && g.playingLine === line && !speaking(line))) {
         if (index === opening.length - 1) return finishFilm()
@@ -761,22 +783,21 @@ function Intro() {
   return (
     <section className={'intro ' + (line ? 'film' : '')}>
       {!line ? (
-        <div className="ident">
-          <svg className="signal" viewBox="0 0 620 90" aria-hidden="true">
-            <path d="M4 76H134L229 28L327 76L425 28L520 76H616" />
-            <path d="M4 76H615M167 76L229 28L267 76M208 76L229 6L251 76M361 76L425 28L490 76M404 76L425 6L447 76" />
-            <path d="M9 82H613" />
-          </svg>
-          <Logo />
-          <small>AN ABHISHEK GUPTA GAME</small>
+        <div className="rolling">
+          <span>COLABA</span>
+          <b>Five hours earlier</b>
+          <i />
         </div>
       ) : (
         <>
-          <div className="location" key={index === 8 ? 'bus' : 'sea'}>
-            {index === 8 ? 'Worli   ·   Relief bus 27' : 'Bandra   /   Night Service   ·   02:06'}
+          <div className="location" key={line.where || (line.i === 8 ? 'bus' : 'sea')}>
+            {line.where ||
+              (line.i === 8 ? 'Worli   ·   Relief bus 27' : 'Bandra   /   Night Service   ·   02:06')}
           </div>
           <div key={index} className="caption">
-            <b>{line.who === 'guard' ? 'Doorman' : name(line.who)}</b>
+            <b>
+              {name(line.who)} · {people[line.who]?.[2]}
+            </b>
             <p>{line.text}</p>
             {captionsOnly(line) && <small>Subtitles · Device voice unavailable</small>}
           </div>
@@ -928,7 +949,39 @@ function Podium() {
     </Sheet>
   )
 }
+function StudioIdent({ done }) {
+  useEffect(() => {
+    const id = setTimeout(done, 2850)
+    const skip = (e) => {
+      if (['Escape', 'Enter', ' '].includes(e.key)) {
+        e.preventDefault()
+        done()
+      }
+    }
+    window.addEventListener('keydown', skip)
+    return () => {
+      clearTimeout(id)
+      window.removeEventListener('keydown', skip)
+    }
+  }, [])
+  return (
+    <button className="intro studio" aria-label="Skip studio intro" onClick={done}>
+      <div className="ident">
+        <svg className="signal" viewBox="0 0 620 96" aria-hidden="true">
+          <path d="M4 76H134L229 28L327 76L425 28L520 76H616" />
+          <path d="M4 76H615M167 76L229 28L267 76M208 76L229 6L251 76M361 76L425 28L490 76M404 76L425 6L447 76" />
+          <path d="M9 83H613" />
+        </svg>
+        <Logo />
+      </div>
+      <div className="creditRoll">
+        Created by <strong>Abhishek Gupta</strong>
+      </div>
+    </button>
+  )
+}
 function App() {
+  const [studio, setStudio] = useState(true)
   const [, refresh] = useState(0)
   useEffect(() => {
     init()
@@ -948,6 +1001,7 @@ function App() {
         </Sheet>
       </div>
     )
+  if (studio) return <StudioIdent done={() => setStudio(false)} />
   if (a === 'title') return <Title />
   if (a === 'intro') return <Intro />
   if (a === 'lobby') return <Lobby />
@@ -2222,6 +2276,38 @@ function PlaytestNotes() {
     </Sheet>
   )
 }
+function Rewards({ result }) {
+  const [fraction, set] = useState(0)
+  const { pts, earned, gain } = result
+  useEffect(() => {
+    let raf
+    const then = performance.now()
+    function animate(at) {
+      const t = clamp((at - then) / 1100, 0, 1)
+      set(1 - (1 - t) ** 3)
+      if (t < 1) raf = requestAnimationFrame(animate)
+    }
+    raf = requestAnimationFrame(animate)
+    const stinger = new Audio(fanfare)
+    stinger.volume = Math.min(1, settings.volume * 0.78)
+    if (settings.music && settings.volume > 0) stinger.play().catch(() => sound.win())
+    else sound.cash()
+    return () => {
+      stinger.pause()
+      cancelAnimationFrame(raf)
+    }
+  }, [result])
+  return (
+    <div className="rewards">
+      <b>+{points(Math.round(pts * fraction))} pts</b>
+      <b>+{cash(Math.round(earned * fraction))}</b>
+      <b>
+        {gain >= 0 ? '+' : ''}
+        {gain} rep
+      </b>
+    </div>
+  )
+}
 function Panels() {
   const a = g.panel,
     t = g.task,
@@ -2246,6 +2332,15 @@ function Panels() {
       >
         <div className="location">{d.caption}</div>
         <button
+          className="autoFilm"
+          onClick={() => {
+            g.hold = !g.hold
+            g.notify()
+          }}
+        >
+          {g.hold ? 'Resume auto' : 'Pause auto'}
+        </button>
+        <button
           className="skip"
           onClick={(e) => {
             e.stopPropagation()
@@ -2258,6 +2353,7 @@ function Panels() {
           <div>
             <small>{d.sequence ? d.sequence + ' / ' + d.count : ''}</small>
             <h3>{name(d.who)}</h3>
+            <span className="speakerRole">{people[d.who]?.[2]}</span>
             <p>{d.text}</p>
             {captionsOnly(d) && <span className="speechNote">Device voice unavailable</span>}
           </div>
@@ -2265,6 +2361,8 @@ function Panels() {
             className="replayVoice"
             onClick={(e) => {
               e.stopPropagation()
+              g.readSince = performance.now()
+              g.endedAt = 0
               voice(d, settings)
             }}
           >
@@ -2317,11 +2415,8 @@ function Panels() {
           </div>
         </div>
         {t.final && <p className="lead">{epilogue()}</p>}
-        <div className="rewards">
-          <b>+{points(pts)} pts</b>
-          <b>{cash(earned)}</b>
-          <b>+{g.result.gain} rep</b>
-        </div>
+        <Rewards result={g.result} />
+        {t.night && <p className="muted">Includes the 25% night shift bonus.</p>}
         {g.result.bonus > 0 && (
           <p>
             Includes {g.result.bonus} bonus points for {g.result.safe ? 'passenger safety, ' : ''}route length

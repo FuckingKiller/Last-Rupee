@@ -506,7 +506,7 @@ export async function webGL(canvas, gl, game) {
     const speaking =
       (key === 'talk' || key === 'scene-' + id) &&
       id === (game.panel === 'intro' ? game.shot?.who : game.dialog?.who)
-    man.amp = speaking ? game.amp || 0 : 0
+    man.amp = speaking && !game.shot?.memory ? game.amp || 0 : 0
     man.pose(dt, pose, speed, game.time)
     man.face(dt, speaking, game.time)
     return man
@@ -528,7 +528,7 @@ export async function webGL(canvas, gl, game) {
       cam.aspect = canvas.width / canvas.height
       renderer.setViewport(0, 0, canvas.width, canvas.height)
       const origin = direction(g, cam, set, actor, dt)
-      sky.update(2.1, origin.x, origin.z, true, 1.28)
+      sky.update(g.shot.i < -2 ? 21 : 2.1, origin.x, origin.z, true, 1.28)
       scene.userData.sun = 0
       scene.userData.night = 0.58
       if (previousShotLocation !== origin) {
@@ -536,7 +536,7 @@ export async function webGL(canvas, gl, game) {
         props.refresh(origin.x, origin.z, cpu ? 0.28 : 0.56)
         previousShotLocation = origin
       }
-      pool.sync([set.auto, set.bus], 1)
+      pool.sync(g.shot.i < -2 ? [] : [set.auto, set.bus], 1)
       mat.visible =
         lanes.visible =
         plate.visible =

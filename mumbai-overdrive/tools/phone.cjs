@@ -74,7 +74,7 @@ const assert = require('node:assert/strict')
         'seconds, ended with controls and subtitles inside 360 × 800.',
       )
       if (!n) await p.screenshot({ path: '.playtest/mobile/meher.png' })
-      await p.locator('.speak button:last-child').tap()
+      // Auto-play must advance without touching Next.
     }
     await p.locator('.hud .guest').waitFor()
     await p.waitForTimeout(3200)

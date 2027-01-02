@@ -2662,5 +2662,61 @@
     "offset": 757872,
     "size": 27360,
     "secs": 4.56
+  },
+  {
+    "who": "veer",
+    "text": "I sold my bike to buy the ring. Four years with Kiara. I thought I knew her answer.",
+    "bank": 10,
+    "offset": 0,
+    "size": 51788,
+    "secs": 7.392
+  },
+  {
+    "who": "veer",
+    "text": "At the hotel, she introduced me to Rohan. Her fiancé.",
+    "bank": 10,
+    "offset": 51788,
+    "size": 36500,
+    "secs": 5.208
+  },
+  {
+    "who": "veer",
+    "text": "He dropped one rupee in my palm. Four years, he said. Keep the change.",
+    "bank": 10,
+    "offset": 88288,
+    "size": 44900,
+    "secs": 6.408
+  },
+  {
+    "who": "veer",
+    "text": "All I had left was Baba’s auto, Basanti. I needed a fare before sunrise.",
+    "bank": 10,
+    "offset": 133188,
+    "size": 46916,
+    "secs": 6.696
+  },
+  {
+    "who": "veer",
+    "text": "Then I saw a red bus run the barricade. The woman at the radio was shouting for its driver.",
+    "bank": 10,
+    "offset": 180104,
+    "size": 54644,
+    "secs": 7.8
+  },
+  {
+    "who": "veer",
+    "text": "I knew that voice. Last time I heard it, Kiara was slipping my ring back into its box.",
+    "bank": 10,
+    "offset": 234748,
+    "size": 48260,
+    "secs": 6.888
+  },
+  {
+    "who": "veer",
+    "text": "That rupee’s still in the meter. My first passenger paid the fare for everyone behind her.",
+    "bank": 10,
+    "offset": 283008,
+    "size": 50444,
+    "secs": 7.2
   }
 ]

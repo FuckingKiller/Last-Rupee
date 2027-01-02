@@ -18,7 +18,7 @@ await build({
 const { sideLines, voice, speaking, silence, captionsOnly, opening, story, aftermath, sound } =
   await import('../.playtest/voice.mjs')
 const banks = await Promise.all(
-  Array.from({ length: 10 }, (_, i) => readFile('src/assets/drive/dialogue' + (i || '') + '.bin')),
+  Array.from({ length: 11 }, (_, i) => readFile('src/assets/drive/dialogue' + (i || '') + '.bin')),
 )
 const cast = JSON.parse(await readFile('src/drive/cast.json', 'utf8'))
 const used = new Set()

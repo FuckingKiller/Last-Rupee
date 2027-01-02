@@ -1,24 +1,69 @@
 // Night Service. Every stop is a playable location from the road graph.
 // Strings in this file are also the phone journal and the speech transcript.
+const prologue = [
+  {
+    text: 'I sold my bike to buy the ring. Four years with Kiara. I thought I knew her answer.',
+    who: 'veer',
+    memory: true,
+    i: -5,
+    secs: 7.392,
+    where: 'Colaba · 21:00',
+  },
+  {
+    text: 'At the hotel, she introduced me to Rohan. Her fiancé.',
+    who: 'veer',
+    memory: true,
+    i: -4,
+    secs: 5.208,
+    where: 'Hotel entrance · 21:05',
+  },
+  {
+    text: 'He dropped one rupee in my palm. Four years, he said. Keep the change.',
+    who: 'veer',
+    memory: true,
+    i: -3,
+    secs: 6.408,
+    where: 'The last rupee',
+  },
+  {
+    text: 'All I had left was Baba’s auto, Basanti. I needed a fare before sunrise.',
+    who: 'veer',
+    memory: true,
+    i: -2,
+    secs: 6.696,
+    where: 'Bandra · 02:03',
+  },
+  {
+    text: 'Then I saw a red bus run the barricade. The woman at the radio was shouting for its driver.',
+    who: 'veer',
+    memory: true,
+    i: -1,
+    secs: 7.8,
+    where: 'Sea Link approach · 02:05',
+  },
+]
 export const opening = [
-  ['asha', 'Bandra control calling relief bus twenty-seven. Meena, are you still there?'],
-  ['veer', 'Are we on air?'],
-  ['asha', 'Who is this? This channel is for drivers.'],
-  ['veer', 'Veer Salvi. Black and yellow auto. Your bus just went past me with its lights off.'],
-  ['asha', 'Impossible. I have the arrival slip right here.'],
-  ['veer', 'What does it say?'],
-  ['asha', 'Worli shelter. Twenty-three passengers. All safe. Signed at two fourteen.'],
-  ['veer', 'Asha, it’s two oh six.'],
-  ['meena', 'Control? They’ve locked the gate. There’s water coming in under the seats.'],
-  ['veer', 'And now?'],
-  ['asha', 'Take the spare radio. Follow the bus across the Sea Link. I’ll get the shelter open.'],
-].map(([who, text], i) => ({
-  who,
-  text,
-  i,
-  secs: Math.max(2, text.split(' ').length * 0.4),
-  mood: i < 3 ? 'calm' : 'sad',
-}))
+  ...prologue,
+  ...[
+    ['asha', 'Bandra control calling relief bus twenty-seven. Meena, are you still there?'],
+    ['veer', 'Are we on air?'],
+    ['asha', 'Who is this? This channel is for drivers.'],
+    ['veer', 'Veer Salvi. Black and yellow auto. Your bus just went past me with its lights off.'],
+    ['asha', 'Impossible. I have the arrival slip right here.'],
+    ['veer', 'What does it say?'],
+    ['asha', 'Worli shelter. Twenty-three passengers. All safe. Signed at two fourteen.'],
+    ['veer', 'Asha, it’s two oh six.'],
+    ['meena', 'Control? They’ve locked the gate. There’s water coming in under the seats.'],
+    ['veer', 'And now?'],
+    ['asha', 'Take the spare radio. Follow the bus across the Sea Link. I’ll get the shelter open.'],
+  ].map(([who, text], i) => ({
+    who,
+    text,
+    i,
+    secs: Math.max(1.45, text.split(' ').length * 0.325),
+    mood: i < 3 ? 'calm' : 'sad',
+  })),
+]
 const step = (p, t, props = {}) => ({ p, t, ...props })
 const ride = (p, t) => step(p, t, { board: true })
 const photo = (p, t) => step(p, t, { test: 'Focus', n: 3 })
@@ -962,6 +1007,13 @@ for (const [i, before] of ['keys', 'keys', 'price', 'price', 'price', 'price'].e
     m,
   )
 }
+// Give the old engagement a consequence when the witness turns out to be Kiara.
+list
+  .find((m) => m.id === 'negative')
+  .scene.splice(1, 0, [
+    'veer',
+    'I knew that voice. Last time I heard it, Kiara was slipping my ring back into its box.',
+  ])
 export const story = list
 export function resolveLead(m, s) {
   if (!m.steps.some((step) => step.branch)) return m
@@ -1152,6 +1204,10 @@ export function aftermath(m, s) {
         ['meena', 'Ask them yourself. There’s a queue round the corner.'],
         ['veer', 'Control, this is Basanti. Ready for the next call.'],
         ['meena', 'Give me the keys, Veer. Aaj main chalaungi. You sit in the back.'],
+        [
+          'veer',
+          'That rupee’s still in the meter. My first passenger paid the fare for everyone behind her.',
+        ],
       ],
     ],
   }

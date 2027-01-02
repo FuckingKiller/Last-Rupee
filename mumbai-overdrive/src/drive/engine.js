@@ -680,7 +680,6 @@ export class Engine {
     this.pass(0.55)
     if (t.final) this.pass((6.45 - this.s.hour + 24) % 24)
     this.save()
-    sound.win()
     this.result = { t, earned, pts, bonus, safe, gain: s.rep - (this.checkpoint?.s.rep ?? 0) }
     const scene = t.date ? { who: t.who, title: t.title, scene: [[t.who, t.closing]] } : aftermath(t, s)
     if (scene) this.conversation(scene, () => this.show('result'))
